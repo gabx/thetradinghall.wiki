@@ -1,0 +1,166 @@
+# Container management
+
+**_NOTES_: with Fedora 22, yum is depreciated. Use dnf to manage packages.**
+
+[Fedora search packages](https://apps.fedoraproject.org/packages/)
+
+## useful commands
+
+* find a file : 
+
+```
+# find myPath -iname 'myFile' -print
+```
+
+
+## Cockpit
+**Cockpit** is a new web based server manager to [administer](https://jreypo.wordpress.com/2015/01/08/managing-your-fedora-server-with-cockpit/) Linux server.
+
+Point your browser to the following url: http://enl.global:9090 to access the console.
+
+## Package management
+
+**dnf** is now the default package manager for fedora. Most commands are trivial.
+* install a package
+```
+# dnf install MyPackages
+```
+* upgrade all packages
+```
+# dnf distro-sync
+```
+* get info about a packages
+```
+# dnf info MyPackage
+```
+
+_**NOTE**_: when a configuration file is upgraded, new one is installed as ```myconf.rpmnew```. Best practice:
+* save ```myconf```
+* _vimdiff_ the old and new config files and save to ```myconf```
+* test
+* if everything is OK, remove both ```myconf.rpmnew,myconf.bck ```
+
+## SSH
+
+### First time login
+* be sure your are registered as user on the server
+* ask administrator to allow password auth
+* generate a [SSH rsa key·](https://wiki.archlinux.org/index.php/SSH_keys) if not already done
+* copy your key to the server:
+```
+ssh-copy-id username@enl.global
+```
+You will be prompted to enter your user password. The ```~/.ssh/authorized_keys``` file will then be created.Then, 
+```
+$ chmod 600 ~/.ssh/authorized_keys
+$ chmod 700 ~/.ssh
+```
+Connect to poppy:
+```
+$ ssh myUserName@enl.global
+```
+
+### SCP
+
+**scp** stands for secure cp (copy), which means you can copy files across ssh connection. You can use scp to copy files from or to a remote server
+
+Examples:
+* Copy one single local file to a remote destination
+```
+$ scp /path/to/source-file user@host:/path/to/destination-folder/
+```
+* Copy all files in a folder to a remote server
+```
+$ scp /path/to/folder/* user@server:/path/to/folder/
+```
+
+## User management
+
+### add regular user and password
+
+```
+# useradd -G wheel -s /usr/bin/zsh UserName
+# passwd UserName
+Changing password for user UserName
+New password: 
+Retype new password: 
+```
+
+### add a system user 
+
+This command will create a system user with no home directory, no group with same name as the user and its numeric identifier chosen in the **SYS_UID_MIN-SYS_UID_MAX** range.
+```
+# useradd -r -N -G MyGroup -s /sbin/nologin SystemUserName
+```
+          
+_**NOTES**_:
+
+* When the login shell is intended to be non-functional, for example when the user account is created for a specific service, ```/usr/bin/nologin``` may be specified in place of a regular shell to politely refuse a login (see nologin(8)). 
+* when shell option is added, please verify it is list in ```/etc/shells```
+* Members of group **wheel** can run the **sudo** command and gain privileges.
+
+### Policy rules
+
+```
+/etc/polkit-1/rules.d/50-default.rules
+```
+
+### list connected users
+```
+# who -a
+```
+
+## Cron jobs
+
+Cronie is now depreciated in the benefit of [systemd timer](https://wiki.archlinux.org/index.php/Systemd/Timers)
+
+
+```
+# systemctl disable crond
+Removed symlink /etc/systemd/system/multi-user.target.wants/crond.service.
+```
+
+## Network
+
+list of services running on your system on tcp and udp ports: 
+```
+# netstat -lnptu
+```
+
+### Monitor performances
+
+Fedora includes the [Net-SNMP software suite](https://docs.fedoraproject.org/en-US/Fedora/21/html/System_Administrators_Guide/sect-System_Monitoring_Tools-Net-SNMP.html), which includes a flexible and extensible Simple Network Management Protocol (SNMP) agent
+
+## Ressource management
+
+```
+$ iostat
+Linux 4.0.1-1-apparmor (poppy) 	05/10/2015 	_x86_64_	(8 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.10    0.72    0.44    0.03    0.00   97.70
+
+Device:            tps    kB_read/s    kB_wrtn/s    kB_read    kB_wrtn
+sdc               0.98        10.02        15.28    1706795    2602976
+sdb               3.60        17.63        67.03    3004719   11422208
+sda               0.11         0.58         1.75      98808     298164
+sdd               0.29         0.02        14.62       3643    2491468
+dm-0              0.11         0.35         0.11      59753      18112
+dm-1              0.01         0.19         1.64      32885     280044
+dm-2              0.00         0.02         0.00       3613          4
+dm-3              0.00         0.00         0.00        561          4
+dm-4              0.00         0.00         0.00        456          0
+dm-5              0.00         0.00         0.00        456          0
+dm-6              0.00         0.00         0.00        456          0
+bcache0           0.31         0.01        18.05       1320    3076480
+```
+
+
+## Ressources
+
+* [Fedora official documentation](https://docs.fedoraproject.org/en-US/index.html)
+* [Firewalld](http://www.gocit.vn/bai-viet/rhel7-how-to-get-started-with-firewalld/)
+* [Fedora firewalld wiki](https://fedoraproject.org/wiki/FirewallD)
+* [PostgreSQL documentation](http://www.postgresql.org/docs/manuals/)
+* [PostgreSQL Archwiki](https://wiki.archlinux.org/index.php/PostgreSQL)
+* [cockpit github project](https://github.com/cockpit-project/cockpit/blob/master/HACKING.md)
