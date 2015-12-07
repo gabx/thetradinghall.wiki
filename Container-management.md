@@ -36,6 +36,21 @@ $ dnf info MyPackage
 * find which package a file belongs to
 ```
 $ dnf provides /path/to/file
+$ rpm -qf /path/to/file --queryformat '%{NAME}\n'
+
+```
+* find which package a command belongs to
+```
+rpm -qf $(which foo) 
+```
+
+### Build .rpm packages
+
+Follow [these steps](https://fedoraproject.org/wiki/How_to_create_an_RPM_package).
+
+_**TIP**_: to download the source package, run
+```
+spectool -g foo.spec
 ```
 
 
