@@ -165,6 +165,11 @@ http {
 
 Visit [SSLabs test page](https://www.ssllabs.com/ssltest/index.html), enter your URL and wait for the test to complete.
 
+#### Get a certificate
+
+Getting a free certificate is now possible with [letsencrypt](https://letsencrypt.org/). After the installation, the _letsencrypt_ command is avalaible in ```~/.local/share/letsencrypt/bin``` directory.
+
+Running the command with the _certonly_ subcommands will install certificates and keys in ```/etc/letsencrypt``` directory.
 
 ## Nginx management
 
@@ -186,6 +191,7 @@ May 08 16:00:03 poppy nginx[13221]: nginx: the configuration file /etc/nginx/ngi
 May 08 16:00:03 poppy nginx[13221]: nginx: configuration file /etc/nginx/nginx.conf test is successful
 May 08 16:00:03 poppy systemd[1]: Started The nginx HTTP and reverse proxy server.
 ```
+
 
 ## Ressources
 * [Install nginx and mariaDB on Fedora 21](http://www.itzgeek.com/how-tos/linux/fedora-how-tos/nginx-php-fpm-mariadb-on-fedora-21.html#axzz3ZevMvRm3)
