@@ -1,4 +1,4 @@
-# Welcome to the enl.global server wiki #
+# Welcome to thetradinghall.com server wiki #
 
 Please visit specific section for details
 
