@@ -31,8 +31,13 @@ Point your browser to the following url: http://enl.global:9090 to access the co
 ```
 * get info about a packages
 ```
-# dnf info MyPackage
+$ dnf info MyPackage
 ```
+* find which package a file belongs to
+```
+$ dnf provides /path/to/file
+```
+
 
 _**NOTE**_: when a configuration file is upgraded, new one is installed as ```myconf.rpmnew```. Best practice:
 * save ```myconf```
@@ -158,6 +163,7 @@ bcache0           0.31         0.01        18.05       1320    3076480
 
 ## Ressources
 
+* [Dnf commands](http://dnf.readthedocs.org/en/latest/command_ref.html)
 * [Fedora official documentation](https://docs.fedoraproject.org/en-US/index.html)
 * [Firewalld](http://www.gocit.vn/bai-viet/rhel7-how-to-get-started-with-firewalld/)
 * [Fedora firewalld wiki](https://fedoraproject.org/wiki/FirewallD)
