@@ -27,8 +27,15 @@ Point your browser to the following url: http://enl.global:9090 to access the co
 ```
 * upgrade all packages
 ```
-# dnf distro-sync
+# dnf upgrade
 ```
+
+_**NOTE**_: when a configuration file is upgraded, new one is installed as ```myconf.rpmnew```. Best practice:
+* save ```myconf```
+* _vimdiff_ the old and new config files and save to ```myconf```
+* test
+* if everything is OK, remove both ```myconf.rpmnew,myconf.bck ```
+
 * get info about a packages
 ```
 $ dnf info MyPackage
@@ -53,12 +60,16 @@ _**TIP**_: to download the source package, run
 spectool -g foo.spec
 ```
 
+#### Create a local repo for custom rpm packages
+To solve dependency issues, all custom rpm packages have to be listed in a repo. We will use here a local one sync with sqlite.
 
-_**NOTE**_: when a configuration file is upgraded, new one is installed as ```myconf.rpmnew```. Best practice:
-* save ```myconf```
-* _vimdiff_ the old and new config files and save to ```myconf```
-* test
-* if everything is OK, remove both ```myconf.rpmnew,myconf.bck ```
+1- place all rpm in ```/storage/development/rpm```
+2- check everything is owned by root
+3- cd ```/storage/development/rpm```
+4- run as root ```createrepo /storage/development/rpm```. It will create and populate a subdirectory repodata.
+5- run as root ```dnf config-manager add-repo file:///storage/development/rpm/. A repo file will be added in ```/etc/yum.repos.d```
+6- check your repo exists and can be read:```$ dnf repolist```
+
 
 ## SSH
 
