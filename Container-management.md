@@ -64,10 +64,15 @@ spectool -g foo.spec
 To solve dependency issues, all custom rpm packages have to be listed in a repo. We will use here a local one sync with sqlite.
 
 1- place all rpm in ```/storage/development/rpm```
+
 2- check everything is owned by root
+
 3- cd ```/storage/development/rpm```
+
 4- run as root ```createrepo /storage/development/rpm```. It will create and populate a subdirectory repodata.
+
 5- run as root ```dnf config-manager add-repo file:///storage/development/rpm/. A repo file will be added in ```/etc/yum.repos.d```
+
 6- check your repo exists and can be read:```$ dnf repolist```
 
 
