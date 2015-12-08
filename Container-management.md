@@ -41,7 +41,15 @@ $ rpm -qf /path/to/file --queryformat '%{NAME}\n'
 ```
 * find which package a command belongs to
 ```
-rpm -qf $(which foo) 
+$ rpm -qf $(which foo) 
+```
+* find what a package provides
+```
+$ rpm -qp --provides file.rpm
+```
+* find what a package requires
+```
+rpm -qp --requires file.rpm
 ```
 
 _**NOTE**_: when a configuration file is upgraded, new one is installed as ```myconf.rpmnew```. Best practice:
