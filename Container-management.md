@@ -29,13 +29,6 @@ Point your browser to the following url: http://enl.global:9090 to access the co
 ```
 # dnf upgrade
 ```
-
-_**NOTE**_: when a configuration file is upgraded, new one is installed as ```myconf.rpmnew```. Best practice:
-* save ```myconf```
-* _vimdiff_ the old and new config files and save to ```myconf```
-* test
-* if everything is OK, remove both ```myconf.rpmnew,myconf.bck ```
-
 * get info about a packages
 ```
 $ dnf info MyPackage
@@ -50,6 +43,14 @@ $ rpm -qf /path/to/file --queryformat '%{NAME}\n'
 ```
 rpm -qf $(which foo) 
 ```
+
+_**NOTE**_: when a configuration file is upgraded, new one is installed as ```myconf.rpmnew```. Best practice:
+* save ```myconf```
+* _vimdiff_ the old and new config files and save to ```myconf```
+* test
+* if everything is OK, remove both ```myconf.rpmnew,myconf.bck ```
+
+
 
 ### Build .rpm packages
 
