@@ -148,38 +148,42 @@ No DNS server has been deployed on poppy. Hurricane Electric is our free DNS pro
 ```
 Raw AXFR output
 
- enl.global Dumped Sun May 10 12:01:52 2015
+ thetradinghall.com Dumped Sun May 10 12:01:52 2015
 
-enl.global.	86400	IN	SOA	ns1.he.net. hostmaster.he.net. (
+thetradinghall.com.	86400	IN	SOA	ns1.he.net. hostmaster.he.net. (
 					2015051017	;serial
 					10800		;refresh
 					1800		;retry
 					604800		;expire
 					86400	)	;minimum
 
-enl.global.	86400	IN	NS	ns2.he.net.
+thetradinghall.com	86400	IN	NS	ns2.he.net.
 
-enl.global.	86400	IN	NS	ns3.he.net.
+thetradinghall.com	86400	IN	NS	ns3.he.net.
 
-enl.global.	86400	IN	NS	ns4.he.net.
+thetradinghall.com	86400	IN	NS	ns4.he.net.
 
-enl.global.	86400	IN	NS	ns5.he.net.
+thetradinghall.com	86400	IN	NS	ns5.he.net.
 
-enl.global.	86400	IN	A	212.147.52.214
+thetradinghall.com	86400	IN	A	212.147.52.214
 
-www.enl.global.	86400	IN	A	212.147.52.214
+www.thetradinghall.com	86400	IN	A	212.147.52.214
 
-mail.enl.global.	86400	IN	A	212.147.52.214
+rstudio.thetradinghall.com     86400	IN	A	212.147.52.214
 
-enl.global.	86400	IN	MX	10 mail.enl.global.
+mail.thetradinghall.com	86400	IN	A	212.147.52.214
 
-slacklog.enl.global.	86400	IN	A	212.147.52.214
+thetradinghall.com	86400	IN	MX	10 mail.thetradinghall.com.
 
-ftp.enl.global.	86400	IN	A	212.147.52.214
+slacklog.thetradinghall.com	86400	IN	A	212.147.52.214
 
-wiki.enl.global.	86400	IN	A	212.147.52.214
+cloud.thetradinghall.com	86400	IN	A	212.147.52.214
 
-phppgadmin.enl.global.	86400	IN	A	212.147.52.214
+ftp.thetradinghall.com          86400	IN	A	212.147.52.214
+
+wiki.thetradinghall.com   	86400	IN	A	212.147.52.214
+
+phppgadmin.thetradinghall.com	86400	IN	A	212.147.52.214
 ```   
 
 
@@ -194,11 +198,11 @@ Set hostname:
          Icon name: computer-container
            Chassis: container
         Machine ID: 59b720b533834a4eafe07a62c2482266
-           Boot ID: e3ec7fa1d2fa4a7aa9b87f95acf38f61
+           Boot ID: 1e922b562c66451ab844721a5674757c
     Virtualization: systemd-nspawn
-  Operating System: Fedora 22 (Twenty Two)
-       CPE OS Name: cpe:/o:fedoraproject:fedora:22
-            Kernel: Linux 4.0.1-1-apparmor
+  Operating System: Fedora 23 (Server Edition)
+       CPE OS Name: cpe:/o:fedoraproject:fedora:23
+            Kernel: Linux 4.2.5-1-hortensia
       Architecture: x86-64
 ```
 
