@@ -94,7 +94,7 @@ This table is used to control who can and cannot login based on user name, group
 All tmp files should be placed under some user-owned private subdirectory in /tmp/. Use the /tmp/user.$USER/ name.chmod 700
 * it fixes a problem where hardened kernels (like grsecurity) disallow programs from running binaries that are placed in directories writeable but someone else then user.
 
-### Apparmor
+### Selinux
 
 ## Network
 
