@@ -9,7 +9,7 @@ Most Linux distro will use ```/etc/nginx/sites-availables``` directory to store 
 
 These files are included in alphabetical order, you need to keep that in mind if you don't specify any server as default_server, because first one would be the default.
 
-**nginx root** has been moved to ```/db/www/nginx/html```
+**nginx root**, called **webroot** as well, has been moved to ```/db/www/nginx/html```
 
 **_WARNING_**: most http services installed by Fedora have by default permissions set to **apache:apache**. This has to be changed to **nginx:nginx**. Please check permissions on directory content ```/var/lib```.
 
@@ -40,9 +40,10 @@ http {
     include             /etc/nginx/mime.types;
     include             /etc/nginx/fastcgi.conf;
     include             /etc/nginx/conf.d/*.conf;
+    include		/etc/nginx/ssl/ssl.conf;
 
-    index   index.html index.php;
-
+   
+    types_hash_max_size 2048;
     default_type        application/octet-stream;
     log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
                       '$status $body_bytes_sent "$http_referer" '
@@ -54,30 +55,26 @@ http {
     tcp_nopush          on;
     tcp_nodelay         on;
     keepalive_timeout   65;
-    types_hash_max_size 2048;
 
 
     server {
-        server_name   enl.global www.enl.global;
-        root    /db/www/nginx/html;
+	listen 80;
+        server_name   thetradinghall.com www.thetradinghall.com;
+        root    /db/nginx/data/www;
+        index	index.html index.php;
+	include php-fpm.conf;
         
-        
-                location /50x.html {
+	location /images/ {
+	root /db/nginx/data/images;
+	open_file_cache_errors off;
+	error_page 404 = /fetch$uri;
+	}
+        location /50x.html {
         error_page   500 502 503 504  /50x.html;
         }
-            location = /40x.html {
+        location = /40x.html {
         error_page 404 /404.html;
-        }
-        
-        # pass the PHP scripts to FastCGI server listening on the php-fpm socket
-        location ~ \.php$ {
-                try_files $uri =404;
-                fastcgi_pass unix:/run/php5-fpm.sock;
-                # fastcgi_index index.php;
-                fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-                include fastcgi_params;
-                
-        }       
+        }    
         # prevent acces to dot files
         location ~ /\. {
         access_log off;
@@ -149,9 +146,9 @@ http {
          ssl_ciphers 'ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES256-GCM-SHA384:DHE-RSA-AES128-GCM-SHA256:DHE-DSS-AES128-GCM-SHA256:kEDH+AESGCM:ECDHE-RSA-AES128-SHA256:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA:ECDHE-ECDSA-AES128-SHA:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA:ECDHE-ECDSA-AES256-SHA:DHE-RSA-AES128-SHA256:DHE-RSA-AES128-SHA:DHE-DSS-AES128-SHA256:DHE-RSA-AES256-SHA256:DHE-DSS-AES256-SHA:DHE-RSA-AES256-SHA:AES128-GCM-SHA256:AES256-GCM-SHA384:AES128-SHA256:AES256-SHA256:AES128-SHA:AES256-SHA:AES:CAMELLIA:DES-CBC3-SHA:!aNULL:!eNULL:!EXPORT:!DES:!RC4:!MD5:!PSK:!aECDH:!EDH-DSS-DES-CBC3-SHA:!EDH-RSA-DES-CBC3-SHA:!KRB5-DES-CBC3-SHA';
          ssl_prefer_server_ciphers on;
          ssl_dhparam /etc/pki/tls/certs/dhparams.pem;
-         ssl_certificate /etc/nginx/ssl/enl.global.crt;
+         ssl_certificate /etc/nginx/ssl/tth.com.crt;
          ssl_protocols TLSv1.1 TLSv1.2;
-         ssl_certificate_key /etc/nginx/ssl/enl.global.key;
+         ssl_certificate_key /etc/nginx/ssl/tth.com.key;
          add_header Strict-Transport-Security "max-age=63072000; includeSubdomains; preload";
          add_header X-Frame-Options DENY;
          add_header X-Content-Type-Options nosniff;
