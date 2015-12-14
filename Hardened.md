@@ -39,11 +39,19 @@ ssl_dhparam  /etc/pki/tls/certs/dhparams.pem;
 
 ## Iptables
 
- configuration file ```/etc/sysconfig/iptables```
+configuration file ```/etc/sysconfig/iptables```
+
+**iptables** are managed by a systemd service _iptables_. Using this service needs to disable the default _firewall.d_ service:
+
+```
+# systemctl mask firewalld.service
+
+Created symlink from /etc/systemd/system/firewalld.service to /dev/null.
+```
 
 
 ```
--A INPUT -m state --state NEW -m tcp -p tcp --dport 5432 -j ACCEPT
+# iptables -A INPUT -m state --state NEW -m tcp -p tcp --dport 5432 -j ACCEPT
 ```
 After any change, save to keep changes persistent on reboot and restart the service
 
