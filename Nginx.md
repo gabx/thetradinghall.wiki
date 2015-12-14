@@ -160,10 +160,12 @@ add_header Strict-Transport-Security "max-age=63072000; includeSubdomains; prelo
 add_header X-Frame-Options SAMEORIGIN;
 add_header X-Content-Type-Options nosniff;
 ssl_session_tickets off;
-resolver 8.8.8.8 8.8.4.4 valid=300s;
 # GOOGLE DNS
+resolver 8.8.8.8 8.8.4.4 valid=300s;
 resolver_timeout 5s;
+
 ssl_ciphers 'ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES256-GCM-SHA384:DHE-RSA-AES128-GCM-SHA256:DHE-DSS-AES128-GCM-SHA256:kEDH+AESGCM:ECDHE-RSA-AES128-SHA256:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA:ECDHE-ECDSA-AES128-SHA:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA:ECDHE-ECDSA-AES256-SHA:DHE-RSA-AES128-SHA256:DHE-RSA-AES128-SHA:DHE-DSS-AES128-SHA256:DHE-RSA-AES256-SHA256:DHE-DSS-AES256-SHA:DHE-RSA-AES256-SHA:AES128-GCM-SHA256:AES256-GCM-SHA384:AES128-SHA256:AES256-SHA256:AES128-SHA:AES256-SHA:AES:CAMELLIA:DES-CBC3-SHA:!aNULL:!eNULL:!EXPORT:!DES:!RC4:!MD5:!PSK:!aECDH:!EDH-DSS-DES-CBC3-SHA:!EDH-RSA-DES-CBC3-SHA:!KRB5-DES-CBC3-SHA';
+
 ssl_certificate /etc/letsencrypt/live/thetradinghall.com/fullchain.pem;
 ssl_certificate_key /etc/letsencrypt/live/thetradinghall.com/privkey.pem;
 ssl_session_timeout 10m;
@@ -196,6 +198,35 @@ May 08 16:00:03 poppy nginx[13221]: nginx: the configuration file /etc/nginx/ngi
 May 08 16:00:03 poppy nginx[13221]: nginx: configuration file /etc/nginx/nginx.conf test is successful
 May 08 16:00:03 poppy systemd[1]: Started The nginx HTTP and reverse proxy server.
 ```
+
+## Nginx optimization
+
+### Enable compression
+It allows nginx to compress files and deliver them to clients (e.g. browsers) that can handle compressed content which most modern browsers do.
+
+#### configuration file
+```
+/etc/nginx/conf.d/00-gzip.conf
+--------------------------------
+
+gzip on;
+gzip_static on;
+gzip_disable "msie6";
+gzip_http_version 1.1;
+gzip_vary on;
+gzip_comp_level 6;
+gzip_proxied any;
+gzip_types text/plain text/css application/json application/x-javascript text/xml application/xml application/xml+rss text/javascript application/javascript text/x-js;
+gzip_buffers 16 8k;
+```
+
+#### verify
+Install [Live http header](https://addons.mozilla.org/en-us/firefox/addon/live-http-headers/) plugin for Firefox and verify the _Accept-Encoding: gzip,deflate_ header is here.
+
+### enable ssl cache
+Useful when using https.
+
+#### configuration file
 
 
 ## Ressources
