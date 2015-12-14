@@ -68,21 +68,27 @@ http {
 	include php-fpm.conf;
         
 	location /images/ {
-	root /db/nginx/data/images;
-	open_file_cache_errors off;
-	error_page 404 = /fetch$uri;
+		root /db/nginx/data/images;
+		open_file_cache_errors off;
+		error_page 404 = /fetch$uri;
 	}
         location /50x.html {
-        error_page   500 502 503 504  /50x.html;
+        	error_page   500 502 503 504  /50x.html;
         }
         location = /40x.html {
-        error_page 404 /404.html;
-        }    
-        # prevent acces to dot files
-        location ~ /\. {
-        access_log off;
-        log_not_found off;
-        deny all;
+        	error_page 404 /404.html;
+        }       
+        location ~ /\. {# prevent acces to dot files
+        	access_log off;
+        	log_not_found off;
+        	deny all;
+        }  
+	location ~*  \.(jpg|jpeg|png|gif|ico)$ {# cache static files
+                         expires 365d;
+        }
+	location ~*  \.(jpg|jpeg|png|gif|ico)$ {# disable logging for static files
+                  log_not_found off;
+                  access_log off;
         }
     }
 }
@@ -152,6 +158,7 @@ Running the command with the _certonly_ subcommands will install certificates an
 # Please add an include in the server configuration file to enable
 # Last edited 2015-12-13
 server_tokens off;
+ssl_session_timeout 4h;
 ssl_session_cache shared:SSL:10m;
 ssl_prefer_server_ciphers on;
 ssl_dhparam /etc/pki/tls/certs/dhparams.pem;
@@ -159,10 +166,7 @@ ssl_protocols TLSv1.1 TLSv1.2;
 add_header Strict-Transport-Security "max-age=63072000; includeSubdomains; preload";
 add_header X-Frame-Options SAMEORIGIN;
 add_header X-Content-Type-Options nosniff;
-ssl_session_tickets off;
-# GOOGLE DNS
-resolver 8.8.8.8 8.8.4.4 valid=300s;
-resolver_timeout 5s;
+ssl_session_tickets on;
 
 ssl_ciphers 'ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES256-GCM-SHA384:DHE-RSA-AES128-GCM-SHA256:DHE-DSS-AES128-GCM-SHA256:kEDH+AESGCM:ECDHE-RSA-AES128-SHA256:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA:ECDHE-ECDSA-AES128-SHA:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA:ECDHE-ECDSA-AES256-SHA:DHE-RSA-AES128-SHA256:DHE-RSA-AES128-SHA:DHE-DSS-AES128-SHA256:DHE-RSA-AES256-SHA256:DHE-DSS-AES256-SHA:DHE-RSA-AES256-SHA:AES128-GCM-SHA256:AES256-GCM-SHA384:AES128-SHA256:AES256-SHA256:AES128-SHA:AES256-SHA:AES:CAMELLIA:DES-CBC3-SHA:!aNULL:!eNULL:!EXPORT:!DES:!RC4:!MD5:!PSK:!aECDH:!EDH-DSS-DES-CBC3-SHA:!EDH-RSA-DES-CBC3-SHA:!KRB5-DES-CBC3-SHA';
 
@@ -171,6 +175,7 @@ ssl_certificate_key /etc/letsencrypt/live/thetradinghall.com/privkey.pem;
 ssl_session_timeout 10m;
 ssl_stapling on;
 ssl_stapling_verify on;
+resolver 8.8.8.8 8.8.4.4 valid=300s;
 ```
 
 5- test your configuration
@@ -223,11 +228,19 @@ gzip_buffers 16 8k;
 #### verify
 Install [Live http header](https://addons.mozilla.org/en-us/firefox/addon/live-http-headers/) plugin for Firefox and verify the _Accept-Encoding: gzip,deflate_ header is here.
 
-### enable ssl cache
-Useful when using https.
+### enable cache
+A web cache sits in between a client and an “origin server”, and saves copies of all the content it sees.
 
 #### configuration file
+```
+/etc/nginx/conf.d/00-cache.conf
+----------------------------------
 
+open_file_cache max=5000 inactive=20s;
+open_file_cache_valid 30s;
+open_file_cache_min_uses 2;
+open_file_cache_errors on;
+```
 
 ## Ressources
 * [Install nginx and mariaDB on Fedora 21](http://www.itzgeek.com/how-tos/linux/fedora-how-tos/nginx-php-fpm-mariadb-on-fedora-21.html#axzz3ZevMvRm3)
@@ -237,4 +250,5 @@ Useful when using https.
 * [Archwiki: Nginx](https://wiki.archlinux.org/index.php/Nginx)
 * [Mozilla security: TLS](https://wiki.mozilla.org/Security/Server_Side_TLS)
 * [Raymii blog SSL tutorial](https://raymii.org/s/tutorials/Strong_SSL_Security_On_nginx.html)
+* [Caching Nginx](https://serversforhackers.com/nginx-caching/)
 
