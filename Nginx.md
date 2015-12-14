@@ -17,6 +17,9 @@ These files are included in alphabetical order, you need to keep that in mind if
 
 The main configuration file is located at ```/etc/nginx/nginx.conf```. [Edit](https://fedoraproject.org/wiki/DeployNginxPHPServer) it to change [basic settings](https://blog.martinfjordvald.com/2010/07/nginx-primer/). 
 
+**_NOTE_**: best practice is to keep this main configuration file as simple as possible. All added settings and subdomains will be placed in ```/etc/include.d/``` and ```/etc/conf.d``` directories.
+
+
 ```
 /etc/nginx/nginx.conf
 ------------------------
@@ -135,38 +138,43 @@ built with OpenSSL 1.0.1k-fips 8 Jan 2015
 -r-------- 1 root root 1.7K Jun 29 20:49 enl.global.key
 ```
 
-3- modify ```/etc/nginx/nginx.conf``` with adding these lines:
+3- Get a valide certificate
+
+Getting a free certificate is now possible with [letsencrypt](https://letsencrypt.org/).
+
+Running the command with the _certonly_ subcommands will install certificates and keys in ```/etc/letsencrypt``` directory. The needed keys are stored in ```/etc/letsencrypt/live/```. Then, they have to be added in ```/etc/nginx/ssl/ssl.conf```
+
+
+4- write the ```/etc/nginx/ssl/ssl.conf```
 ```
-....
-http {
-         ssl_session_cache shared:SSL:10m;
-         ssl_session_timeout 10m;
-         .........
-         server {
-         ssl_ciphers 'ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES256-GCM-SHA384:DHE-RSA-AES128-GCM-SHA256:DHE-DSS-AES128-GCM-SHA256:kEDH+AESGCM:ECDHE-RSA-AES128-SHA256:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA:ECDHE-ECDSA-AES128-SHA:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA:ECDHE-ECDSA-AES256-SHA:DHE-RSA-AES128-SHA256:DHE-RSA-AES128-SHA:DHE-DSS-AES128-SHA256:DHE-RSA-AES256-SHA256:DHE-DSS-AES256-SHA:DHE-RSA-AES256-SHA:AES128-GCM-SHA256:AES256-GCM-SHA384:AES128-SHA256:AES256-SHA256:AES128-SHA:AES256-SHA:AES:CAMELLIA:DES-CBC3-SHA:!aNULL:!eNULL:!EXPORT:!DES:!RC4:!MD5:!PSK:!aECDH:!EDH-DSS-DES-CBC3-SHA:!EDH-RSA-DES-CBC3-SHA:!KRB5-DES-CBC3-SHA';
-         ssl_prefer_server_ciphers on;
-         ssl_dhparam /etc/pki/tls/certs/dhparams.pem;
-         ssl_certificate /etc/nginx/ssl/tth.com.crt;
-         ssl_protocols TLSv1.1 TLSv1.2;
-         ssl_certificate_key /etc/nginx/ssl/tth.com.key;
-         add_header Strict-Transport-Security "max-age=63072000; includeSubdomains; preload";
-         add_header X-Frame-Options DENY;
-         add_header X-Content-Type-Options nosniff;
-         ssl_session_tickets off;
-         ssl_stapling on;
-         ssl_stapling_verify on;
-         resolver 8.8.8.8 8.8.4.4 valid=300s; # here we use GOOGLE DNS
-         resolver_timeout 5s;
+# /etc/nginx/ssl/ssl.conf @ poppy
+# This file contains all needed parameters for HTTPS
+# Please add an include in the server configuration file to enable
+# Last edited 2015-12-13
+server_tokens off;
+ssl_session_cache shared:SSL:10m;
+ssl_prefer_server_ciphers on;
+ssl_dhparam /etc/pki/tls/certs/dhparams.pem;
+ssl_protocols TLSv1.1 TLSv1.2;
+add_header Strict-Transport-Security "max-age=63072000; includeSubdomains; preload";
+add_header X-Frame-Options SAMEORIGIN;
+add_header X-Content-Type-Options nosniff;
+ssl_session_tickets off;
+resolver 8.8.8.8 8.8.4.4 valid=300s;
+# GOOGLE DNS
+resolver_timeout 5s;
+ssl_ciphers 'ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES256-GCM-SHA384:DHE-RSA-AES128-GCM-SHA256:DHE-DSS-AES128-GCM-SHA256:kEDH+AESGCM:ECDHE-RSA-AES128-SHA256:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA:ECDHE-ECDSA-AES128-SHA:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA:ECDHE-ECDSA-AES256-SHA:DHE-RSA-AES128-SHA256:DHE-RSA-AES128-SHA:DHE-DSS-AES128-SHA256:DHE-RSA-AES256-SHA256:DHE-DSS-AES256-SHA:DHE-RSA-AES256-SHA:AES128-GCM-SHA256:AES256-GCM-SHA384:AES128-SHA256:AES256-SHA256:AES128-SHA:AES256-SHA:AES:CAMELLIA:DES-CBC3-SHA:!aNULL:!eNULL:!EXPORT:!DES:!RC4:!MD5:!PSK:!aECDH:!EDH-DSS-DES-CBC3-SHA:!EDH-RSA-DES-CBC3-SHA:!KRB5-DES-CBC3-SHA';
+ssl_certificate /etc/letsencrypt/live/thetradinghall.com/fullchain.pem;
+ssl_certificate_key /etc/letsencrypt/live/thetradinghall.com/privkey.pem;
+ssl_session_timeout 10m;
+ssl_stapling on;
+ssl_stapling_verify on;
 ```
-4- test your configuration
+
+5- test your configuration
 
 Visit [SSLabs test page](https://www.ssllabs.com/ssltest/index.html), enter your URL and wait for the test to complete.
 
-#### Get a certificate
-
-Getting a free certificate is now possible with [letsencrypt](https://letsencrypt.org/). After the installation, the _letsencrypt_ command is avalaible in ```~/.local/share/letsencrypt/bin``` directory.
-
-Running the command with the _certonly_ subcommands will install certificates and keys in ```/etc/letsencrypt``` directory.
 
 ## Nginx management
 
@@ -198,3 +206,4 @@ May 08 16:00:03 poppy systemd[1]: Started The nginx HTTP and reverse proxy serve
 * [Archwiki: Nginx](https://wiki.archlinux.org/index.php/Nginx)
 * [Mozilla security: TLS](https://wiki.mozilla.org/Security/Server_Side_TLS)
 * [Raymii blog SSL tutorial](https://raymii.org/s/tutorials/Strong_SSL_Security_On_nginx.html)
+
