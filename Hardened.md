@@ -45,11 +45,10 @@ configuration file ```/etc/sysconfig/iptables```
 
 ```
 # systemctl mask firewalld.service
-
 Created symlink from /etc/systemd/system/firewalld.service to /dev/null.
 ```
 
-
+Example of editing rules:
 ```
 # iptables -A INPUT -m state --state NEW -m tcp -p tcp --dport 5432 -j ACCEPT
 ```
