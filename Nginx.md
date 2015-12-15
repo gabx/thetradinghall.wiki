@@ -146,7 +146,7 @@ built with OpenSSL 1.0.1k-fips 8 Jan 2015
 
 3- Get a valide certificate
 
-Getting a free certificate is now possible with [letsencrypt](https://letsencrypt.org/).
+Getting a free certificate is now possible with [letsencrypt](https://letsencrypt.org/). Fedora has an available [package](https://fedoramagazine.org/letsencrypt-now-available-fedora/).
 
 Running the command with the _certonly_ subcommands will install certificates and keys in ```/etc/letsencrypt``` directory. The needed keys are stored in ```/etc/letsencrypt/live/```. Then, they have to be added in ```/etc/nginx/ssl/ssl.conf```
 
