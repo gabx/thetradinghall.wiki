@@ -223,3 +223,5 @@ Changing values is done with the echo command.
 * [Systemd-nspawn man page](http://www.freedesktop.org/software/systemd/man/systemd-nspawn.html)
 * [LSE - systemd nspawn presentation](https://lse.epita.fr/data/lt/2015-02-10/lt-2015-02-10-Remi_Audebert-systemd_nspawn.pdf)
 * [kumar-pravin blogspot](http://kumar-pravin.blogspot.ch/2015/02/create-lightweight-containers-using.html)
+* [Linux containers](http://moi.vonos.net/linux/linux-containers)
+* [systemd-nspawn and overlayfs](https://www.insecure.ws/linux/systemd_nspawn.html)
