@@ -153,7 +153,7 @@ Running the command with the _certonly_ subcommands will install certificates an
 1- create the ```etc/letsencrypt/cli.ini```. This enable to store some settings.
 ```
 rsa-key-size = 4096
-server = https://acme-staging.api.letsencrypt.org/directory
+server = https://acme-v01.api.letsencrypt.org/directory
 logs-dir = /storage/log/letsencrypt
 email = arnaud.gaboury@gmail.com
 #domains = thetradinghall.com, www.thetradinghall.com, wiki.thetradinghall.com, phppgadmin.thetradinghall.com
@@ -217,7 +217,8 @@ ssl_stapling_verify on;
 resolver 8.8.8.8 8.8.4.4 valid=300s;
 ```
 
-6- add ssl two lines in all ```/etc/nginx/conf.d``` servers.
+6- add ssl settings for each server. Create a ```/etc/nginx/ssl/MyServer.conf```,
+add thw two lines regarding the path of the ssl certificate, then add an ```include /etc/nginx/ssl/MyServer.conf``` in each of server nginx configuration file. 
 
 7- test your configuration
 
