@@ -218,7 +218,7 @@ resolver 8.8.8.8 8.8.4.4 valid=300s;
 ```
 
 6- add ssl settings for each server. Create a ```/etc/nginx/ssl/MyServer.conf```,
-add thw two lines regarding the path of the ssl certificate, then add an ```include /etc/nginx/ssl/MyServer.conf``` in each of server nginx configuration file. 
+add the two lines regarding the path of the ssl certificate, then add an ```include /etc/nginx/ssl/MyServer.conf``` in each of server nginx configuration file. 
 
 7- test your configuration
 
