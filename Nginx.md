@@ -144,14 +144,53 @@ built with OpenSSL 1.0.1k-fips 8 Jan 2015
 -r-------- 1 root root 1.7K Jun 29 20:49 enl.global.key
 ```
 
-3- Get a valide certificate
+#### TLS/SSL with a valide certificate
 
 Getting a free certificate is now possible with [letsencrypt](https://letsencrypt.org/). Fedora has an available [package](https://fedoramagazine.org/letsencrypt-now-available-fedora/).
 
-Running the command with the _certonly_ subcommands will install certificates and keys in ```/etc/letsencrypt``` directory. The needed keys are stored in ```/etc/letsencrypt/live/```. Then, they have to be added in ```/etc/nginx/ssl/ssl.conf```
+Running the command with the _certonly_ subcommands will install certificates and keys in ```/etc/letsencrypt``` directory. The needed keys are stored in ```/etc/letsencrypt/live/```. Then, they have to be added in ```/etc/nginx/ssl/ssl.conf```.
 
+1- create the ```etc/letsencrypt/cli.ini```. This enable to store some settings.
+```
+rsa-key-size = 4096
+server = https://acme-staging.api.letsencrypt.org/directory
+logs-dir = /storage/log/letsencrypt
+email = arnaud.gaboury@gmail.com
+#domains = thetradinghall.com, www.thetradinghall.com, wiki.thetradinghall.com, phppgadmin.thetradinghall.com
+text = True
+debug = True
+#authenticator = webroot
+#authenticator = manual
+#webroot-path = /db/nginx/data/www
+agree-tos = True
+installer = nginx
+```
 
-4- write the ```/etc/nginx/ssl/ssl.conf```
+2- create needed directories
+
+On **all** server root paths, a ```.well-known/acme-challenge``` sub-directory has to be created. Verify it is owned by root:root.
+
+3- nginx configuration file modifications
+
+The below lines have to be added in **all** server configuration files to allow ACME to access automatically the previously created directory.
+```
+location ~ /.well-known/acme-challenge/(.*) {
+      add_header Content-Type application/jose+json;
+}
+```
+
+4- run the below command for every server. Example for _mediawiki_:
+```
+# letsencrypt --renew-by-default certonly --webroot --webroot-path /usr/share/mediawiki -d wiki.thetradinghall.com
+
+IMPORTANT NOTES:
+ - Congratulations! Your certificate and chain have been saved at
+   /etc/letsencrypt/live/wiki.thetradinghall.com/fullchain.pem. Your
+   cert will expire on 2016-03-15. To obtain a new version of the
+   certificate in the future, simply run Let's Encrypt again.
+```
+
+5- write the ```/etc/nginx/ssl/ssl.conf```
 ```
 # /etc/nginx/ssl/ssl.conf @ poppy
 # This file contains all needed parameters for HTTPS
@@ -178,7 +217,9 @@ ssl_stapling_verify on;
 resolver 8.8.8.8 8.8.4.4 valid=300s;
 ```
 
-5- test your configuration
+6- add ssl two lines in all ```/etc/nginx/conf.d``` servers.
+
+7- test your configuration
 
 Visit [SSLabs test page](https://www.ssllabs.com/ssltest/index.html), enter your URL and wait for the test to complete.
 
