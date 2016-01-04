@@ -40,32 +40,48 @@ ssl_dhparam  /etc/pki/tls/certs/dhparams.pem;
 ## Iptables
 In most common use cases will only use two of these: **filter** and **nat**. Tables consist of chains, which are lists of rules which are followed in order. The default table, **filter**, contains three built-in chains: INPUT, OUTPUT and FORWARD which are activated at different points of the packet filtering process. The nat table includes PREROUTING, POSTROUTING, and OUTPUT chains.
 
-### chains
-1. INPUT
-The default chain is used for packets addressed to the system. Use this to open or close incoming ports (such as 80,25, and 110 etc) and ip addresses / subnet (such as 202.54.1.20/29). 
-2. OUTPUT 
-The default chain is used when packets are generating from the system. Use this open or close outgoing ports and ip addresses / subnets.
-3. FORWARD 
-The default chains is used when packets send through another interface. Usually used when you setup Linux as router. For example, eth0 connected to ADSL/Cable modem and eth1 is connected to local LAN. Use FORWARD chain to send and receive traffic from LAN to the Internet.
-
-
-Rules are written in the configuration file ```/etc/sysconfig/iptables.rules```
-
-**iptables** are managed by a systemd service _iptables_. Using this service needs to disable the default _firewall.d_ service:
-
+**iptables** are managed by a systemd service _iptables_. Using this service needs to disable the default _firewall.d_ service.
 ```
 # systemctl mask firewalld.service
 Created symlink from /etc/systemd/system/firewalld.service to /dev/null.
 ```
 
-### listing rules
+### chains
+1. INPUT
+the default chain is used for packets addressed to the system. Use this to open or close incoming ports (such as 80,25, and 110 etc) and ip addresses / subnet (such as 202.54.1.20/29). 
+2. OUTPUT 
+the default chain is used when packets are generating from the system. Use this open or close outgoing ports and ip addresses / subnets.
+3. FORWARD 
+the default chains is used when packets send through another interface. Usually used when you setup Linux as router. For example, eth0 connected to ADSL/Cable modem and eth1 is connected to local LAN. Use FORWARD chain to send and receive traffic from LAN to the Internet.
+
+### target
+Target Meanings
+
+1. the target ACCEPT means allow packet.
+2. the target REJECT means to drop the packet and send an error message to remote host.
+3. the target DROP means drop the packet and do not send an error message to remote host or sending host.
+
+### editing rules
+Rules are written in the configuration file ```/etc/sysconfig/iptables```. Rules can be added either by appending a rule to a chain or inserting them at a specific position on the chain.
+
+First, we will drop forwarding as poppy is not acting as a router.
 ```
-# iptables --line-numbers -n -L
+# iptables -P FORWARD DROP
+# iptables-save > /etc/sysconfig/iptables
+# systemctl restart iptables
 # iptables -nvL
+-----------------
+Chain INPUT (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain FORWARD (policy DROP 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destinatio
+
 ```
 
-### editing rules:
-```
 # iptables -A INPUT -m state --state NEW -m tcp -p tcp --dport 5432 -j ACCEPT
 ```
 After any change, save to keep changes persistent on reboot and restart the service
@@ -75,6 +91,33 @@ After any change, save to keep changes persistent on reboot and restart the serv
 # systemctl restart iptables
 
 ```
+
+```
+# iptables-restore /etc/sysconfig/iptables 
+# systemctl restart iptables
+
+```
+
+
+### listing rules
+```
+# iptables --line-numbers -n -L
+# iptables -nvL
+--------------------
+Chain INPUT (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination
+
+Chain FORWARD (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination
+
+Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination
+```
+
+Above output show no rules
+
+
+
 ## Partition ##
 * Any directory tree a user should be able to write to (e.g. /home, /tmp) should be on a separate partition and use disk quotas.
 * For extra security, static data can be put on a separate partition that is mounted read-only.
