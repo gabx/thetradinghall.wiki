@@ -38,8 +38,13 @@ ssl_dhparam  /etc/pki/tls/certs/dhparams.pem;
 
 
 ## Iptables
+In most common use cases will only use two of these: **filter** and **nat**. Tables consist of chains, which are lists of rules which are followed in order. The default table, **filter**, contains three built-in chains: INPUT, OUTPUT and FORWARD which are activated at different points of the packet filtering process. The nat table includes PREROUTING, POSTROUTING, and OUTPUT chains.
 
-configuration file ```/etc/sysconfig/iptables```
+### chains
+1 - INPUT
+The default chain is used for packets addressed to the system. Use this to open or close incoming ports (such as 80,25, and 110 etc) and ip addresses / subnet (such as 202.54.1.20/29). 
+
+Rules are written in the configuration file ```/etc/sysconfig/iptables.rules```
 
 **iptables** are managed by a systemd service _iptables_. Using this service needs to disable the default _firewall.d_ service:
 
@@ -48,7 +53,13 @@ configuration file ```/etc/sysconfig/iptables```
 Created symlink from /etc/systemd/system/firewalld.service to /dev/null.
 ```
 
-Example of editing rules:
+### listing rules
+```
+# iptables --line-numbers -n -L
+# iptables -nvL
+```
+
+### editing rules:
 ```
 # iptables -A INPUT -m state --state NEW -m tcp -p tcp --dport 5432 -j ACCEPT
 ```
