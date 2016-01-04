@@ -66,7 +66,7 @@ Rules are written in the configuration file ```/etc/sysconfig/iptables```. Rules
 
 _**NOTE**_: Because iptables processes rules in linear order, from top to bottom within a chain, it is advised to put frequently-hit rules near the start of the chain.
 
-** we have to set the default policy for the INPUT chain to DROP in case something somehow slips by our rules. Dropping all traffic and specifying what is allowed is the best way to make a secure firewall**
+**we have to set the default policy for the INPUT chain to DROP in case something somehow slips by our rules. Dropping all traffic and specifying what is allowed is the best way to make a secure firewall**
 
 First, we will drop forwarding as poppy is not acting as a router.
 ```
