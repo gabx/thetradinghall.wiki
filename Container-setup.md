@@ -177,7 +177,6 @@ thetradinghall.com	86400	IN	MX	10 mail.thetradinghall.com.
 
 slacklog.thetradinghall.com	86400	IN	A	212.147.52.214
 
-blog.thetradinghall.com		86400	IN	A	212.147.52.214
 
 cloud.thetradinghall.com	86400	IN	A	212.147.52.214
 
