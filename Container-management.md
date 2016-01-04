@@ -178,6 +178,11 @@ Fedora includes the [Net-SNMP software suite](https://docs.fedoraproject.org/en-
 
 ## Ressource management
 
+See how much RAM is available
+```
+$ free -m
+```
+
 ```
 $ iostat
 Linux 4.0.1-1-apparmor (poppy) 	05/10/2015 	_x86_64_	(8 CPU)
