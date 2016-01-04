@@ -129,3 +129,4 @@ srw-rw----  1 nginx    www-data    0 May 28 14:10 php5-fpm.sock
 ## Ressources
 * [Install nginx and mariaDB on Fedora 21](http://www.itzgeek.com/how-tos/linux/fedora-how-tos/nginx-php-fpm-mariadb-on-fedora-21.html#axzz3ZevMvRm3)
 * [Linode Lemp doc](https://www.linode.com/docs/websites/lemp/)
+* [Configure LEMP for max performance](https://www.howtoforge.com/configuring-your-lemp-system-linux-nginx-mysql-php-fpm-for-maximum-performance#-tuning-nginx)

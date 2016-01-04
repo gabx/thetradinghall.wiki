@@ -199,6 +199,19 @@ Ctrl + 3 x ]
 │ │   │   └─5496 /sbin/agetty --noclear --keep-baud console 115200 38400 9600 vt220
 ```
 
+### The -M switch
+
+Systemd management commands can be used with the **-M** switch to introspect the container
+
+List all active units in the container
+```
+# systemctl -M poppy
+```
+Kernel boot messages
+```
+# journactl -M poppy -n 8
+```
+
 ## Ressources management
 
 This is done with [Cgroups kernel feature](https://wiki.archlinux.org/index.php/Cgroups). It limit, police and account the resource usage of certain processes.
@@ -220,8 +233,11 @@ Changing values is done with the echo command.
 
 ## Ressources
 * [Archlinux wiki](https://wiki.archlinux.org/index.php/Systemd-nspawn)
+* [Container management](http://www.freedesktop.org/wiki/Software/systemd/ContainerInterface/)
 * [Systemd-nspawn man page](http://www.freedesktop.org/software/systemd/man/systemd-nspawn.html)
 * [LSE - systemd nspawn presentation](https://lse.epita.fr/data/lt/2015-02-10/lt-2015-02-10-Remi_Audebert-systemd_nspawn.pdf)
 * [kumar-pravin blogspot](http://kumar-pravin.blogspot.ch/2015/02/create-lightweight-containers-using.html)
 * [Linux containers](http://moi.vonos.net/linux/linux-containers)
 * [systemd-nspawn and overlayfs](https://www.insecure.ws/linux/systemd_nspawn.html)
+* [Core OS: getting start with systemd](https://coreos.com/docs/launching-containers/launching/getting-started-with-systemd/)
+* [0pointer blog](http://0pointer.net/blog/index2.html)
