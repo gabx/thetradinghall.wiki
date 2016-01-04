@@ -64,6 +64,10 @@ Target Meanings
 ### editing rules
 Rules are written in the configuration file ```/etc/sysconfig/iptables```. Rules can be added either by appending a rule to a chain or inserting them at a specific position on the chain.
 
+_**NOTE**_: Because iptables processes rules in linear order, from top to bottom within a chain, it is advised to put frequently-hit rules near the start of the chain.
+
+** we have to set the default policy for the INPUT chain to DROP in case something somehow slips by our rules. Dropping all traffic and specifying what is allowed is the best way to make a secure firewall**
+
 First, we will drop forwarding as poppy is not acting as a router.
 ```
 # iptables -P FORWARD DROP
@@ -78,7 +82,7 @@ Chain FORWARD (policy DROP 0 packets, 0 bytes)
  pkts bytes target     prot opt in     out     source               destination         
 
 Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
- pkts bytes target     prot opt in     out     source               destinatio
+ pkts bytes target     prot opt in     out     source               destination
 
 ```
 
@@ -214,4 +218,5 @@ Ports found to be CLOSED were: 443, 587
 * [Fail2ban manual](http://www.fail2ban.org/wiki/index.php/MANUAL_0_8)
 * [Fail2ban Archwiki](https://wiki.archlinux.org/index.php/Fail2ban)
 * [Diffie-Hellman for TLS](https://weakdh.org/sysadmin.html)
+* [Archwiki: simple firewall with iptables](https://wiki.archlinux.org/index.php/Simple_stateful_firewall)
 * [Fedora: edit ip tables](https://fedoraproject.org/wiki/How_to_edit_iptables_rules)
