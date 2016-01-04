@@ -86,6 +86,7 @@ Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
 
 ```
 
+```
 # iptables -A INPUT -m state --state NEW -m tcp -p tcp --dport 5432 -j ACCEPT
 ```
 After any change, save to keep changes persistent on reboot and restart the service
