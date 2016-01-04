@@ -79,13 +79,6 @@ Removed symlink /etc/systemd/system/dbus-org.freedesktop.NetworkManager.service.
 Removed symlink /etc/systemd/system/dbus-org.freedesktop.nm-dispatcher.service.
 ```
 
-* We disable firewalld too
-
-```
-# systemctl disable firewalld
-Removed symlink /etc/systemd/system/basic.target.wants/firewalld.service.
-Removed symlink /etc/systemd/system/dbus-org.fedoraproject.FirewallD1.service.
-```
 * We enable systemd-networkd
 ```
 # systemctl enable systemd-networkd
@@ -113,7 +106,7 @@ Gateway=192.168.1.254
 * Verifiy:
 ```
 $ ip a
-2: host0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
+2: host0@if4: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
     link/ether 0e:7f:c3:fb:25:b1 brd ff:ff:ff:ff:ff:ff
     inet 192.168.1.94/24 brd 192.168.1.255 scope global host0
        valid_lft forever preferred_lft forever
