@@ -41,8 +41,13 @@ ssl_dhparam  /etc/pki/tls/certs/dhparams.pem;
 In most common use cases will only use two of these: **filter** and **nat**. Tables consist of chains, which are lists of rules which are followed in order. The default table, **filter**, contains three built-in chains: INPUT, OUTPUT and FORWARD which are activated at different points of the packet filtering process. The nat table includes PREROUTING, POSTROUTING, and OUTPUT chains.
 
 ### chains
-1 - INPUT
+1. INPUT
 The default chain is used for packets addressed to the system. Use this to open or close incoming ports (such as 80,25, and 110 etc) and ip addresses / subnet (such as 202.54.1.20/29). 
+2. OUTPUT 
+The default chain is used when packets are generating from the system. Use this open or close outgoing ports and ip addresses / subnets.
+3. FORWARD 
+The default chains is used when packets send through another interface. Usually used when you setup Linux as router. For example, eth0 connected to ADSL/Cable modem and eth1 is connected to local LAN. Use FORWARD chain to send and receive traffic from LAN to the Internet.
+
 
 Rules are written in the configuration file ```/etc/sysconfig/iptables.rules```
 
