@@ -224,6 +224,37 @@ add the two lines regarding the path of the ssl certificate, then add an ```incl
 
 Visit [SSLabs test page](https://www.ssllabs.com/ssltest/index.html), enter your URL and wait for the test to complete.
 
+8- display content of _pem_ certificate:
+```
+$ openssl x509 -in /path/to/cert -text -noout
+```
+
+#### letsencrypt renewal
+We use systemd service and timer files for each server. Below is the one for psqlstat.thetradinghll.com
+
+```
+/etc/systemd/system/letsencrypt.psql.service
+-------------------------------------------
+[Unit]
+Description=install let's encrypt certificate for psqlstat
+Requires=nginx.service
+After=nginx.service
+
+[Service]
+ExecStart=/usr/bin/letsencrypt --renew-by-default certonly --webroot --webroot-path /storage/psqlReport -d psql.thetradinghall.com
+```
+
+```
+/etc/systemd/system/letsencrypt.psql.timer
+----------------------------------------
+[Unit]
+Description=Run letsencrypt.psql.service periodically
+
+[Timer]
+#
+OnCalendar=*-1,3,5,7,9,11-01 02:00:00
+Persistent=true
+```
 
 ## Nginx management
 
