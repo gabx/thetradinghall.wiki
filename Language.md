@@ -62,12 +62,12 @@ If no other indication is given, Perl system modules will be installed in ```/us
 
 
 ## R
-**R** package has been built with intel MKL and compiler. As there is no such built package for Fedora, one ```R-intel``` is build from a [_.spec_ file]{https://github.com/gabx/r-project/tree/master/R-mkl}
+**R** package has been built with intel MKL and compiler. As there is no such built package for Fedora, one ```R-intel``` is build from a [_.spec_ file](https://github.com/gabx/r-project/tree/master/R-mkl)
 
 
 ## PHP
 
-(Dependency manager for PHP)[https://getcomposer.org/download/]
+[Dependency manager for PHP](https://getcomposer.org/download/)
 ```
 # curl -sS https://getcomposer.org/installer | php
 # mv composer.phar /usr/local/bin/composer
