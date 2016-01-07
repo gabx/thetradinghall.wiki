@@ -62,7 +62,7 @@ If no other indication is given, Perl system modules will be installed in ```/us
 
 
 ## R
-**R** package has been built with intel MKL and compiler. As there is no such built package for Fedora, one ```R-intel``` is build from a [https://github.com/gabx/r-project/tree/master/R-mkl]{_.spec_ file}
+**R** package has been built with intel MKL and compiler. As there is no such built package for Fedora, one ```R-intel``` is build from a [_.spec_ file]{https://github.com/gabx/r-project/tree/master/R-mkl}
 
 
 ## PHP
