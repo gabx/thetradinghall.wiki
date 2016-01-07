@@ -168,7 +168,7 @@ message("\n*** Successfully loaded .Rprofile ***\n")
 ```
 
 ### littler
-[http://dirk.eddelbuettel.com/code/littler.html]{littler} provides a simplified command line to R. This allows direct execution of commands.
+[littler](http://dirk.eddelbuettel.com/code/littler.html) provides a simplified command line to R. This allows direct execution of commands.
 
 #### install littler
 install littler using the R cran package:
