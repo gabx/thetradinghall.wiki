@@ -62,7 +62,139 @@ If no other indication is given, Perl system modules will be installed in ```/us
 
 
 ## R
-**R** package has been built with intel MKL and compiler. As there is no such built package for Fedora, one ```R-intel``` is build from a [_.spec_ file](https://github.com/gabx/r-project/tree/master/R-mkl)
+**R** package has been built with intel MKL and compiler. As there is no such built package for Fedora, one ```R-intel``` is build from a [_.spec_ file](https://github.com/gabx/r-project/tree/master/R-mkl). See the build section of the _.spec_ file for options.
+
+
+### configuration
+There is no system wide Rprofile.site. **R** system library is in the default ```/usr/lib64/R/library``` folder. All user specific variables and settings are stored in the two files: ```~/.config/r/Renviron``` and ```~/.config/r/Rprofile.r```.
+
+```
+~/.config/r/Renviron
+------------------------
+R_HOME_USER=/storage/development/language/r
+R_LIBS_USER=${R_HOME_USER}/library
+R_LIBS=${R_LIBS_USER}:${R_HOME}/library
+R_HISTFILE=${R_HOME_USER}/R.Rhistory
+R_HELPER=$HOME/.config/r/helper
+R_HISTSIZE=5000
+XDG_HOME_CONFIG=$HOME/.config
+```
+
+```
+~/.config/r/Rprofile.R
+-------------------------
+require(utils, quietly = TRUE)
+
+#------------ Customize prompt --------------
+if(interactive()){
+        options(prompt=paste(paste (Sys.info () [c ("user", "nodename")], collapse="@"),"[R] "))
+}
+
+#------------ Helpers ----------
+#' TODO : best approach is to build a package
+#' helper directory is defined in Renviron
+#' http://stackoverflow.com/questions/26118622/r-user-defined-functions-in-new-environment
+#' http://stackoverflow.com/questions/1266279/how-to-organize-large-r-programs
+#' Each helper function is an element of .helperEnv
+# .helperEnv <- new.env(parent = baseenv())
+
+
+.helperEnv <- attach(NULL, name = 'helperEnv')
+
+
+#------------ First function--------------
+.First <- function() {
+        if(interactive()){
+                cat("Welcome back", Sys.getenv("USER"),"\nworking directory is:", getwd(),'\n')
+        }
+        sapply(list.files(file.path(path.expand(Sys.getenv('R_HOME_USER')),
+                                    'helper'),full.names = T), source, .helperEnv)
+}
+
+#------------ Last function--------------
+.Last <- function(){
+
+        if(interactive()) try(savehistory("/home/poisonivy/.config/r/R.Rhistory"))
+        file.append("/home/poisonivy/.config/r/R.Rhistory_old","/home/poisonivy/.config/r/R.Rhistory")
+        file.rename("/home/poisonivy/.config/r/R.Rhistory_old","/home/poisonivy/.config/r/R.Rhistory")
+        cat('Goodbye', Sys.info()["user"], date(),'\n')
+        # write current environment to a file
+
+}
+
+#------------ Options ----------------------
+## > utils::str(options()) : list options||style: name=value## 
+# Setting 'scipen=10' effectively forces R to never use scientific notation to express very small or large numbers
+options(
+        digits = 12,
+        scipen = 10,
+        show.signif.stars = FALSE,
+        stringsAsFactors = FALSE,
+        # error = quote(dump.frames("${R_HOME_USER}/testdump", TRUE)),
+        repos=list(CRAN="http://mran.revolutionanalytics.com"),
+#       defaultPackages = c('datasets','utils','grDevices','graphics','stats','methods','pryr','data.table','readr'),
+        browserNLdisabled = TRUE,
+        deparse.max.lines = 2,
+        editor = 'vim',
+        pager = 'vimrpager'
+)
+
+
+# ----------- Session info ---------
+# retrive user info
+.thisUser <- paste(c(Sys.info()["user"], '@', Sys.info()["nodename"]), collapse="")
+.thisMachine <- paste(Sys.info()[c ("sysname", "machine", 'release')],
+                      collapse=".")
+.thisR <- sessionInfo()[[1]]$version.string
+
+
+# ----------- Load silently packages in interactive sessions -------
+#suppressWarnings(suppressPackageStartupMessages(
+#    library(dplyr)))  
+suppressWarnings(suppressPackageStartupMessages(
+    library(ggplot2)))
+suppressWarnings(suppressPackageStartupMessages(
+    library(devtools)))
+suppressWarnings(suppressPackageStartupMessages(
+    library(setwidth)))
+suppressWarnings(suppressPackageStartupMessages(
+    library(data.table)))
+suppressWarnings(suppressPackageStartupMessages(
+    library(slackr)))
+suppressWarnings(suppressPackageStartupMessages(
+    library(tidyr)))
+# ----------- Last --------------------- 
+message("\n*** Successfully loaded .Rprofile ***\n")
+```
+
+### littler
+[http://dirk.eddelbuettel.com/code/littler.html]{littler} provides a simplified command line to R. This allows direct execution of commands.
+
+#### install littler
+install littler using the R cran package:
+```
+R> install.packages('littler')
+```
+
+#### configure
+The binary **r** has been installed in ```$R_LIBS_USER/littler/bin```. Create symbolic link
+to ```/usr/local/bin/r``` and alias in zsh cconfig as **r** is a built-in command in zsh.
+
+#### run
+Example of small script to upgrade R packages outside any R session:
+
+```
+#!/usr/bin/env r 
+#
+# a simple example to update packages 
+# parameters are easily adjustable
+
+repos <- "http://cran.us.r-project.org"
+
+lib.loc <- "/storage/development/language/r/library"
+
+update.packages(repos=repos, ask=FALSE, lib.loc=lib.loc)
+```
 
 
 ## PHP
