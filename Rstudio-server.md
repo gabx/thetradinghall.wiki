@@ -25,6 +25,10 @@ RStudio is configured by adding entries to two configuration files (note that th
 /etc/rstudio/rsession.conf
 ```
 
+A list of option can be seen when running:
+```
+$ rserver --help
+```
 ## Server managent
 Start the server and enable it with the systemd service file.
 ```
@@ -57,8 +61,9 @@ ListenStream=/run/rstudio-server/rstudio-server.sock
 ```
 
 
-
+### verify the server 
+visit the ```http://192.168.1.94:8787/``` URL to see rserver in action locally.
 
 ## Ressources
 * [Rstudio: configuration files](https://support.rstudio.com/hc/en-us/articles/200552316-Configuring-the-Server)
-* [rstudio-server admin guide](https://s3.amazonaws.com/rstudio-server/rstudio-server-pro-0.98.507-admin-guide.pdf)
+
