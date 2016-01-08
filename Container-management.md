@@ -64,6 +64,11 @@ _**NOTE**_: when a configuration file is upgraded, new one is installed as ```my
 
 Follow [these steps](https://fedoraproject.org/wiki/How_to_create_an_RPM_package).
 
+Build the package:
+```
+$ rpmbuild -ba NAME.spec
+```
+
 _**TIP**_: to download the source package, run
 ```
 spectool -g foo.spec
