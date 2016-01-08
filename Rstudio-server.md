@@ -9,7 +9,11 @@
 ### rstudio-server user and group
 At installation, a _rstudio-server_ system user and group is created. Home directory is ```/var/lib64/rstudio-server/www``` and owned by ```rstudio-server:rstudio-server```.
 
-
+### veriyfy installation
+```
+# rstudio-server verify-installation
+```
+Any errors will output.
 
 ## Configuration
 
