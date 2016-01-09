@@ -415,7 +415,7 @@ myDB=# ALTER TABLE mySchema.myColumn DROP CONSTRAINT keyName CASCADE;
 
 ### From Web interface
 
-The postgresql data base can be managed from web interface [phppgadmin URL](http://phppgadmin.enl.global). _postgres_ user is not allowed to connect because of security reasons.
+The postgresql data base can be managed from web interface [phppgadmin URL](http://phppgadmin.thetradinghall.com). _postgres_ user is not allowed to connect because of security reasons.
 
 
 ## import data base fro Heroku
