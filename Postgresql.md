@@ -355,7 +355,9 @@ postgres=# \du
 ```
 postgres=# ALTER ROLE RoleName WITH .... ;
 ```
+
 Please refer to [Postgresql doc](http://www.postgresql.org/docs/9.3/static/sql-alterrole.html) to a complete list of commands to alter **role**.
+
 * Remove role
 ```
 postgres=# DROP ROLE roleName;
@@ -365,9 +367,11 @@ postgres=# DROP ROLE roleName;
 ```
 myDB=# DELETE FROM mySchema.myTable WHERE columnName [CONDITION];
 ```
+
 E.g:
 ```
 myDB=# DELETE FROM mywiki.page WHERE page_touched > '2015-01-08 17:28:48+01';
+```
 
 * garbage-collect and optionally analyze a database 
 ```
