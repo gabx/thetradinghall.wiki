@@ -40,8 +40,6 @@ Requires=rstudio-server.socket
 After=syslog.target network.target
 
 [Service]
-User=rstudio-server
-Group=rstudio-server
 ExecStart=/usr/bin/rserver --server-daemonize=0
 ExecStop=/bin/kill -HUP $MAINPID
 KillMode=process
@@ -62,7 +60,7 @@ ListenStream=/run/rstudio-server/rstudio-server.sock
 
 
 ### verify the server 
-visit the ```http://192.168.1.94:8787/``` URL to see rserver in action locally.
+visit the ```http://192.168.1.94:8787/``` URL to see rserver in action locally. You shall find the auth login page.
 
 ## Ressources
 * [Rstudio: configuration files](https://support.rstudio.com/hc/en-us/articles/200552316-Configuring-the-Server)
