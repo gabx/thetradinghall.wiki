@@ -4,7 +4,7 @@ nginx (pronounced "engine X"), is a free, open-source, high-performance HTTP ser
 
 ## Configuration 
 
-Nginx uses server blocks to accomplish the functionality found in Apache's virtual hosts. Think of server blocks as specifications for individual web sites that your server can host.
+Nginx uses _server blocks_ to accomplish the functionality found in Apache's virtual hosts. Think of server blocks as specifications for individual web sites that your server can host.
 Most Linux distro will use ```/etc/nginx/sites-availables``` directory to store hosts. Fedora will instead use ```/etc/nginx/conf.d```. All additional web services **.conf** files shall be placed in this directory.
 
 These files are included in alphabetical order, you need to keep that in mind if you don't specify any server as default_server, because first one would be the default.
@@ -13,87 +13,129 @@ These files are included in alphabetical order, you need to keep that in mind if
 
 **_WARNING_**: most http services installed by Fedora have by default permissions set to **apache:apache**. This has to be changed to **nginx:nginx**. Please check permissions on directory content ```/var/lib```.
 
+### directory tree
+The below scheme is the directory tree, which tends to group related things in one only place
+```
+$ tree -a /etc/nginx
+/etc/nginx
+├── conf.d
+│   ├── 00-gzip.conf
+│   ├── 04-ssl.conf
+│   ├── 10-thetradinghall.conf
+│   ├── 20-psqlstat.conf
+│   ├── 30-wiki.conf
+│   ├── 40-phppgadmin.conf
+│   └── php-fpm
+├── default.d
+│   ├── fastcgi.conf.default
+│   ├── fastcgi_params.default
+│   ├── mime.types.default
+│   ├── nginx.conf.default
+│   ├── php.conf
+│   ├── php.default
+│   ├── scgi_params.default
+│   └── uwsgi_params.default
+├── fastcgi.conf
+├── fastcgi_params
+├── .htaccess
+├── koi-utf
+├── koi-win
+├── mime.types
+├── nginx.conf
+├── scgi_params
+├── ssl
+│   ├── phppgadmin.ssl.conf
+│   ├── psql.ssl.conf
+│   ├── rstudio.ssl.conf
+│   ├── thetradinghall.ssl.conf
+│   └── wiki.ssl.conf
+├── uwsgi_params
+└── win-utf
+```
+
 ### Nginx.conf
 
-The main configuration file is located at ```/etc/nginx/nginx.conf```. [Edit](https://fedoraproject.org/wiki/DeployNginxPHPServer) it to change [basic settings](https://blog.martinfjordvald.com/2010/07/nginx-primer/). 
+The main configuration file is located at ```/etc/nginx/nginx.conf```. 
 
-**_NOTE_**: best practice is to keep this main configuration file as simple as possible. All added settings and subdomains will be placed in ```/etc/include.d/``` and ```/etc/conf.d``` directories.
+**_NOTE_**: best practice is to keep this main configuration file as simple as possible. All added settings and subdomains will be placed in ```/etc/conf.d``` directory. This file is common to all server blocks.
 
 
 ```
 /etc/nginx/nginx.conf
 ------------------------
-# For more information on configuration, see:
-#   * Official English Documentation: http://nginx.org/en/docs/
-#   * Official Russian Documentation: http://nginx.org/ru/docs/
-
-user nginx nginx;
+user nginx;
 worker_processes 8;
-error_log  /storage/log/nginx/error.log info;
+error_log  /storage/log/nginx/error.log;
 pid /run/nginx.pid;
 worker_rlimit_nofile 8192;
 
 
 events {
-    worker_connections 4096;
+    worker_connections 2048;
 }
 
-http {
 
-    include             /etc/nginx/mime.types;
-    include             /etc/nginx/fastcgi.conf;
-    include             /etc/nginx/conf.d/*.conf;
-    include		/etc/nginx/ssl/ssl.conf;
-
-   
-    types_hash_max_size 2048;
-    default_type        application/octet-stream;
-    log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
-                      '$status $body_bytes_sent "$http_referer" '
-                      '"$http_user_agent" "$http_x_forwarded_for"';
-
-    access_log  /storage/log/nginx/access.log  main;
-
-    sendfile            on;
-    tcp_nopush          on;
-    tcp_nodelay         on;
-    keepalive_timeout   65;
+http {# every lines below and before server section are common to all blocks
+      # Configuration specific to HTTP and affecting all virtual servers
 
 
-    server {
-	listen 80;
-        server_name   thetradinghall.com www.thetradinghall.com;
-        root    /db/nginx/data/www;
-        index	index.html index.php;
-	include php-fpm.conf;
-        
-	location /images/ {
-		root /db/nginx/data/images;
-		open_file_cache_errors off;
-		error_page 404 = /fetch$uri;
-	}
-        location /50x.html {
-        	error_page   500 502 503 504  /50x.html;
-        }
-        location = /40x.html {
-        	error_page 404 /404.html;
-        }       
-        location ~ /\. {# prevent acces to dot files
-        	access_log off;
-        	log_not_found off;
-        	deny all;
-        }  
-	location ~*  \.(jpg|jpeg|png|gif|ico)$ {# cache static files
-                         expires 365d;
-        }
-	location ~*  \.(jpg|jpeg|png|gif|ico)$ {# disable logging for static files
-                  log_not_found off;
-                  access_log off;
-        }
-    }
+        include /etc/nginx/mime.types;
+        include /etc/nginx/fastcgi.conf;
+        include /etc/nginx/conf.d/*.conf;
+        #include /etc/nginx/ssl/ssl.conf;
+
+        index index.html index.htm index.php;
+
+        types_hash_max_size 2048;
+        default_type application/octet-stream;
+        log_format   main '$remote_addr - $remote_user [$time_local]  $status '
+        '"$request" $body_bytes_sent "$http_referer" '
+        '"$http_user_agent" "$http_x_forwarded_for"';
+        access_log /storage/log/nginx/access.log;
+
+        server_names_hash_bucket_size 128;
+
+        sendfile            on;
+        tcp_nopush          on;
+        tcp_nodelay         on;
+        keepalive_timeout   70;
+        #gzip               on;
 }
 ```
+### PHP
+The php location is writen in ```/etc/nginx/conf.d/php-fpm```. To add the location in any block needing PHP, just write an include. Must be an absolute path
+```
+        location ~ \.php$ {# pass the PHP scripts to FastCGI server listening on the  php-fpm socket
 
+                fastcgi_pass unix:/run/php5-fpm.sock;
+                fastcgi_index index.php;
+                fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+                include fastcgi_params;
+                fastcgi_param HTTPS on;
+
+        }
+```
+### server block
+Below is an example of the phppgadmin server.
+```
+/etc/nginx/conf.d/40-phppgadmin.conf
+-------------------------------------
+server{
+        listen 80;
+        listen 443 ssl;
+        server_name phppgadmin.thetradinghall.com;
+        root /usr/share/phpPgAdmin;
+        include /etc/nginx/ssl/phppgadmin.ssl.conf;
+        error_log  /storage/log/phppgadmin/error.log;
+        access_log /storage/log/phppgadmin/access.log;
+
+        include /etc/nginx/conf.d/php-fpm;
+
+        location /.well-known/acme-challenge/(.*) {# needed by letsencrypt --webroot
+            add_header Content-Type application/jose+json;
+        }
+}
+```
 #### Log levels
 
 The error_log directive can be configured to log more or less information as required. The level of logging can be any one of the following:
@@ -109,10 +151,10 @@ The error_log directive can be configured to log more or less information as req
 
 
 ### Test configuration
-Test configuration file ```~/mynginx.conf``` with global directives for PID and quantity of worker processes:
+Test configuration file ```/etc/nginx/nginx.conf``` with global directives for PID and quantity of worker processes:
     
 ```
-$ nginx -t -c ~/mynginx.conf -g "pid /var/run/mynginx.pid; worker_processes 2;"
+$ nginx -t -c /etc/nginx/nginx.conf -g "pid /var/run/mynginx.pid; worker_processes 2;"
 ```
 
 ### Configure HTTPS
@@ -174,7 +216,7 @@ On **all** server root paths, a ```.well-known/acme-challenge``` sub-directory h
 
 The below lines have to be added in **all** server configuration files to allow ACME to access automatically the previously created directory.
 ```
-location ~ /.well-known/acme-challenge/(.*) {
+location /.well-known/acme-challenge/(.*) {
       add_header Content-Type application/jose+json;
 }
 ```
@@ -192,10 +234,6 @@ IMPORTANT NOTES:
 
 5- write the ```/etc/nginx/ssl/ssl.conf```
 ```
-# /etc/nginx/ssl/ssl.conf @ poppy
-# This file contains all needed parameters for HTTPS
-# Please add an include in the server configuration file to enable
-# Last edited 2015-12-13
 server_tokens off;
 ssl_session_timeout 4h;
 ssl_session_cache shared:SSL:10m;
@@ -319,6 +357,7 @@ open_file_cache_errors on;
 * [Install nginx and mariaDB on Fedora 21](http://www.itzgeek.com/how-tos/linux/fedora-how-tos/nginx-php-fpm-mariadb-on-fedora-21.html#axzz3ZevMvRm3)
 * [Nginx beginner guide](http://nginx.org/en/docs/beginners_guide.html)
 * [Digital Ocean nginx how-to](https://www.digitalocean.com/community/tutorials/how-to-configure-the-nginx-web-server-on-a-virtual-private-server)
+* [Nginw with vhosts](http://publications.jbfavre.org/web/nginx-vhosts-automatiques-avec-SSL-et-authentification.en)
 * [Nginx on CentOS](http://www.rackspace.com/knowledge_center/article/centos-nginx-configuration)
 * [Archwiki: Nginx](https://wiki.archlinux.org/index.php/Nginx)
 * [Mozilla security: TLS](https://wiki.mozilla.org/Security/Server_Side_TLS)
