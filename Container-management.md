@@ -11,6 +11,10 @@
 ```
 # find myPath -iname 'myFile' -print
 ```
+* show directory structure and files
+```
+$ tree -a -L 'number' /path/
+```
 
 
 ## Cockpit
