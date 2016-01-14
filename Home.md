@@ -32,6 +32,8 @@ Please visit specific section for details
 
 [Postgresql Data Base](Postgresql)
 
+[Rstudio server](Rstudio-server)
+
 [Systemd nspawn container](Systemd-nsapwn-container)
 
 
