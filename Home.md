@@ -28,6 +28,8 @@ Please visit specific section for details
 
 [Owncloud](Owncloud)
 
+[Pelican](Pelican)
+
 [Postgresql Data Base](Postgresql)
 
 [Systemd nspawn container](Systemd-nsapwn-container)
