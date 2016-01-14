@@ -20,7 +20,16 @@ $ tree -a -L 'number' /path/
 ## Cockpit
 **Cockpit** is a new web based server manager to [administer](https://jreypo.wordpress.com/2015/01/08/managing-your-fedora-server-with-cockpit/) Linux server.
 
-Point your browser to the following url: http://enl.global:9090 to access the console.
+Point your browser to the following url: http://192.168.1.94:9090 to access the console locally.
+
+### configuration
+* Cockpit can be configured via ```/etc/cockpit/cockpit.conf```. This file is not created at install.
+
+Add user access only for _cockpit-ws_ group. 
+
+Normally cockpit-ws uses cockpit-session and PAM to authenticate the user and start a user session.
+
+* The **cockpit-ws** program is the web service component. The service and its socket are started by systemd.To specify the TLS certificate the web service should use, simply drop a file with the extension .cert in the ```/etc/cockpit/ws-certs.d``` directory. 
 
 ## Package management
 
@@ -136,6 +145,11 @@ $ scp /path/to/folder/* user@server:/path/to/folder/
 Changing password for user UserName
 New password: 
 Retype new password: 
+```
+
+### add an user to a group
+```
+# gpasswd --add username group
 ```
 
 ### add a system user 
