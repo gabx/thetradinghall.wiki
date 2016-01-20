@@ -1,3 +1,5 @@
+# Pelican blog
+
 Pelican is a static site generator, written in Python. It is a very simple and easy to deploy. It allows to generate HTML pages from Markdown documents. The page can be visualized when running pelikan server on **192.168.1.94:8000**
 
 
@@ -44,6 +46,8 @@ yourproject/
 ├── pelicanconf.py       # Main settings file
 └── publishconf.py       # Settings to use when ready to publish
 ```
+The main configuration file is _pelicanconf.py_.
+
 #### themes
 We modified the simple theme with this git: https://github.com/jo-tham/pure-single
 ```
@@ -88,7 +92,7 @@ $ make devserver
 ```
 #### use Font Awsome
 ```
-$ git clone output/https://github.com/FortAwesome/Font-Awesome
+$ git clone https://github.com/FortAwesome/Font-Awesome
 ```
 In the <head> of your html, reference the location to your font-awesome.min.css.
 ```
@@ -98,6 +102,17 @@ In the <head> of your html, reference the location to your font-awesome.min.css.
 #### templates
 The templates used are listed in ```{{ SITEURL }}/pelican-themes/pure-single/templates``` directory. To modify any _.html_ settings, edit one the files from this directory.
 
+### make a new post
+```
+$ fab make_entry:"New Post"
+```
+or
+```
+$ make newpost NAME='Your Exciting Post Name Here'
+```
+
+### URL settings
+The first thing to understand is that there are currently two supported methods for URL formation: relative and absolute. Relative URLs are useful when testing locally, and absolute URLs are reliable and most useful when publishing. 
 ### common variables for publishing
 
 * output file 	The name of the file currently being generated. For instance, when Pelican is rendering the home page, output_file will be “index.html”.
@@ -118,8 +133,14 @@ The templates used are listed in ```{{ SITEURL }}/pelican-themes/pure-single/tem
 
 ### plugins
 
+## run on Nginx
+The _devserver_ is just a wrapper around python -m SimpleHTTPServer, which as the name suggests is a very simple web server that does not have all the rewriting features of nginx. The best solution here is to install and configure nginx locally to match the server-side configuration.
+
 
 ## Resources
 * [Pelican documentations]{http://docs.getpelican.com/en/3.6.3/#}
 * [make a static website with pelican]{http://nafiulis.me/making-a-static-blog-with-pelican.html}
 * [jotham blog]{http://jotham-city.com/blog/2015/01/14/migrating-from-octopress/}
+* [Icons](https://icomoon.io/)
+* [rga to rgb](http://yolijn.com/convert-rgba-to-rgb)
+* [](http://www.circuidipity.com/pelican.html)
