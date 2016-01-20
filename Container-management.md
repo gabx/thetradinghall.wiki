@@ -98,8 +98,15 @@ To solve dependency issues, all custom rpm packages have to be listed in a repo.
 
 4- run as root ```dnf config-manager add-repo file:///storage/development/rpm/. A repo file will be added in ```/etc/yum.repos.d```
 
-6- check your repo exists and can be read:```$ dnf repolist```
+6- check your repo exists and can be read:
+```
+$ dnf repolist
+```
 
+7- resync the data base wnen installing package:
+```
+# dnf --refresh install MyPackage
+```
 
 ## SSH
 
