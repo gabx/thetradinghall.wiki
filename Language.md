@@ -1,5 +1,26 @@
 # Language
 
+## Node.js
+[Node.js](https://nodejs.org/en/) is a **JavaScript** runtime built on [ Chrome's V8 JavaScript engine](https://developers.google.com/v8/).
+
+* install **node.js** package and its package manager, **npm** package
+
+### Configuration
+
+Systemwid package are installed with the ```# npm -g install packageName``` command. Packages will be
+installed in ```/usr/lib/node_modules/npm``` directory.
+
+In user mode, npm installs by default the package in the current directory under ```node_modules``` and executables under ```node_modules/.bin```. We will store all packages in the same place using the environment variable ```npm_config_prefix```. Add these line in:
+```
+/etc/profile.d/custom-profile.sh
+-------------------------------
+export npm_config_prefix=/${CODE}/nodejs/modules/npm
+export PATH=${PATH}:${CODE}/nodejs/modules/npm/bin
+```
+
+
+
+
 
 ## Ruby
 
