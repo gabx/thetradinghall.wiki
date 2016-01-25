@@ -35,8 +35,8 @@ An MX record should point to the mail host. Usually this is done from configurat
 
 AXFR output:
 ```
-mail.enl.global.	86400	IN	A	212.147.52.214
-enl.global.	86400	IN	MX	10 mail.enl.global.
+mail.thetradinghall.com.	86400	IN	A	212.147.52.214
+thetradinghall.com.	        86400	IN	MX  10  mail.thetradinghall.com.
 ```
 
 #### Ports
