@@ -198,12 +198,8 @@ rsa-key-size = 4096
 server = https://acme-v01.api.letsencrypt.org/directory
 logs-dir = /storage/log/letsencrypt
 email = arnaud.gaboury@gmail.com
-#domains = thetradinghall.com, www.thetradinghall.com, wiki.thetradinghall.com, phppgadmin.thetradinghall.com
 text = True
 debug = True
-#authenticator = webroot
-#authenticator = manual
-#webroot-path = /db/nginx/data/www
 agree-tos = True
 installer = nginx
 ```
