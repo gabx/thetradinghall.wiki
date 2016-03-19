@@ -7,9 +7,12 @@
 
 ### Configuration
 
-Systemwid package are installed with the ```# npm -g install packageName``` command. Packages will be
-installed in ```/usr/lib/node_modules/npm``` directory.
+### Package manager
+#### Installation
+* Systemwide 
+Package are installed with the following command ```# npm -g install packageName``` . Packages will be installed in ```/usr/lib/node_modules/npm``` directory.
 
+* User mode
 In user mode, npm installs by default the package in the current directory under ```node_modules``` and executables under ```node_modules/.bin```. We will store all packages in the same place using the environment variable ```npm_config_prefix```. Add these line in:
 ```
 /etc/profile.d/custom-profile.sh
@@ -18,11 +21,24 @@ export npm_config_prefix=/${CODE}/nodejs/modules/npm
 export PATH=${PATH}:${CODE}/nodejs/modules/npm/bin
 ```
 
+run ```$ npm -g install packageName```
 
+#### Upgrade
+```# npm update -g packageName```
 
-
+* update all
+```# npm update -g```
 
 ## Ruby
+
+
+### Package manager
+
+* upgrade all
+```
+$ gem update
+# gem update --system
+```
 
 By default, when running gem, gems are installed per-user (into ```~/.gem/ruby/```), instead of system-wide (into ```/usr/lib/ruby/gems/```). This is considered the best way to manage gems, because otherwise they might interfere with gems installed by **dnf**.
 

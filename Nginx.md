@@ -359,4 +359,9 @@ open_file_cache_errors on;
 * [Mozilla security: TLS](https://wiki.mozilla.org/Security/Server_Side_TLS)
 * [Raymii blog SSL tutorial](https://raymii.org/s/tutorials/Strong_SSL_Security_On_nginx.html)
 * [Caching Nginx](https://serversforhackers.com/nginx-caching/)
+* [Nginx configuration trics](https://github.com/scottjehl/server-configs-nginx/)
+
+
+
+
 

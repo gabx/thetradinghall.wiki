@@ -114,6 +114,16 @@ $ ip a
        valid_lft forever preferred_lft forever
 ```
 
+### hostname, domainname
+Our computer is part of a DNS domain name, _thetradinghall.com_. The [FQDN](https://kb.iu.edu/d/aiuv), or **Fully Qualified Domain Name**. It is is the complete domain name for a specific computer, or host, on the Internet. The FQDN consists of two parts: the hostname and the domain name.
+
+In our case:
+* hostname = poppy
+* domain name = thetradinghall.com
+* fqdn = poppy.thetradinghall.com
+
+
+
 ## Boot container with bridge
 
 To permanently make this change, create this file:

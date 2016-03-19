@@ -137,10 +137,13 @@ The first thing to understand is that there are currently two supported methods 
 The _devserver_ is just a wrapper around python -m SimpleHTTPServer, which as the name suggests is a very simple web server that does not have all the rewriting features of nginx. The best solution here is to install and configure nginx locally to match the server-side configuration.
 
 
+
+
 ## Resources
 * [Pelican documentations]{http://docs.getpelican.com/en/3.6.3/#}
 * [make a static website with pelican]{http://nafiulis.me/making-a-static-blog-with-pelican.html}
 * [jotham blog]{http://jotham-city.com/blog/2015/01/14/migrating-from-octopress/}
 * [Icons](https://icomoon.io/)
 * [rga to rgb](http://yolijn.com/convert-rgba-to-rgb)
-* [](http://www.circuidipity.com/pelican.html)
+* [circuidipty pelicam settings](http://www.circuidipity.com/pelican.html)
+* [create pelican blog](http://chdoig.github.io/create-pelican-blog.html)

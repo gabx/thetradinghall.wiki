@@ -62,6 +62,10 @@ ListenStream=/run/rstudio-server/rstudio-server.sock
 ### verify the server 
 visit the ```http://192.168.1.94:8787/``` URL to see rserver in action locally. You shall find the auth login page.
 
+
+
 ## Ressources
+
+http://www.win-vector.com/blog/2016/02/using-postgresql-in-r/
 * [Rstudio: configuration files](https://support.rstudio.com/hc/en-us/articles/200552316-Configuring-the-Server)
 

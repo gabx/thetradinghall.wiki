@@ -71,17 +71,29 @@ _**NOTES**_:
 ```
 ----
 
+* Modify. The default is:
 ```
 /db/pgsql/data/pg_hba.conf
 -----------------------------
 # TYPE  DATABASE        USER            ADDRESS                 METHOD
 
 # "local" is for Unix domain socket connections only
-local   all             all                                     md5     
+local   all             all                                     md5
 # IPv4 local connections:
-host    all             all             127.0.0.1/32            md5   
+host    all             all             127.0.0.1/32            md5
 # IPv6 local connections:
  host    all             all             ::1/128                 md5
+```
+But, this would enable all databases to be connected to on the tcp/ip protocol. This could create a possible backdoor. So to tighten things up we need to set the database user and database name in the file.
+
+Example:
+
+```
+/db/pgsql/data/pg_hba.conf
+-----------------------------
+# TYPE  DATABASE        USER            ADDRESS                 METHOD
+
+local     postfix      mailreader                                md5
 ```
 
 
@@ -100,7 +112,7 @@ List roles and attributes:
 ```
 postgres=# \du
                               List of roles
- Role name |                   Attributes                   |  Member of  
+ Role name |                   Attributes                   |  Member of
 -----------+------------------------------------------------+-------------
  enlglobal | Create role, Create DB                         | {}
  mediawiki |                                                | {enlglobal}
@@ -249,7 +261,11 @@ postgres@poppy ➤➤ backups/mediawiki % pg_restore -a -d myDB -n mySchema -t m
 
 **WARNING**: _cross-database references are not implemented. To work on a specific database, first connect to it._
 
-Below are listed most common commands. 
+## BASIC COMMANDS
+
+* Log from Unix session
+$ psql -d MyDb -U myUser
+
 
 * create role and data base:
 ```
@@ -257,6 +273,26 @@ postgres=# CREATE USER myUser WITH PASSWORD 'XXXXX';
 CREATE ROLE
 postgres=# CREATE DATABASE myDB TEMPLATE template0 OWNER myUser;
 CREATE DATABASE
+```
+
+_**NOTE**_ : CREATE USER will allow by default the user to login. CREATE ROLE will not allow by default, WITH LOGIN must be specified.
+
+* List role attribute
+```
+postgres=# \du
+                             List of roles
+ Role name |                   Attributes                   | Member of 
+-----------+------------------------------------------------+-----------
+ mailman   |                                                | {}
+ mediawiki |                                                | {}
+ postgres  | Superuser, Create role, Create DB, Replication | {}
+ vmail     | 
+
+postgres=# \du mailman
+           List of roles
+ Role name | Attributes | Member of 
+-----------+------------+-----------
+ mailman   |            | {}
 ```
 
 * insert new column
@@ -295,6 +331,13 @@ postgres=# \help
 postgres=# \quit
 ```
 
+* display the privileges granted on existing tables and columns
+```
+postgres=# \dp
+ Schema | Name | Type | Access privileges | Column access privileges 
+--------+------+------+-------------------+--------------------------
+```
+
 * remove database
 ```
 postgres=# DROP DATABASE MyDb;
@@ -313,7 +356,7 @@ postgres=# SHOW data_directory;
 ```
 postgres=# \l
                                        List of databases
-      Name       |      Owner      | Encoding |  Collate   |   Ctype    |   Access privileges   
+      Name       |      Owner      | Encoding |  Collate   |   Ctype    |   Access privileges
 -----------------+-----------------+----------+------------+------------+-----------------------
  django_slacklog | django_slacklog | UTF8     | en_US.UTF8 | en_US.UTF8 | 
  enlwiki         | mediawiki       | UTF8     | en_US.UTF8 | en_US.UTF8 | 
@@ -405,7 +448,7 @@ A schema is essentially a namespace: it contains named objects (tables, data typ
 ```
 enlwiki=# \dn
   List of schemas
-  Name  |   Owner   
+  Name  |   Owner
 --------+-----------
  mywiki | mediawiki
  public | mediawiki
@@ -595,9 +638,11 @@ This allows to see the report in html on localhost poppy.
 * [Fedora postgresql](https://fedoraproject.org/wiki/PostgreSQL)
 * [Postgresql Archwiki](https://wiki.archlinux.org/index.php/PostgreSQL)
 * [Postgresql/phppgadmin/nginx](http://abhaykashyap.com/blog/post/ostrich-tips-quick-setup-postgresql-phppgadmin-nginx)
+* [psql functions](http://www.postgresql.org/docs/current/static/functions-info.html)
 * [postgresql php](http://www.tutorialspoint.com/postgresql/postgresql_php.htm)
 * [Digital ocean tutorial on grant](https://www.digitalocean.com/community/tutorials/how-to-use-roles-and-manage-grant-permissions-in-postgresql-on-a-vps--2)
 * [Stackoverflow: delete vs truncate](http://stackoverflow.com/questions/11419536/postgresql-truncation-speed/11423886#11423886)
 * [Stackoverflow: optimise postgresql](http://stackoverflow.com/questions/9407442/optimise-postgresql-for-fast-testing)
 * [Postgresql wiki: server tuning](https://wiki.postgresql.org/wiki/Tuning_Your_PostgreSQL_Server)
 * [Backup & restore](http://www.brownfort.com/2014/10/backup-restore-postgresql/)
+* [Postgresql by examples](http://blog.trackets.com/2013/08/19/postgresql-basics-by-example.html)

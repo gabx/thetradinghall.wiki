@@ -208,14 +208,12 @@ Ports found to be OPEN were: 22, 80
 Ports found to be CLOSED were: 443, 587
 ```
 
-### vsftp ##
-
 
 ## Ressources ##
 * [infosecinstitute-gento hardening](http://resources.infosecinstitute.com/gentoo-hardening-part-2-introduction-pax-grsecurity/)
 * [gentoo hardened project](https://wiki.gentoo.org/wiki/Project:Hardened)
 * [gentoo security handbook](http://www.gentoo.org/doc/en/security/security-handbook.xml?part=1&chap=5)
-* [vsftp configuration blog](http://vinizlinux.blogspot.in/2014/05/the-complete-vsftp-configuration-guide.html)
+
 * [Fail2ban manual](http://www.fail2ban.org/wiki/index.php/MANUAL_0_8)
 * [Fail2ban Archwiki](https://wiki.archlinux.org/index.php/Fail2ban)
 * [Diffie-Hellman for TLS](https://weakdh.org/sysadmin.html)
