@@ -15,6 +15,14 @@ The easiest way to do this is to run:
 ```
 This opens the file /etc/systemd/system/unit.d/override.conf in your text editor (creating it if necessary) and automatically reloads the unit when you are done editing. 
 
+### Environment variables
+
+Systemd does not inherit from system environment variables. To list and set systemd specific variables:
+```
+$ systemctl show-environment
+# systemctl set-environment MyVariable=MyValue
+```
+
 * view the content of a unit file and all associated drop-in snippets.
 ```
 $ systemctl cat MyUnit
