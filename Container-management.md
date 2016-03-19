@@ -50,6 +50,11 @@ $ systemctl list-units --state=running | awk '{print $1}' | grep service > daemo
 $ openssl passwd -1
 ```
 
+* list socket and listening process
+```
+$ ss
+```
+
 ## Cockpit
 **Cockpit** is a new web based server manager to [administer](https://jreypo.wordpress.com/2015/01/08/managing-your-fedora-server-with-cockpit/) Linux server.
 
