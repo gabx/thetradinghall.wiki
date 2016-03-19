@@ -4,6 +4,23 @@
 
 [Fedora search packages](https://apps.fedoraproject.org/packages/)
 
+## Systemd
+
+### Drop-in snippets
+To create drop-in snippets for the unit file ```/usr/lib/systemd/system/unit```, create the directory ```/etc/systemd/system/unit.d/``` and place **.conf** files there to override or add new options. systemd will parse these .conf files and apply them on top of the original unit.
+
+The easiest way to do this is to run: 
+```
+# systemctl edit MyUnit
+```
+This opens the file /etc/systemd/system/unit.d/override.conf in your text editor (creating it if necessary) and automatically reloads the unit when you are done editing. 
+
+* view the content of a unit file and all associated drop-in snippets.
+```
+$ systemctl cat MyUnit
+```
+
+
 ## useful commands
 
 * find a file : 
@@ -15,7 +32,15 @@
 ```
 $ tree -a -L 'number' /path/
 ```
+* List running daemons
+```
+$ systemctl list-units --state=running | awk '{print $1}' | grep service > daemon.list
+```
 
+* generate a MD5 based BSD password with algorithm 1:
+```
+$ openssl passwd -1
+```
 
 ## Cockpit
 **Cockpit** is a new web based server manager to [administer](https://jreypo.wordpress.com/2015/01/08/managing-your-fedora-server-with-cockpit/) Linux server.
@@ -200,9 +225,41 @@ list of services running on your system on tcp and udp ports:
 # netstat -lnptu
 ```
 
-### Monitor performances
+### Monitor network performances
 
 Fedora includes the [Net-SNMP software suite](https://docs.fedoraproject.org/en-US/Fedora/21/html/System_Administrators_Guide/sect-System_Monitoring_Tools-Net-SNMP.html), which includes a flexible and extensible Simple Network Management Protocol (SNMP) agent
+
+
+## Logs
+
+### Log path
+
+For practical reasons, logs have been grouped as much as possible in the ```/storage/log``` directory.
+
+### Journalctl
+
+Systemd provides a centralized management solution for logging all kernel and userland processes. The system that collects and manages these logs is known as the journal.
+
+### useful commands
+* delete old archives and keep only 5 last days
+```
+# journalctl --vacuum-time=5d
+```
+
+* view from last entries
+```
+$ journalctl -r
+```
+
+* view a specific unit
+```
+$ journalctl -u MyUnit
+```
+
+* view boot kernel messages
+```
+$ journalctl -b
+```
 
 ## Ressource management
 
@@ -243,3 +300,4 @@ bcache0           0.31         0.01        18.05       1320    3076480
 * [PostgreSQL documentation](http://www.postgresql.org/docs/manuals/)
 * [PostgreSQL Archwiki](https://wiki.archlinux.org/index.php/PostgreSQL)
 * [cockpit github project](https://github.com/cockpit-project/cockpit/blob/master/HACKING.md)
+* [Digital ocean journalctl](https://www.digitalocean.com/community/tutorials/how-to-use-journalctl-to-view-and-manipulate-systemd-logs)

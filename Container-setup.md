@@ -317,6 +317,8 @@ May 08 13:02:44 poppy systemd[1]: Started Postfix Mail Transport Agent.
 
 ### SSH
 
+Listening port have been changed from the usual 22
+
 The ssh server is run by the _openssh-server_ package. SSH daemon is started at boot with _systemd ssh.service_.
 ```
 -bash-4.3# systemctl status sshd
@@ -331,8 +333,8 @@ The ssh server is run by the _openssh-server_ package. SSH daemon is started at 
 
 May 04 12:09:44 poppy systemd[1]: Started OpenSSH server daemon.
 May 04 12:09:44 poppy systemd[1]: Starting OpenSSH server daemon...
-May 04 12:09:44 poppy sshd[30]: Server listening on 0.0.0.0 port 22.
-May 04 12:09:44 poppy sshd[30]: Server listening on :: port 22.
+May 04 12:09:44 poppy sshd[30]: Server listening on 0.0.0.0 port XXXX.
+May 04 12:09:44 poppy sshd[30]: Server listening on :: port XXXX.
 ```
 
 _**NOTE**_: for security purpose, _telnet, rlogin, rsh and vsftpd_ are not installed on the server.
@@ -353,7 +355,8 @@ _**NOTE**_:
 * anonymous ftp is disabled
 * write is enabled
 * deny email is enabled. Place banned emails in ```/etc/vsftpd/banned_emails```
-* chroot is disabled
+* chroot is disabled unless user is specified in ```/etc/vsftpd/chroot_list``` file.
+
 
 ### Postfix
 
@@ -388,4 +391,5 @@ extension=myModule.so
 * [Openssh how-to](http://www.unixlore.net/articles/five-minutes-to-more-secure-ssh.html)
 * [Openvz NAT](https://openvz.org/Using_NAT_for_container_with_private_IPs)
 * [Fedora Iptables](https://fedoraproject.org/wiki/How_to_edit_iptables_rules)
+* [vsftp configuration blog](http://vinizlinux.blogspot.in/2014/05/the-complete-vsftp-configuration-guide.html)
 
