@@ -208,8 +208,19 @@ Ports found to be OPEN were: 22, 80
 Ports found to be CLOSED were: 443, 587
 ```
 
+## Xinetd
+
+## Libcap-ng
+
+## Openscap
+
+## R-digest
+
+## Fips
+
 
 ## Ressources ##
+* [Mozilla FIPS]https://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS/FIPS_Mode_-_an_explanation
 * [infosecinstitute-gento hardening](http://resources.infosecinstitute.com/gentoo-hardening-part-2-introduction-pax-grsecurity/)
 * [gentoo hardened project](https://wiki.gentoo.org/wiki/Project:Hardened)
 * [gentoo security handbook](http://www.gentoo.org/doc/en/security/security-handbook.xml?part=1&chap=5)
