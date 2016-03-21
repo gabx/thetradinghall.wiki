@@ -189,7 +189,7 @@ $ postconf -n
 
 ## Dovecot
 
-Install the dovecot package. Start the service with _systemctl_.
+Install the dovecot, dovecot-pgsql packages. Start the service with _systemctl_.
 
 [Dovecot](www.dovecot.org) is an open source IMAP and POP3 email server for Linux/UNIX-like systems, written with security primarily in mind. We will only use the imap service.
 
@@ -621,17 +621,6 @@ smtpd_milters = unix:/run/opendkim/opendkim.sock
 non_smtpd_milters = unix:/run/opendkim/opendkim.sock
 ```
 
-* Modify the systemd unit to allow postfix to listen on the unix socket:
-
-```
-/etc/systemd/system/opendkim.service
------------------------------------
-[Service]
-......
-User=opendkim
-Group=postfix
-```
-
 
 #### Postfix
 
@@ -808,10 +797,10 @@ You are now connected to database "thetradinghall" as user "mailman".
 verify:
 
 ```
-postgres@poppy ➤➤ pgsql/data % pg_dumpall -g | grep mailman
+postgres@poppy ➤➤ pg_dumpall -g | grep mailman
 Password:
 14:CREATE ROLE mailman;
-15:ALTER ROLE mailman WITH NOSUPERUSER INHERIT NOCREATEROLE NOCREATEDB LOGIN NOREPLICATION PASSWORD 'md52e71191c2b6afe8f81b42e35ae8857aa';
+15:ALTER ROLE mailman WITH NOSUPERUSER INHERIT NOCREATEROLE NOCREATEDB LOGIN NOREPLICATION PASSWORD 'XXXXXYYYYYYYYYY';
 28:GRANT virtual_mail TO mailman GRANTED BY postgres;
 ```
 
@@ -1189,7 +1178,7 @@ EHLO thetradinghall.com
 250-ENHANCEDSTATUSCODES
 250-8BITMIME
 250-DSN
-250 SMTPUTF
+250 SMTPUTF8
 mail from:poisonivy@thetradinghall.com
 250 2.1.0 Ok
 rcpt to:arnaud.gaboury@thetradinghall.com
