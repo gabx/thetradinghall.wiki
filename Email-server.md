@@ -9,11 +9,11 @@ This is the part of the system that the typical user is likely to be most famili
 
 * Mail Transfer Agent
 
-The Mail Transfer Agent (MTA) is the part of the email system that does much of the work of transferring the email messages from one computer to another (either on the same local network or over the internet to a remote system). Once configured correctly, most users will not have any direct interaction with their chosen MTA unless they wish to re-configure it for any reason. The two most popular choices of MTA available for Linux are [sendmail](http://www.sendmail.com/sm/open_source/) and [Postfix](http://www.postfix.org/). 
+The Mail Transfer Agent (MTA) is the part of the email system that does much of the work of transferring the email messages from one computer to another (either on the same local network or over the internet to a remote system). Once configured correctly, most users will not have any direct interaction with their chosen MTA unless they wish to re-configure it for any reason. The two most popular choices of MTA available for Linux are [sendmail](http://www.sendmail.com/sm/open_source/) and [Postfix](http://www.postfix.org/).
 
 * Mail Delivery Agent
 
-Another part of the infrastructure that is typically hidden from the user, the Mail Delivery Agent (MDA) sits in the background and performs filtering on the email messages between the Mail Transfer Agent and the mail client (MUA). The most popular form of MDA is a spam filter to remove all the unwanted email messages from the system before they reach the inbox of the user’s mail client (MUA). Popular MDAs are [Spamassassin](http://spamassassin.apache.org/) and [Procmail](http://www.procmail.org/). 
+Another part of the infrastructure that is typically hidden from the user, the Mail Delivery Agent (MDA) sits in the background and performs filtering on the email messages between the Mail Transfer Agent and the mail client (MUA). The most popular form of MDA is a spam filter to remove all the unwanted email messages from the system before they reach the inbox of the user’s mail client (MUA). Popular MDAs are [Spamassassin](http://spamassassin.apache.org/) and [Procmail](http://www.procmail.org/).
 
 * SMTP
 
@@ -52,9 +52,9 @@ MSA (Mail submission Agent) will operate on port 587. SMTP uses SSL/TLS authenti
 ```
 # netstat -ltnp
 tcp        0      0 0.0.0.0:993             0.0.0.0:*               LISTEN      7516/dovecot
-tcp        0      0 0.0.0.0:587             0.0.0.0:*               LISTEN      7672/master 
-tcp        0      0 0.0.0.0:143             0.0.0.0:*               LISTEN      7516/dovecot 
-tcp        0      0 0.0.0.0:25              0.0.0.0:*               LISTEN      7672/master 
+tcp        0      0 0.0.0.0:587             0.0.0.0:*               LISTEN      7672/master
+tcp        0      0 0.0.0.0:143             0.0.0.0:*               LISTEN      7516/dovecot
+tcp        0      0 0.0.0.0:25              0.0.0.0:*               LISTEN      7672/master
 ```
 
 * dovecot is holding ports 993 (IMAP secure) and 143 (IMAP)
@@ -84,9 +84,9 @@ thetradinghall.com.	        86400	IN	MX  10  mail.thetradinghall.com.
 Using the **dig** (domain information groper) or **host** commands, we can get some useful information about server and DNS. They both perform DNS lookups and display the answers that are returned from the name server(s) that were queried.
 
 One can use the [dig web interface](http://www.digwebinterface.com/).
-       
+
 ```
-$ host 212.147.52.214 
+$ host 212.147.52.214
 214.52.147.212.in-addr.arpa domain name pointer dsldevice.lan.
 
 $ host mail.thetradinghall.com
@@ -95,7 +95,7 @@ mail.thetradinghall.com has address 212.147.52.214
 
 
 ```
-$ dig -x 212.147.52.214 
+$ dig -x 212.147.52.214
 ;; Warning: Message parser reports malformed message packet.
 
 ; <<>> DiG 9.10.3-P3-RedHat-9.10.3-10.P3.fc23 <<>> -x 212.147.52.214
@@ -143,7 +143,7 @@ $ dig +nocmd -x 212.147.52.214 +noadditional +noquestion +nocomments +nocmd +nos
 ```
 
 
-## Create SPF DNS records 
+## Create SPF DNS records
 
 If the postfix server sends out mails with "from address" of someone@example.com, then the TXT DNS records of example.com must contain the SPF validation information to indicate that this server is authorised to send out mails on behalf of example.com.
 
@@ -168,7 +168,7 @@ Or use the [Online SPF Record Testing Tools](http://www.kitterman.com/spf/valida
 
 Install postfix package. Start the service with _systemctl_.
 
-_**NOTE: postfix logs are no more writen in ```/var/log/mail.log``` but is accessed with $ systemctl --system**_ 
+_**NOTE: postfix logs are no more writen in ```/var/log/mail.log``` but is accessed with $ systemctl --system**_
 
 ### Configuration
 
@@ -213,7 +213,7 @@ In all these files, there are a lot of parameter values and commented lines. A g
 
 * List actual configuration settings
 
-$ dovconf -a 
+$ dovconf -a
 
 * List actual configuration parameters from a file
 
@@ -223,7 +223,7 @@ $ doveconf -a -c config_file
 
 $ doveconf -n
 
- 
+
 ## Basic Configuration: no devcot, no SASL, no TLS, system user only
 
 The file has been changed with the following lines:
@@ -231,12 +231,12 @@ The file has been changed with the following lines:
 /etc/postfix/main.cf
 ----------------------------
 myhostname = mail.thetradinghall.com
-mydomain = thetradinghall.com 
-myorigin = $mydomain 
-inet_interfaces = all 
-mydestination = $myhostname, localhost.$mydomain, localhost, $mydomain 
-mynetworks = 192.168.1.0/24, 127.0.0.0/8 
-home_mailbox = Maildir/ 
+mydomain = thetradinghall.com
+myorigin = $mydomain
+inet_interfaces = all
+mydestination = $myhostname, localhost.$mydomain, localhost, $mydomain
+mynetworks = 192.168.1.0/24, 127.0.0.0/8
+home_mailbox = Maildir/
 ```
 
 _**NOTE**_ : the Maildir format is largely prefered to Mailbox. See [this post](http://serverfault.com/questions/564456/maildir-vs-mbox-what-are-the-practical-differences).
@@ -249,7 +249,7 @@ The default specifies that no Postfix daemon runs chrooted
 #### verify
 
 ```
-$ telnet thetradinghall.com 25 
+$ telnet thetradinghall.com 25
 Trying 212.147.52.214...
 Connected to thetradinghall.com.
 Escape character is '^]'.
@@ -276,7 +276,7 @@ test
 quit
 221 2.0.0 Bye
 Connection closed by foreign host.
-You have new mail. 
+You have new mail.
 ```
 
 ```
@@ -296,7 +296,7 @@ test
 
 Currently the Postfix SMTP server supports the Cyrus SASL and Dovecot SASL implementations. We will use the latest one.
 
-1- Edit 
+1- Edit
 ```
 /etc/postfix/master.cf
 --------------------------------------------
@@ -312,7 +312,7 @@ submission inet n       -       n       -       -       smtpd
   -o smtpd_sasl_local_domain=$myhostname
 ```
 
-2- Edit 
+2- Edit
 ```
 /etc/dovecot/conf.d/10-auth.conf
 ------------------------------
@@ -369,7 +369,7 @@ AHRlc3QAdGVzdDEyMzQ=
 
 7- test with Telnet
 ```
-% telnet mail.thetradinghall.com 587 
+% telnet mail.thetradinghall.com 587
 Trying 212.147.52.214...
 Connected to mail.thetradinghall.com.
 Escape character is '^]'.
@@ -450,7 +450,7 @@ ssl_dh_parameters_length = 2048
 ```
 
 
-If everything is working as expected, we should see the server offering STARTTLS and because we have specified ```smtpd_tls_auth_only = yes```, plain text SASL authentication (AUTH PLAIN LOGIN and AUTH=PLAIN LOGIN) is no longer available. 
+If everything is working as expected, we should see the server offering STARTTLS and because we have specified ```smtpd_tls_auth_only = yes```, plain text SASL authentication (AUTH PLAIN LOGIN and AUTH=PLAIN LOGIN) is no longer available.
 
 ```
 $ telnet mail.thetradinghall.com 587
@@ -522,7 +522,7 @@ KeyTable        /etc/opendkim/KeyTable
 SigningTable    refile:/etc/opendkim/SigningTable
 ExternalIgnoreList      refile:/etc/opendkim/TrustedHosts
 InternalHosts   refile:/etc/opendkim/TrustedHosts
-``` 
+```
 
 Keys will be stored in ```/etc/opendkim/``` directory.
 
@@ -565,7 +565,7 @@ $ cd /etc/opendkim/keys
 $ su
 # cd thetradinghall
 # opendkim-genkey -t -s mail -d thetradinghall.com
-# chown opendkim:opendkim mail.private 
+# chown opendkim:opendkim mail.private
 ```
 
 This command will create two files, _mail.private_ is our private key and _mail.txt_ contains the public key
@@ -721,7 +721,7 @@ Group=spamd
 
 ## Virtual mail
 
-Virtual mail are emails that does not map to a user account (/etc/passwd). 
+Virtual mail are emails that does not map to a user account (/etc/passwd).
 
 ### Create vmail user
 
@@ -749,7 +749,7 @@ mailmap          dovecot                 mailman
 This file controls PostgreSQL user name mapping.  It maps external
 external user names to their corresponding PostgreSQL user names.
 
-_mailmap_ is a freely choosen name. 
+_mailmap_ is a freely choosen name.
 * Edit:
 
 ```
@@ -768,7 +768,7 @@ The _peer_ authorization method works by obtaining the client's operating system
 
 Install postgresql, postfix-pgsql packages.
 
-We are creating a _thetradinghall_ database with _mailusers_ and _domainlist_ tables owned by _mailman_ user, and inside a _email_ schema. 
+We are creating a _thetradinghall_ database with _mailusers_ and _domainlist_ tables owned by _mailman_ user, and inside a _email_ schema.
 
 _**NOTE**_: There are several reasons why one might want to use schemas:
 
@@ -798,10 +798,10 @@ postgres=# CREATE DATABASE thetradinghall WITH OWNER mailman;
 CREATE DATABSE
 postgres=# \l
 .....
- thetradinghall  | mailman      | UTF8     | en_US.UTF8 | en_US.UTF8 
+ thetradinghall  | mailman      | UTF8     | en_US.UTF8 | en_US.UTF8
 
 postgres=# \c thetradinghall mailman
-Password for user mailman: 
+Password for user mailman:
 You are now connected to database "thetradinghall" as user "mailman".
 ```
 
@@ -809,7 +809,7 @@ verify:
 
 ```
 postgres@poppy ➤➤ pgsql/data % pg_dumpall -g | grep mailman
-Password: 
+Password:
 14:CREATE ROLE mailman;
 15:ALTER ROLE mailman WITH NOSUPERUSER INHERIT NOCREATEROLE NOCREATEDB LOGIN NOREPLICATION PASSWORD 'md52e71191c2b6afe8f81b42e35ae8857aa';
 28:GRANT virtual_mail TO mailman GRANTED BY postgres;
@@ -821,11 +821,11 @@ Password:
 poisonivy@poppy ➤➤ ~ % su - postgres
 Last login: Sun Jan 31 14:23:23 CET 2016 on pts/0
 postgres@poppy ➤➤ ~ % psql -d thetradinghall -U mailman
-Password for user mailman: 
+Password for user mailman:
 psql (9.4.5)
 Type "help" for help.
 
-thetradinghall=> 
+thetradinghall=>
 ```
 
 
@@ -849,7 +849,7 @@ postgres=# CREATE EXTENSION pgcrypto;
 
 This table contains **list of domains** if we want to use multi domains. We use the _email_ schema.
 
-``` 
+```
 thetradinghall=> CREATE TABLE email.domainlist (
 domain_name TEXT NOT NULL PRIMARY KEY,
 transport TEXT NOT NULL
@@ -874,19 +874,19 @@ password TEXT NOT NULL,
 domain_name TEXT NOT NULL,
 created timestamp with time zone not null default now(),
 CONSTRAINT mailusers_pkey PRIMARY KEY (username,domain_name),
-CONSTRAINT mailusers_domain_fk FOREIGN KEY (domain_name) 
+CONSTRAINT mailusers_domain_fk FOREIGN KEY (domain_name)
 REFERENCES email.domainlist(domain_name)
 );
 CREATE TABLE
 
 thetradinghall=> TABLE email.mailusers;
 
- username | password | domain_name | created 
+ username | password | domain_name | created
 ----------+----------+-------------+---------
 (0 rows)
 
 
-thetradinghall=> ALTER TABLE email.mailusers 
+thetradinghall=> ALTER TABLE email.mailusers
 ALTER COLUMN domain_name SET DEFAULT 'thetradinghall.com';
 ALTER TABLE
 
@@ -899,9 +899,9 @@ GRANT
 thetradinghall=> \dp email.mailusers
 
                              Access privileges
- Schema | Name     | Type  |    Access privileges    | Column access privileges 
+ Schema | Name     | Type  |    Access privileges    | Column access privileges
 --------+------+-------+-------------------------+--------------------------
- email  | mailuser | table | mailman=arwdDxt/mailman | 
+ email  | mailuser | table | mailman=arwdDxt/mailman |
 (1 row)
 ```
 
@@ -915,7 +915,7 @@ INSERT 0 1
 thetradinghall=> TABLE email.mailusers;
 
     username    |                           password                           |    domain_name
-     |            created 
+     |            created
 ----------------+--------------------------------------------------------------+---------------
 -----+-------------------------------
  arnaud.gaboury | ZZZZZZZXXXXXXXXXYYYYYYY                                      | thetradinghall
@@ -933,7 +933,7 @@ INSERT 0 1
 
 thetradinghall=> TABLE email.domainlist
 ;
- id |       domain_name  | transport 
+ id |       domain_name  | transport
 ----+--------------------+-----------
   1 | thetradinghall.com | virtual:
 (1 row)
@@ -968,12 +968,12 @@ ON
 CREATE VIEW
 
 
-thetradinghall=> \d+ email.email_address 
+thetradinghall=> \d+ email.email_address
 
                 View "email.email_address"
-    Column     | Type | Modifiers | Storage  | Description 
+    Column     | Type | Modifiers | Storage  | Description
 ---------------+------+-----------+----------+-------------
- email_address | text |           | extended | 
+ email_address | text |           | extended |
 View definition:
  SELECT (u.username || '@'::text) || d.domain_name::text AS email_address
    FROM email.mailusers u
@@ -981,19 +981,19 @@ View definition:
 
 
 
-thetradinghall=> CREATE VIEW email.mail_dir 
+thetradinghall=> CREATE VIEW email.mail_dir
 AS SELECT domain_name||'/'||username||'/'
 AS home_dir
 FROM email.mailusers;
 CREATE VIEW
 
 
-thetradinghall=> \d+ email.mail_dir 
+thetradinghall=> \d+ email.mail_dir
 
                 View "email.mail_dir"
-  Column  | Type | Modifiers | Storage  | Description 
+  Column  | Type | Modifiers | Storage  | Description
 ----------+------+-----------+----------+-------------
- home_dir | text |           | extended | 
+ home_dir | text |           | extended |
 View definition:
  SELECT ((mailusers.domain_name || '/'::text) || mailusers.username) || '/'::text AS home_dir
    FROM email.mailusers;
@@ -1034,7 +1034,7 @@ FROM email.mail_dir d, email.mailusers u
 WHERE u.username='arnaud.gaboury';
               home_dir                 
 ------------------------------------
- thetradinghall.com/arnaud.gaboury/ 
+ thetradinghall.com/arnaud.gaboury/
 (1 row)
 ```
 
@@ -1053,8 +1053,8 @@ WHERE u.username='arnaud.gaboury';
 - get transport
 
 ```
-thetradinghall=> SELECT transport FROM email.domainlist WHERE domain_name='thetradinghall.com'; 
- transport 
+thetradinghall=> SELECT transport FROM email.domainlist WHERE domain_name='thetradinghall.com';
+ transport
 -----------
  virtual:
 (1 row)
@@ -1230,7 +1230,7 @@ Feb 04 15:39:03 poppy postfix/cleanup[26938]: C8DB124A46: message-id=<>
 Feb 04 15:38:13 poppy postfix/smtpd[26917]: C8DB124A46: client=unknown[212.147.52.214]
 ```
 
-In the above log, we see user arnaud.gaboury is unknown. To correct this, we need to remove $mydomain in ```/etc/postfix/main.cf``` line mydestination. 
+In the above log, we see user arnaud.gaboury is unknown. To correct this, we need to remove $mydomain in ```/etc/postfix/main.cf``` line mydestination.
 
 
 
@@ -1271,7 +1271,7 @@ mail_location = maildir:/storage/vmail/%d/%u
 ..............
 mail_privileged_group = vmail
 --------------------------------
-
+```
 2- Edit :
 
 ```
@@ -1311,10 +1311,10 @@ password_query = SELECT p.password FROM email.mailusers p, email.email_address e
    WHERE e.email_address='%s';
 ```
 
-5- Limit access to dovecot 
+5- Limit access to dovecot
 
 ```
-# chown -R vmail:dovecot /etc/dovecot 
+# chown -R vmail:dovecot /etc/dovecot
 # chmod -R o-rwx /etc/dovecot
 ```
 
@@ -1338,7 +1338,7 @@ service lmtp {
     user = postfix
     group = postfix
    }
-} 
+}
 ..............
 service auth {
   unix_listener /var/spool/postfix/private/auth {
@@ -1365,19 +1365,19 @@ service auth-worker {
 Restart dovecot
 
 
-
-poisonivy@poppy ➤➤ ~ % nslookup mail.thetradinghall.com 8.8.8.8 
+```
+% nslookup mail.thetradinghall.com 8.8.8.8
 Server:		8.8.8.8
 Address:	8.8.8.8#53
 
 Non-authoritative answer:
 Name:	mail.thetradinghall.com
 Address: 212.147.52.214
-
+```
 
 ### Postfix milter
 
-Postfix implements support for the Sendmail version 8 Milter (mail filter) protocol. This protocol is used by applications that run outside the MTA to inspect SMTP events (CONNECT, DISCONNECT), SMTP commands (HELO, MAIL FROM, etc.) as well as mail content (headers and body). All this happens before mail is queued. 
+Postfix implements support for the Sendmail version 8 Milter (mail filter) protocol. This protocol is used by applications that run outside the MTA to inspect SMTP events (CONNECT, DISCONNECT), SMTP commands (HELO, MAIL FROM, etc.) as well as mail content (headers and body). All this happens before mail is queued.
 
 The reason for adding Milter support to Postfix is that there exists a large collection of applications, not only to block unwanted mail, but also to verify authenticity (opendkim, clamav)
 
