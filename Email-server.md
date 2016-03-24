@@ -14,11 +14,11 @@ The Mail Transfer Agent (MTA) is the part of the email system that does much of 
 * Mail Delivery Agent (also called Local Delivery Agent)
 
 Another part of the infrastructure that is typically hidden from the user, the Mail Delivery Agent (MDA) sits in the background and pass messages from an MTA and delivers it to a real or virtual mailbox. We will be running [Dovecot](http://www.dovecot.org/), which is much more than a simple MDA.
-MDA can performs too filtering on the email messages between the Mail Transfer Agent and the mail client (MUA).We use a spam filter to remove all the unwanted email messages from the system before they reach the inbox of the user’s mail client: [Spamassassin](http://spamassassin.apache.org/) 
+MDA can performs too filtering on the email messages between the Mail Transfer Agent and the mail client (MUA).We use a spam filter to remove all the unwanted email messages from the system before they reach the inbox of the user’s mail client: [Spamassassin](http://spamassassin.apache.org/)
 
-* Local Mail Delicery Agent
+* Local Mail Delivery Agent
 
-The main difference is that the LDA is a short-running process, started as a binary from command line, while LMTP is a long-running process started by Dovecot's master process. 
+The main difference is that the LDA is a short-running process, started as a binary from command line, while LMTP is a long-running process started by Dovecot's master process.
 
 
 * SMTP
@@ -27,7 +27,9 @@ SMTP is an acronym for Simple Mail Transport Protocol. This is the protocol used
 
 One important point to make about the SMTP protocol is that it does not require authentication. This allows anyone on the Internet to send email to anyone else or even to large groups of people. It is this characteristic of SMTP that makes junk email or spam possible.
 
+* Transport
 
+A virtual transport is a default setting within Postfix that tells the system that this domain is the final destination.
 
 ### Big picture
 _**All incoming mails destined to your server shall be received by Postfix (SMTP) and then handed over to Dovecot (LMTP) for storing in the Inbox**_
@@ -183,7 +185,7 @@ Or use the [Online SPF Record Testing Tools](http://www.kitterman.com/spf/valida
 
 Install postfix package. Start the service with _systemctl_.
 
-_**NOTE**_: 
+_**NOTE**_:
 * postfix logs are not in the usual ```/var/log/mail.log``` but are accessed with ```$ journalctl --unit postfix -r``` (-r is for reverse: start from the last logs).
 
 
@@ -671,12 +673,11 @@ non_smtpd_milters = inet:localhost:8891
 ### Verify
 
 ```
-
 	for <arnaud.gaboury@thetradinghall.com>; Tue,  9 Feb 2016 17:22:46 +0100 (CET)
 DKIM-Filter: OpenDKIM Filter v2.10.3 mail.thetradinghall.com F1C9424F46
 Authentication-Results: mail.thetradinghall.com;
 	dkim=pass (2048-bit key) header.d=gmail.com header.i=@gmail.com header.b=qHLRol3C
-
+```
 
 
 ## Spamassassin
@@ -726,6 +727,7 @@ Group=spamd
 
 Virtual mail are emails that does not map to a user account (/etc/passwd).
 
+
 ### Create vmail user
 
 This configuration requires a user to own the database and all the virtual domains that will receive mail. We will use a _vmail_ user insted of the _mail_ user.
@@ -739,7 +741,11 @@ This configuration requires a user to own the database and all the virtual domai
 # mkdir /storage/vmail/vhosts/thetradinghall.com
 # chown -R vmail:vmail /storage/vmail/
 # chmod 700 /storage/vmail
+# gpasswd --add vmail mail
 ```
+
+#### Postgresql
+
 
 * Edit:
 
@@ -748,21 +754,30 @@ This configuration requires a user to own the database and all the virtual domai
 ----------------------------
 mailmap          postfix                 mailman
 mailmap          dovecot                 mailman
+mailmap		 vmail			 mailman
 ```
 This file controls PostgreSQL user name mapping.  It maps external
 external user names to their corresponding PostgreSQL user names.
 
 _mailmap_ is a freely choosen name.
+
 * Edit:
 
 ```
 /db/pgsql/data/pg_hba.conf
 ---------------------------
 # TYPE     DATABASE           USER         ADDRESS        METHOD      OPTION
-local   thetradinghall        vmail                       peer        map=mailmap
+local   thetradinghall        mailman                       peer        map=mailmap
 ```
 
+few basic syntax guidelines:
+
+* Only one host entry per line is allowed and these lines may not wrap
+* Each line has multiple sections and each section must be separated by spaces or tabs
+
 The _peer_ authorization method works by obtaining the client's operating system user name from the kernel and using it as the allowed database user name (with optional user name mapping). This method is only supported on local connections.
+
+_local_ is for unix socket connections
 
 * Restart postgresql
 
@@ -947,7 +962,7 @@ thetradinghall=> SELECT email_address FROM email.email_address;
 
 #### email_dir
 
-This view lists mail directory 
+This view lists mail directory
 
 ```
 thetradinghall=> CREATE VIEW email.mail_dir
@@ -1081,7 +1096,9 @@ XXXYYYYYYYYYYZZZZZZZZZZZZZZZZZZZZZZ
 
 #### write postfix query files
 
-We need to add some configuration files for Postfix. For practical reason, they will be placed in a ```/etc/postfix/pgsql/``` directory
+we have to instruct Postfix to get its information not from files but from the database. This is done by creating mapping files for the different Postfix mechanisms.
+
+1- We need to add some configuration files for Postfix. For practical reason, they will be placed in a ```/etc/postfix/pgsql/``` directory
 
 _**NOTE**_:
 
@@ -1104,20 +1121,6 @@ _**NOTE**_:
 
 ```
 # mkdir /etc/postfix/pgsql
-```
-
-1- Edit:
-
-```
-/etc/postfix/main.cf
----------------------
-..............
-virtual_uid_maps = static:5000
-virtual_gid_maps = static:5000
-transport_maps = pgsql:/etc/postfix/pgsql/transport.cf
-virtual_mailbox_maps = pgsql:/etc/postfix/pgsql/maildir.cf
-virtual_maps = pgsql:/etc/postfix/pgsql/address.cf
-#virtual_transport = lmtp:unix:private/dovecot-lmtp
 ```
 
 
@@ -1175,9 +1178,29 @@ arnaud.gaboury@thetradinghall.com
 virtual:
 ```
 
-### Write PostgreSQL lookup tables
+#### Map queries
 
-The file ```/etc/postfix/pgsql-aliases.cf``` specifies lots of information telling postfix how to reference the pgsql database. For a complete description, see the [pgsql_table(5)](http://www.postfix.org/pgsql_table.5.html) manual page. 
+Now that we have our files ready for Postfix, we still need to tell it to use these files to communicate with PostgreSQL.
+
+Edit:
+
+```
+/etc/postfix/main.cf
+---------------------
+..............
+virtual_uid_maps = static:5000
+virtual_gid_maps = static:5000
+virtual_mailbox_base = /storage/vmail/
+transport_maps = pgsql:/etc/postfix/pgsql/transport.cf
+virtual_mailbox_maps = pgsql:/etc/postfix/pgsql/maildir.cf
+virtual_mailbox_domains = pgsql:/etc/postfix/pgsql/domain.cf
+virtual_transport = lmtp:unix:private/dovecot-lmtp
+```
+
+
+### PostgreSQL lookup tables
+
+The file ```/etc/postfix/pgsql-aliases.cf``` specifies lots of information telling postfix how to reference the pgsql database. For a complete description, see the [pgsql_table(5)](http://www.postfix.org/pgsql_table.5.html) manual page.
 
 
 ### Test postfix setup
@@ -1443,7 +1466,7 @@ Now amavis will use ClamAV as its primary virus scanner.
 * [Linode guide: Dovecot, Postfix, MySql](https://www.linode.com/docs/email/postfix/email-with-postfix-dovecot-and-mysql?r=b787a92a121f3d67ac0012480780d5f233148e9a)
 * [Rackspace: configure spamassassin and Postfix](https://www.rackspace.com/knowledge_center/article/installing-and-configuring-spamassassin-on-centos)
 * [blog : installing full email server on CentOS Dovecot, Postfix, Postgresql](http://www.shisaa.jp/postset/mailserver-2.html)
-* [Dovecot postgresqk wiki](http://wiki2.dovecot.org/HowTo/DovecotPostgresql/)
+* [Dovecot postgresql wiki](http://wiki2.dovecot.org/HowTo/DovecotPostgresql/)
 * [Dovecot wiki: auth database](http://wiki2.dovecot.org/AuthDatabase/SQL)
 * [Cent OS wiki](https://wiki.centos.org/HowTos/postfix_sasl)
 * [Cent OS wiki Postfix restrictions](https://wiki.centos.org/HowTos/postfix_restrictions)
