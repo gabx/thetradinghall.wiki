@@ -1,12 +1,20 @@
 # PostgreSQL
 
-[phppgadmin URL](http://phppgadmin.enl.global)
 
-_PostgreSQL is a relational database management system (RDBMS). That means it is a system for managing data stored in relations. Relation is essentially a mathematical term for table. The notion of storing data in tables is so commonplace today that it might seem inherently obvious, but there are a number of other ways of organizing databases. Files and directories on Unix-like operating systems form an example of a hierarchical database. A more modern development is the object-oriented database._
+PostgreSQL is a relational database management system (RDBMS). That means it is a system for managing data stored in relations. Relation is essentially a mathematical term for table. The notion of storing data in tables is so commonplace today that it might seem inherently obvious, but there are a number of other ways of organizing databases. Files and directories on Unix-like operating systems form an example of a hierarchical database. A more modern development is the object-oriented database.
 
-_Each table is a named collection of rows. Each row of a given table has the same set of named columns, and each column is of a specific data type. Whereas columns have a fixed order in each row, it is important to remember that SQL does not guarantee the order of the rows within the table in any way (although they can be explicitly sorted for display)._
+Each table is a named collection of rows. Each row of a given table has the same set of named columns, and each column is of a specific data type. Whereas columns have a fixed order in each row, it is important to remember that SQL does not guarantee the order of the rows within the table in any way (although they can be explicitly sorted for display).
 
-_Tables are grouped into databases, and a collection of databases managed by a single PostgreSQL server instance constitutes a database cluster._
+Tables are grouped into databases, and a collection of databases managed by a single PostgreSQL server instance constitutes a database cluster.
+
+
+PostgreSQL vs MySQL:
+
+* MySQL has the most bizarre security leaks and defaults (you need to install a package called mysql_secure_installation to...well...secure MySQL).
+* Feed MySQL with a million records and it will die a horrible, resource eating death.
+* Try rebooting a crashed database (after its horrible death), you will love the way your tables have "crashed and burned".
+* Data integrity and reliability...MySQL will give you a looooong blank stare.
+
 
 
 ## Initialize DB
@@ -266,6 +274,16 @@ postgres@poppy ➤➤ backups/mediawiki % pg_restore -a -d myDB -n mySchema -t m
 * Log from Unix session
 $ psql -d MyDb -U myUser
 
+* List tables in DB:
+```
+\dt MySchema.*
+\dt+ MySchema.*  <--- give size and description
+```
+
+* List content in table:
+```
+SELECT * FROM MySchema.MyTable;
+```
 
 * create role and data base:
 ```
