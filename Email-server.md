@@ -11,9 +11,15 @@ This is the part of the system that the typical user is likely to be most famili
 
 The Mail Transfer Agent (MTA) is the part of the email system that does much of the work of transferring the email messages from one computer to another (either on the same local network or over the internet to a remote system). Once configured correctly, most users will not have any direct interaction with their chosen MTA unless they wish to re-configure it for any reason. The two most popular choices of MTA available for Linux are [sendmail](http://www.sendmail.com/sm/open_source/) and [Postfix](http://www.postfix.org/).
 
-* Mail Delivery Agent
+* Mail Delivery Agent (also called Local Delivery Agent)
 
-Another part of the infrastructure that is typically hidden from the user, the Mail Delivery Agent (MDA) sits in the background and performs filtering on the email messages between the Mail Transfer Agent and the mail client (MUA). The most popular form of MDA is a spam filter to remove all the unwanted email messages from the system before they reach the inbox of the user’s mail client (MUA). Popular MDAs are [Spamassassin](http://spamassassin.apache.org/) and [Procmail](http://www.procmail.org/).
+Another part of the infrastructure that is typically hidden from the user, the Mail Delivery Agent (MDA) sits in the background and pass messages from an MTA and delivers it to a real or virtual mailbox. We will be running [Dovecot](http://www.dovecot.org/), which is much more than a simple MDA.
+MDA can performs too filtering on the email messages between the Mail Transfer Agent and the mail client (MUA).We use a spam filter to remove all the unwanted email messages from the system before they reach the inbox of the user’s mail client: [Spamassassin](http://spamassassin.apache.org/) 
+
+* Local Mail Delicery Agent
+
+The main difference is that the LDA is a short-running process, started as a binary from command line, while LMTP is a long-running process started by Dovecot's master process. 
+
 
 * SMTP
 
@@ -21,7 +27,16 @@ SMTP is an acronym for Simple Mail Transport Protocol. This is the protocol used
 
 One important point to make about the SMTP protocol is that it does not require authentication. This allows anyone on the Internet to send email to anyone else or even to large groups of people. It is this characteristic of SMTP that makes junk email or spam possible.
 
+
+
+### Big picture
 _**All incoming mails destined to your server shall be received by Postfix (SMTP) and then handed over to Dovecot (LMTP) for storing in the Inbox**_
+
+Incoming mail (From somewhere) -> Postfix (SMTP) -> Dovecot (LMTP) -> MailBox/Inbox
+
+Outgoing mail (Thunderbird) -> Postfix (SMTP) -> Destination (SMTP) like gmail
+
+Thunderbird <==> Dovecot (IMAP) <==> Inbox
 
 
 ## Security layers
@@ -168,7 +183,11 @@ Or use the [Online SPF Record Testing Tools](http://www.kitterman.com/spf/valida
 
 Install postfix package. Start the service with _systemctl_.
 
-_**NOTE: postfix logs are no more writen in ```/var/log/mail.log``` but is accessed with $ systemctl --system**_
+_**NOTE**_: 
+* postfix logs are not in the usual ```/var/log/mail.log``` but are accessed with ```$ journalctl --unit postfix -r``` (-r is for reverse: start from the last logs).
+
+
+* All needed service sockets are stored in ```/var/spool/postfix``` directory.
 
 ### Configuration
 
@@ -203,11 +222,24 @@ Install the dovecot, dovecot-pgsql packages. Start the service with _systemctl_.
 
 5. We shall use the full email address (john@example.com) as the username and set a encrypted password too.
 
+
 ### configuration
 
 The main configuration file is ```/etc/dovecot/dovecot.conf```. Additional configuration are writen in files inside the ```/etc/dovecot/conf.d/``` directory.
 
 In all these files, there are a lot of parameter values and commented lines. A good practice is indeed to use the _postconf_ command to list values. See ```man dovecot, man doveconf```.
+
+_**NOTE**_: with Fedora, the driver parameter must be set within two different files:
+```
+/etc/dovecot/conf.d/auth-sql.conf.ext
+--------------
+driver = sql
+```
+```
+/etc/dovecot/dovecot-sql.conf.ext
+--------------
+driver = pgsql
+```
 
 #### Basic doveonf command
 
@@ -639,25 +671,12 @@ non_smtpd_milters = inet:localhost:8891
 ### Verify
 
 ```
-Received: from mail-lf0-f50.google.com (mail-lf0-f50.google.com [209.85.215.50])
-	by mail.thetradinghall.com (Postfix) with ESMTP id F1C9424F46
+
 	for <arnaud.gaboury@thetradinghall.com>; Tue,  9 Feb 2016 17:22:46 +0100 (CET)
 DKIM-Filter: OpenDKIM Filter v2.10.3 mail.thetradinghall.com F1C9424F46
 Authentication-Results: mail.thetradinghall.com;
 	dkim=pass (2048-bit key) header.d=gmail.com header.i=@gmail.com header.b=qHLRol3C
-Received: by mail-lf0-f50.google.com with SMTP id 78so118659842lfy.3
-        for <arnaud.gaboury@thetradinghall.com>; Tue, 09 Feb 2016 08:22:36 -0800 (PST)
-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
-        d=gmail.com; s=20120113;
-        h=mime-version:date:message-id:subject:from:to:content-type;
-        bh=xBvpRzCD0GuyKYlrvJ1BAnLLMfStFMUwmA9kceANf6Y=;
-        b=qHLRol3Chj0nvDAH0RqX4RrlnCrf4WpYah/oouBXY1irDUDRU5YwnqNCApSfOp7D8G
-         0YoSql+GTYv25fXwwLt1yuEF9W1wyt+P684tuK1T5CPxnOJ/fWWHwsev/7ADBn965C3x
-         zSekBAYiAePNhmyhK7viD5LMQzSOmMO9F4f2WQGsoUf/G7KJGpx1IoqokOt6vQnqBRPN
-         /S0PDLwTyFbQHYr2B6n2oMiEmuzqzdYDxv5u2a+fCloHBiGcHDuHNM6pqSab4Hr+J0jK
-         ynvFKYFTEZVrmCkWP0QLGHKA675fJvEo5p6rt/h0K6d2ZTwCeRAAEBo/XxRj5oyCdoWw
-         PAvw==
-```
+
 
 
 ## Spamassassin
@@ -693,16 +712,11 @@ spamassassin unix - n n - - pipe flags=R user=spamd argv=/usr/bin/spamc -e /usr/
 
 ### systemd service
 
-```
-# cp /usr/lib/systemd/system/spamassassin.service /etc/systemd/system
-```
-
-then edit:
 
 ```
-/etc/systemd/system/spamassassin.service
--------------------------------------------
-......
+# systemctl edit spamassassin.service
+
+[Service]
 User=spamd
 Group=spamd
 ```
@@ -724,7 +738,7 @@ This configuration requires a user to own the database and all the virtual domai
 # passwd vmail
 # mkdir /storage/vmail/vhosts/thetradinghall.com
 # chown -R vmail:vmail /storage/vmail/
-# chmod 700 /storage/mail
+# chmod 700 /storage/vmail
 ```
 
 * Edit:
@@ -834,7 +848,7 @@ postgres=# CREATE EXTENSION pgcrypto;
 
 ### Create tables
 
-1- domain
+#### domainlist
 
 This table contains **list of domains** if we want to use multi domains. We use the _email_ schema.
 
@@ -846,7 +860,7 @@ transport TEXT NOT NULL
 CREATE TABLE
 ```
 
-2- user
+#### mailusers
 
 This table contains **list of users** with associated email address and password
 
@@ -892,6 +906,74 @@ thetradinghall=> \dp email.mailusers
 --------+------+-------+-------------------------+--------------------------
  email  | mailuser | table | mailman=arwdDxt/mailman |
 (1 row)
+```
+
+#### email_address
+
+This view lists existing email adresses.
+
+CREATE VIEW defines a view of a query. The view is not physically materialized. Instead, the query is run every time the view is referenced in a query.
+
+```
+thetradinghall=> CREATE VIEW email.email_address AS
+SELECT u.username||'@'||d.domain_name AS email_address
+FROM email.mailusers u
+INNER JOIN
+email.domainlist d
+ON
+(u.domain_name=d.domain_name);
+CREATE VIEW
+
+
+thetradinghall=> \d+ email.email_address
+
+                View "email.email_address"
+    Column     | Type | Modifiers | Storage  | Description
+---------------+------+-----------+----------+-------------
+ email_address | text |           | extended |
+View definition:
+ SELECT (u.username || '@'::text) || d.domain_name::text AS email_address
+   FROM email.mailusers u
+     JOIN email.domainlist d ON u.domain_name = d.domain_name::text;
+
+thetradinghall=> SELECT email_address FROM email.email_address;
+
+           email_address           
+-----------------------------------
+ arnaud.gaboury@thetradinghall.com
+(1 row)
+```
+
+
+#### email_dir
+
+This view lists mail directory 
+
+```
+thetradinghall=> CREATE VIEW email.mail_dir
+AS SELECT domain_name||'/'||username||'/'
+AS home_dir
+FROM email.mailusers;
+CREATE VIEW
+
+
+thetradinghall=> \d+ email.mail_dir
+
+                View "email.mail_dir"
+  Column  | Type | Modifiers | Storage  | Description
+----------+------+-----------+----------+-------------
+ home_dir | text |           | extended |
+View definition:
+ SELECT ((mailusers.domain_name || '/'::text) || mailusers.username) || '/'::text AS home_dir
+   FROM email.mailusers;
+
+
+thetradinghall=> SELECT home_dir FROM email.mail_dir;
+
+             home_dir              
+-----------------------------------
+ thetradinghall.com/arnaud.gaboury/
+(1 row
 ```
 
 ### Insert table values
@@ -942,72 +1024,7 @@ thetradinghall=> \dt email.
 
 ```
 
-### Create views
 
-CREATE VIEW defines a view of a query. The view is not physically materialized. Instead, the query is run every time the view is referenced in a query.
-
-```
-thetradinghall=> CREATE VIEW email.email_address AS
-SELECT u.username||'@'||d.domain_name AS email_address
-FROM email.mailusers u
-INNER JOIN
-email.domainlist d
-ON
-(u.domain_name=d.domain_name);
-CREATE VIEW
-
-
-thetradinghall=> \d+ email.email_address
-
-                View "email.email_address"
-    Column     | Type | Modifiers | Storage  | Description
----------------+------+-----------+----------+-------------
- email_address | text |           | extended |
-View definition:
- SELECT (u.username || '@'::text) || d.domain_name::text AS email_address
-   FROM email.mailusers u
-     JOIN email.domainlist d ON u.domain_name = d.domain_name::text;
-
-
-
-thetradinghall=> CREATE VIEW email.mail_dir
-AS SELECT domain_name||'/'||username||'/'
-AS home_dir
-FROM email.mailusers;
-CREATE VIEW
-
-
-thetradinghall=> \d+ email.mail_dir
-
-                View "email.mail_dir"
-  Column  | Type | Modifiers | Storage  | Description
-----------+------+-----------+----------+-------------
- home_dir | text |           | extended |
-View definition:
- SELECT ((mailusers.domain_name || '/'::text) || mailusers.username) || '/'::text AS home_dir
-   FROM email.mailusers;
-
-```
-
-Test the view:
-
-```
-
-thetradinghall=> SELECT home_dir FROM email.mail_dir;
-
-             home_dir              
------------------------------------
- thetradinghall.com/arnaud.gaboury/
-(1 row
-
-thetradinghall=> SELECT email_address FROM email.email_address;
-
-           email_address           
------------------------------------
- arnaud.gaboury@thetradinghall.com
-(1 row)
-
-```
 
 ### Write queries
 
@@ -1104,14 +1121,14 @@ virtual_maps = pgsql:/etc/postfix/pgsql/address.cf
 ```
 
 
-2- Edit:
+2- We will use the postgresql unix socket to connect postfix to.Edit:
 
 ```
 /etc/postfix/pgsql/maildir.cf
 -------------------------
 user=mailman
 password=XXXYYYY
-#hosts=localhost
+hosts=unix:/run/postgresql
 dbname=thetradinghall
 query=SELECT d.home_dir FROM email.mail_dir d, email.mailusers u WHERE u.username='%u'
 
@@ -1120,7 +1137,7 @@ query=SELECT d.home_dir FROM email.mail_dir d, email.mailusers u WHERE u.usernam
 ----------------------------------
 user=mailman
 password=&&VaTu+44#
-#hosts=localhost
+hosts=/run/postgresql
 dbname=thetradinghall
 query=SELECT e.email_address FROM email.email_address e, email.mailusers u WHERE u.username='%u'
 
@@ -1129,7 +1146,7 @@ query=SELECT e.email_address FROM email.email_address e, email.mailusers u WHERE
 ----------------------------------
 user=mailman
 password=&&VaTu+44#
-#hosts=localhost
+hosts=/run/postgresql
 dbname=thetradinghall
 query=SELECT transport FROM email.domainlist WHERE domain_name='%s'
 ```
@@ -1158,6 +1175,11 @@ arnaud.gaboury@thetradinghall.com
 virtual:
 ```
 
+### Write PostgreSQL lookup tables
+
+The file ```/etc/postfix/pgsql-aliases.cf``` specifies lots of information telling postfix how to reference the pgsql database. For a complete description, see the [pgsql_table(5)](http://www.postfix.org/pgsql_table.5.html) manual page. 
+
+
 ### Test postfix setup
 
 Use Telnet and journalctl to view postfix logs then correct when needed
@@ -1179,9 +1201,9 @@ EHLO thetradinghall.com
 250-8BITMIME
 250-DSN
 250 SMTPUTF8
-mail from:poisonivy@thetradinghall.com
+mail from:<poisonivy@thetradinghall.com>
 250 2.1.0 Ok
-rcpt to:arnaud.gaboury@thetradinghall.com
+rcpt to:<arnaud.gaboury@thetradinghall.com>
 250 2.1.5 Ok
 data
 354 End data with <CR><LF>.<CR><LF>
@@ -1191,6 +1213,12 @@ quit
 221 2.0.0 Bye
 Connection closed by foreign host
 ```
+
+_**NOTE**_: If you find that you are receiving 5.1.x errors while trying to send
+SMTP emails it may be that your mail server has either the parameter
+strict_rfc821_envelopes = yes or adheres strictly to the ESMTP (RFC
+5321) protocols which require email addresses to be enclosed in < > as
+in "John Doe <j...@email.com>". ​
 
 ```
 $ journalctl --unit postfix -r
@@ -1407,15 +1435,14 @@ Now amavis will use ClamAV as its primary virus scanner.
 * [Email server on Fedora](http://www.techotopia.com/index.php/Configuring_a_Fedora_Linux_Email_Server)
 * [Fedora official documentation: mail servers](http://docs.fedoraproject.org/en-US/Fedora/22/html/System_Administrators_Guide/ch-Mail_Servers.html)
 * [Archlinux wiki: postfix](https://wiki.archlinux.org/index.php/Postfix)
-* [Rackspace](https://www.rackspace.com/knowledge_center/article/creating-dns-records-and-receiving-emails-via-postfix)
-* [Ostechnix - setup Postfix](http://www.ostechnix.com/setup-mail-server-using-postfixdovecotsquirrelmail-in-centosrhelscientific-linux-6-3-step-by-step/)
-* [Postfix dovecot on Debian](http://www.binarytides.com/install-postfix-dovecot-debian/)
+* [Ostechnix - setup Postfix/Dovecot](http://www.ostechnix.com/setup-mail-server-using-postfixdovecotsquirrelmail-in-centosrhelscientific-linux-6-3-step-by-step/)
+* [Postfix dovecot on Debian, no db](http://www.binarytides.com/install-postfix-dovecot-debian/)
 * [Digital Ocean: dkim and postfix](https://www.digitalocean.com/community/tutorials/how-to-install-and-configure-dkim-with-postfix-on-debian-wheezy)
 * [SpamAssassin and Postfix](http://www.akadia.com/services/postfix_spamassassin.html)
 * [Digital Ocean Spamassassin](https://www.digitalocean.com/community/tutorials/how-to-install-and-setup-spamassassin-on-ubuntu-12-04)
-* [Linode guide](https://www.linode.com/docs/email/postfix/email-with-postfix-dovecot-and-mysql?r=b787a92a121f3d67ac0012480780d5f233148e9a)
+* [Linode guide: Dovecot, Postfix, MySql](https://www.linode.com/docs/email/postfix/email-with-postfix-dovecot-and-mysql?r=b787a92a121f3d67ac0012480780d5f233148e9a)
 * [Rackspace: configure spamassassin and Postfix](https://www.rackspace.com/knowledge_center/article/installing-and-configuring-spamassassin-on-centos)
-* [blog : installing full email server](http://www.shisaa.jp/postset/mailserver-2.html)
+* [blog : installing full email server on CentOS Dovecot, Postfix, Postgresql](http://www.shisaa.jp/postset/mailserver-2.html)
 * [Dovecot postgresqk wiki](http://wiki2.dovecot.org/HowTo/DovecotPostgresql/)
 * [Dovecot wiki: auth database](http://wiki2.dovecot.org/AuthDatabase/SQL)
 * [Cent OS wiki](https://wiki.centos.org/HowTos/postfix_sasl)
