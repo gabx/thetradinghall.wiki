@@ -13,12 +13,9 @@ The Mail Transfer Agent (MTA) is the part of the email system that does much of 
 
 * Mail Delivery Agent (also called Local Delivery Agent)
 
-Another part of the infrastructure that is typically hidden from the user, the Mail Delivery Agent (MDA) sits in the background and pass messages from an MTA and delivers it to a real or virtual mailbox. We will be running [Dovecot](http://www.dovecot.org/), which is much more than a simple MDA.
+Another part of the infrastructure that is typically hidden from the user, the Mail Delivery Agent (MDA) sits in the background and pass messages from an MTA and delivers it to a real or virtual mailbox. We will be running [LMTP](http://wiki.dovecot.org/LMTP) agent.
 MDA can performs too filtering on the email messages between the Mail Transfer Agent and the mail client (MUA).We use a spam filter to remove all the unwanted email messages from the system before they reach the inbox of the user’s mail client: [Spamassassin](http://spamassassin.apache.org/)
 
-* Local Mail Delivery Agent
-
-The main difference is that the LDA is a short-running process, started as a binary from command line, while LMTP is a long-running process started by Dovecot's master process.
 
 
 * SMTP
@@ -82,7 +79,7 @@ tcp        0      0 0.0.0.0:25              0.0.0.0:*               LISTEN      
 
 An MX record should point to the mail host. Usually this is done from configuration interface of your [DNS provider](https://dns.he.net).
 
-**_NOTE_**: Some mail servers will not deliver mail to you if your MX record points to a CNAME. For best results, always point an MX record to an A record definition. For more information, see e.g. [Wikipedia:List of DNS record types](https://en.wikipedia.org/wiki/List_of_DNS_record_types).
+**_NOTE_**: Some mail servers will not deliver mail to you if your MX record points to a CNAME. For best results, always point an MX record to an A record definition. For more information, see e.g. [Wikipedia:List of DNS record types]{https://en.wikipedia.org/wiki/List_of_DNS_record_types}.
 
 
 AXFR output:
@@ -96,11 +93,12 @@ thetradinghall.com.	        86400	IN	MX  10  mail.thetradinghall.com.
 [PTR record](http://www.shellhacks.com/en/Setting-Up-Reverse-DNS-PTR-Record) are used to map a network interface (IP) to a host name. These are primarily used for _reverse DNS_. The most common reason for establishing a reverse DNS is for outbound e-mail servers
 
 
-### Debug commands
+## Debug commands
 
 Using the **dig** (domain information groper) or **host** commands, we can get some useful information about server and DNS. They both perform DNS lookups and display the answers that are returned from the name server(s) that were queried.
 
-One can use the [dig web interface](http://www.digwebinterface.com/).
+One can use the [dig web interface](http://www.digwebinterface.com/). This website is especially very useful to check if some
+large _resolver_ like GOOGLE can verify the reverse DNS.
 
 ```
 $ host 212.147.52.214
@@ -227,6 +225,29 @@ Install the dovecot, dovecot-pgsql packages. Start the service with _systemctl_.
 
 ### configuration
 
+#### Dovecot with LMTP
+
+* Edit:
+```
+/etc/dovecot.conf
+-----------------
+protocols = imap lmtp
+```
+
+* socket is defined in ```/etc/dovecot/conf.d/10-master.conf```
+
+* Edit:
+```
+/etc/postfix/main.cf
+--------------------
+virtual_transport = lmtp:unix:private/dovecot-lmtp
+```
+
+* Dynamic address verification with LMTP
+With Dovecot 2.0 you can also use LMTP and the Postfix setting "reject_unverified_recipient" for dynamic address verification. It's really nice because Postfix doesn't need to query an external datasource (MySQL, LDAP, postgreSQL...)
+
+```$ dovadmin``` is one command to list/set parameters.
+
 The main configuration file is ```/etc/dovecot/dovecot.conf```. Additional configuration are writen in files inside the ```/etc/dovecot/conf.d/``` directory.
 
 In all these files, there are a lot of parameter values and commented lines. A good practice is indeed to use the _postconf_ command to list values. See ```man dovecot, man doveconf```.
@@ -260,6 +281,33 @@ $ doveconf -n
 
 ## Basic Configuration: no devcot, no SASL, no TLS, system user only
 
+### Postfix
+
+* Canonical versus hosted versus other domains
+Most Postfix systems are final destination for only a few domain names. These include the hostnames and the IP addresses of the machine that Postfix runs on.
+
+Besides the canonical domains, Postfix can be configured to be final destination for any number of additional domains. These domains are called hosted, because they are not directly associated with the name of the machine itself.
+
+In our case, _thetradinghall.com_ is the final destination thus the canonical one.
+
+* Transport
+
+With the Postfix [virtual](http://www.postfix.org/virtual.8.html) mailbox delivery agent, every recipient address can have its own virtual mailbox. The agent is designed for virtual mail hosting services. Originally based on the Postfix local(8)  delivery  agent,  this agent  looks  up  recipients  with  map lookups of their full recipient address, instead of using hard-coded unix password file lookups of  the address local part only.
+
+Our transport will thus be _virtual_.
+
+
+* Postfix Address Classes
+
+Postfix version 2.0 introduces the concept of address classes. This is a way of grouping recipient addresses by their delivery method. In our case, we use _the [local](http://www.postfix.org/local.8.html) domain class_. It purpose: final delivery for traditional UNIX system accounts and traditional Sendmail-style aliases.
+
+* Local Recipients
+
+As of Postfix version 2.0, the Postfix SMTP server rejects mail for unknown recipients in local domains. The local_recipient_maps parameter, $local_recipient_maps, specifies lookup tables with all names or addresses of local recipients. A recipient address is local when its domain matches $mydestination, $inet_interfaces or $proxy_interfaces. If a local username or address is not listed in $local_recipient_maps, then the Postfix SMTP server will reject the address with "User unknown in local recipient table".
+
+
+_**NOTE**_: some variables settings can be either in a ```/etc/postfix/MyVariable``` or through the DB query. We will emphasis on the later.
+
 The file has been changed with the following lines:
 ```
 /etc/postfix/main.cf
@@ -280,6 +328,8 @@ _**NOTE**_ : the Maildir format is largely prefered to Mailbox. See [this post](
 
 The default specifies that no Postfix daemon runs chrooted
 
+
+
 #### verify
 
 ```
@@ -298,9 +348,9 @@ ehlo mail.thetradinghall.com
 250-8BITMIME
 250-DSN
 250 SMTPUTF8
-mail from:poisonivy
+mail from:MyUser
 250 2.1.0 Ok
-rcpt to:poisonivy
+rcpt to:MyUser
 250 2.1.5 Ok
 data
 354 End data with <CR><LF>.<CR><LF>
@@ -530,7 +580,15 @@ Server certificate
 
 ## DKIM
 
-[Domainkeys Identified Mail](http://www.dkim.org/) enforces the authenticity of the mails and be treated as legitimate by major mail services like gmail. DKIM attaches a new domain name identifier to a message and uses cryptographic techniques to validate authorization for its presence.
+Basically [DKIM](http://www.dkim.org/) means digitally signing all messages on the server to verify the message actually was sent from the domain in question and is not spam or pishing (and has not been modified). It enforces the authenticity of the mails and be treated as legitimate by major mail services like gmail. DKIM attaches a new domain name identifier to a message and uses cryptographic techniques to validate authorization for its presence.
+
+
+
+The sender's mail server signs outgoing email with the private key.
+
+When the message arrives, the receiver (or his server) requests the public key from the domain's DNS and verifies the signature.
+
+This ensures the message was sent from a server who's private key matches the domain's public key.
 
 DKIM is an Internet Standard that enables a person or organisation to associate a domain name with an email message. This, in effect, serves as a method of claiming responsibility for a message
 
@@ -545,15 +603,16 @@ BEFORE running OpenDKIM:
 
 ### configuration
 
-1- Edit: ```/etc/opendkim``` file. Defaults settings are OK, we just need to uncomment these lines:
+_**NOTE**_: _opendkim.conf_ has been moved from ```/etc``` to ```/etc/opendkim```. To reflect this change, edit ```/etc/sysconfig/opendkim``` accordingly.
+
+
+1- Edit _opendkim.conf_ file. Defaults settings are OK, we just need to uncomment these lines:
 
 ```
-/etc/opendkim
+/etc/opendkim/opendkim.conf
 ---------------------
 Selector        mail
 KeyFile         /etc/opendkim/keys/thetradinghall/mail.private
-KeyTable        /etc/opendkim/KeyTable
-SigningTable    refile:/etc/opendkim/SigningTable
 ExternalIgnoreList      refile:/etc/opendkim/TrustedHosts
 InternalHosts   refile:/etc/opendkim/TrustedHosts
 ```
@@ -621,7 +680,22 @@ Name : mail._domainekey.thetradinghall.com
 
 * Open [DkimCore](http://dkimcore.org/tools/) check page. Our selector is _mail_
 
-* Run ```# opendkim-testkey -d thetradinghall.com -k /etc/opendkim/keys/thetradinghall/mail.private```. No output means no errors.
+* Run
+```
+# opendkim-testkey -d thetradinghall.com -k /etc/opendkim/keys/thetradinghall/mail.private -s mail -vvv -x /etc/opendkim/opendkim.conf
+opendkim-testkey: key loaded from /etc/opendkim/keys/thetradinghall/mail.private
+opendkim-testkey: checking key 'mail._domainkey.thetradinghall.com'
+opendkim-testkey: key OK
+
+```
+* Run:
+```
+$ dig mail._domainkey.thetradinghall.com TXT
+```
+* Run:
+```
+$ swaks -t check-auth2@verifier.port25.com -f arnaud.gaboury@thetradinghall.com
+```
 
 ### Security
 
@@ -640,35 +714,21 @@ D /var/run/opendkim 0750 opendkim postfix
 * Edit:
 
 ```
-/etc/opendkim.conf
+/etc/opendkim/opendkim.conf
 --------------------
-Socket                  local:/run/opendkim/socket
+Socket                  local:/run/opendkim/opendkim.sock
 TemporaryDirectory      /run/opendkim
 ```
 
 * Edit:
 
 ```
-/etc/postfix/main.cf
+/etc/postfix/master.cf
 ---------------------
 smtpd_milters = unix:/run/opendkim/opendkim.sock
 non_smtpd_milters = unix:/run/opendkim/opendkim.sock
 ```
 
-
-#### Postfix
-
-Edit:
-
-```
-/etc/postfix/main.conf
--------------------------
-................
-milter_protocol = 2
-milter_default_action = accept
-smtpd_milters = inet:localhost:8891
-non_smtpd_milters = inet:localhost:8891
-```
 
 ### Verify
 
@@ -754,7 +814,7 @@ This configuration requires a user to own the database and all the virtual domai
 ----------------------------
 mailmap          postfix                 mailman
 mailmap          dovecot                 mailman
-mailmap		 vmail			 mailman
+mailmap		 postgres		 mailman
 ```
 This file controls PostgreSQL user name mapping.  It maps external
 external user names to their corresponding PostgreSQL user names.
@@ -1193,10 +1253,17 @@ virtual_gid_maps = static:5000
 virtual_mailbox_base = /storage/vmail/
 transport_maps = pgsql:/etc/postfix/pgsql/transport.cf
 virtual_mailbox_maps = pgsql:/etc/postfix/pgsql/maildir.cf
-virtual_mailbox_domains = pgsql:/etc/postfix/pgsql/domain.cf
+#virtual_mailbox_domains = pgsql:/etc/postfix/pgsql/domain.cf
 virtual_transport = lmtp:unix:private/dovecot-lmtp
 ```
 
+_**NOTE**_:
+
+* The virtual_mailbox_domains setting tells Postfix that example.com is a so-called virtual mailbox domain. It default to $virtual_mailbox_maps, thus the commented line to explictly show we took care of this variable.
+
+* NEVER list a virtual MAILBOX domain name as a mydestination domain!
+
+*  The virtual_mailbox_maps parameter specifies the lookup table with mailbox (or maildir) pathnames.
 
 ### PostgreSQL lookup tables
 
@@ -1224,18 +1291,22 @@ EHLO thetradinghall.com
 250-8BITMIME
 250-DSN
 250 SMTPUTF8
-mail from:<poisonivy@thetradinghall.com>
+mail from:<MyUser@thetradinghall.com>
 250 2.1.0 Ok
-rcpt to:<arnaud.gaboury@thetradinghall.com>
+rcpt to:<MyRecipient@example.com>
 250 2.1.5 Ok
 data
 354 End data with <CR><LF>.<CR><LF>
+From: <MyUser@thetradinghall.com>
+Subject: Test
 .
 250 2.0.0 Ok: queued as B71D824EA0
 quit
 221 2.0.0 Bye
 Connection closed by foreign host
 ```
+_**WARNING: with some mail providers like Gmail, you need to add again in the body the FROM and a Subject. In case they are missing,
+the email will be refused as non [rfc2822]{http://www.ietf.org/rfc/rfc2822.txt} compliant.**_
 
 _**NOTE**_: If you find that you are receiving 5.1.x errors while trying to send
 SMTP emails it may be that your mail server has either the parameter
@@ -1473,3 +1544,4 @@ Now amavis will use ClamAV as its primary virus scanner.
 * [Workaround setting up dovecot](https://workaround.org/ispmail/wheezy/setting-up-dovecot)
 * [Blog about PTR record](http://aplawrence.com/Blog/B961.html)
 * [Postfix security](http://edoceo.com/howto/postfix-security)
+* [DKIM validator](http://dkimvalidator.com/)
