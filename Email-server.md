@@ -1199,7 +1199,7 @@ query=SELECT d.home_dir FROM email.mail_dir d, email.mailusers u WHERE u.usernam
 /etc/postfix/pgsql/address.cf
 ----------------------------------
 user=mailman
-password=&&VaTu+44#
+password=XXXXXYY
 hosts=/run/postgresql
 dbname=thetradinghall
 query=SELECT e.email_address FROM email.email_address e, email.mailusers u WHERE u.username='%u'
@@ -1208,7 +1208,7 @@ query=SELECT e.email_address FROM email.email_address e, email.mailusers u WHERE
 /etc/postfix/pgsql/transport.cf
 ----------------------------------
 user=mailman
-password=&&VaTu+44#
+password=XXXYYYY
 hosts=/run/postgresql
 dbname=thetradinghall
 query=SELECT transport FROM email.domainlist WHERE domain_name='%s'
