@@ -1314,59 +1314,6 @@ strict_rfc821_envelopes = yes or adheres strictly to the ESMTP (RFC
 5321) protocols which require email addresses to be enclosed in < > as
 in "John Doe <j...@email.com>". ​
 
-```
-$ journalctl --unit postfix -r
-Feb 04 15:41:03 poppy postfix/smtpd[26917]: disconnect from unknown[212.147.52.214] mail=2 rcpt=2/3 data=2 quit=1 commands=7/8
-Feb 04 15:40:54 poppy postfix/qmgr[26912]: 745D524A4B: removed
-Feb 04 15:40:54 poppy postfix/local[26968]: 745D524A4B: to=<poisonivy@thetradinghall.com>, relay=local, delay=0.01, delays=0/0/0/0, dsn=2.0.0, status=sent (delivered to maildir)
-Feb 04 15:40:54 poppy postfix/qmgr[26912]: 6FDB624A49: removed
-Feb 04 15:40:54 poppy postfix/qmgr[26912]: 745D524A4B: from=<>, size=2376, nrcpt=1 (queue active)
-Feb 04 15:40:54 poppy postfix/bounce[26969]: 6FDB624A49: sender non-delivery notification: 745D524A4B
-Feb 04 15:40:54 poppy postfix/cleanup[26938]: 745D524A4B: message-id=<20160204144054.745D524A4B@mail.thetradinghall.com>
-Feb 04 15:40:54 poppy postfix/local[26968]: 6FDB624A49: to=<arnaud.gaboury@thetradinghall.com>, relay=local, delay=82, delays=82/0.02/0/0.01, dsn=5.1.1, status=bounced (unknown user: "arnaud.
-Feb 04 15:40:54 poppy postfix/qmgr[26912]: 6FDB624A49: from=<poisonivy@thetradinghall.com>, size=229, nrcpt=1 (queue active)
-Feb 04 15:40:54 poppy postfix/cleanup[26938]: 6FDB624A49: message-id=<>
-Feb 04 15:40:18 poppy postfix/smtpd[26917]: 6FDB624A49: client=unknown[212.147.52.214]
-Feb 04 15:39:03 poppy postfix/qmgr[26912]: C013C24A48: removed
-Feb 04 15:39:03 poppy postfix/local[26951]: C013C24A48: to=<poisonivy@thetradinghall.com>, relay=local, delay=0, delays=0/0/0/0, dsn=2.0.0, status=sent (delivered to maildir)
-Feb 04 15:39:03 poppy postfix/qmgr[26912]: C8DB124A46: removed
-Feb 04 15:39:03 poppy postfix/trivial-rewrite[26922]: warning: do not list domain thetradinghall.com in BOTH mydestination and virtual_mailbox_domains
-Feb 04 15:39:03 poppy postfix/qmgr[26912]: C013C24A48: from=<>, size=2376, nrcpt=1 (queue active)
-Feb 04 15:39:03 poppy postfix/bounce[26952]: C8DB124A46: sender non-delivery notification: C013C24A48
-Feb 04 15:39:03 poppy postfix/cleanup[26938]: C013C24A48: message-id=<20160204143903.C013C24A48@mail.thetradinghall.com>
-Feb 04 15:39:03 poppy postfix/local[26951]: C8DB124A46: to=<arnaud.gaboury@thetradinghall.com>, relay=local, delay=170, delays=170/0.01/0/0.01, dsn=5.1.1, status=bounced (unknown user: "arnau
-Feb 04 15:39:03 poppy postfix/trivial-rewrite[26922]: warning: do not list domain thetradinghall.com in BOTH mydestination and virtual_mailbox_domains
-Feb 04 15:39:03 poppy postfix/qmgr[26912]: C8DB124A46: from=<poisonivy@thetradinghall.com>, size=229, nrcpt=1 (queue active)
-Feb 04 15:39:03 poppy postfix/cleanup[26938]: C8DB124A46: message-id=<>
-Feb 04 15:38:13 poppy postfix/smtpd[26917]: C8DB124A46: client=unknown[212.147.52.214]
-```
-
-In the above log, we see user arnaud.gaboury is unknown. To correct this, we need to remove $mydomain in ```/etc/postfix/main.cf``` line mydestination.
-
-
-
-A successful Telnet will leave you with something like this:
-
-```
-$ journalctl --unit postfix -r
-
-Feb 04 16:00:04 poppy postfix/qmgr[27315]: 4418E24A83: removed
-Feb 04 16:00:04 poppy postfix/virtual[27356]: 4418E24A83: to=<arnaud.gaboury@thetradinghall.com>, relay=virtual, delay=25, delays=25/0.01/0/0.63, dsn=2.0.0, status=sent (delivered to maildir)
-Feb 04 16:00:03 poppy postfix/qmgr[27315]: 4418E24A83: from=<poisonivy@thetradinghall.com>, size=229, nrcpt=1 (queue active)
-Feb 04 16:00:03 poppy postfix/cleanup[27352]: 4418E24A83: message-id=<>
-Feb 04 15:59:57 poppy postfix/smtpd[27338]: 4418E24A83: client=unknown[212.147.52.214]
-Feb 04 15:58:21 poppy postfix/smtpd[27338]: connect from unknown[212.147.52.214]
-```
-
-Feb 09 11:34:39 poppy postfix/smtpd[21424]: disconnect from unknown[212.147.52.214] helo=1 mail=1 rcpt=1 data=1 quit=1 commands=5
-Feb 09 11:34:33 poppy postfix/qmgr[21420]: AB02924EB9: removed
-Feb 09 11:34:33 poppy postfix/virtual[21449]: AB02924EB9: to=<arnaud.gaboury@thetradinghall.com>, relay=virtual, delay=23, delays=23/0.02/0/0.6, dsn=2.0.0, status=sent (delivered to maildir)
-Feb 09 11:34:32 poppy postfix/qmgr[21420]: AB02924EB9: from=<arnaud.gaboury@thetradinghall.com>, size=240, nrcpt=1 (queue active)
-Feb 09 11:34:32 poppy postfix/cleanup[21444]: AB02924EB9: message-id=<>
-Feb 09 11:34:25 poppy postfix/smtpd[21424]: AB02924EB9: client=unknown[212.147.52.214]
-Feb 09 11:33:39 poppy postfix/smtpd[21424]: connect from unknown[212.147.52.214]
-Feb 09 11:33:39 poppy postfix/smtpd[21424]: warning: hostname dsldevice.lan does not resolve to address 212.147.52.214
-Feb 09 11:33:34 poppy systemd[1]: Started Postfix Mail Transport Agent.
 
 
 
