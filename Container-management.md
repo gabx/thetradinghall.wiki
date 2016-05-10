@@ -29,7 +29,7 @@ $ systemctl cat MyUnit
 ```
 
 
-## useful commands
+## useful Linux commands
 
 * find a file : 
 
@@ -54,6 +54,16 @@ $ openssl passwd -1
 ```
 $ ss
 ```
+
+## Network management
+
+### Netstat
+Netstat is a command line utility that can be used to list out all the network (socket) connections on a system. It lists out all the tcp, udp socket connections and the unix socket connections.
+
+Apart from connected sockets it can also list listening sockets that are waiting for incoming connections. So by verifying an open port 80 you can confirm if a web server is running on the system or not. This makes it a very useful tool for network and system administrators. 
+
+See [this article](http://www.thegeekstuff.com/2010/03/netstat-command-examples/) for a list of useful commands.
+
 
 ## Cockpit
 **Cockpit** is a new web based server manager to [administer](https://jreypo.wordpress.com/2015/01/08/managing-your-fedora-server-with-cockpit/) Linux server.
@@ -134,7 +144,7 @@ To solve dependency issues, all custom rpm packages have to be listed in a repo.
 
 3- run as root ```createrepo /storage/development/rpm```. It will create and populate a subdirectory repodata.
 
-4- run as root ```dnf config-manager add-repo file:///storage/development/rpm/. A repo file will be added in ```/etc/yum.repos.d```
+4- run as root ```dnf config-manager add-repo file:///storage/development/rpm/```. A repo file will be added in ```/etc/yum.repos.d```
 
 6- check your repo exists and can be read:
 ```
