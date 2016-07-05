@@ -55,6 +55,14 @@ $ openssl passwd -1
 $ ss
 ```
 
+* get picture information
+```
+$ identify MyPic.jpg
+
+MyPic.jpg JPEG 800x600 800x60B 112KB 0.000u 0:00.000
+```
+Identify is part of Image magic
+
 ## Network management
 
 ### Netstat
@@ -119,6 +127,14 @@ _**NOTE**_: when a configuration file is upgraded, new one is installed as ```my
 * test
 * if everything is OK, remove both ```myconf.rpmnew,myconf.bck ```
 
+
+### Upgrade version
+```
+# dnf system-upgrade download --refresh --releasever=XX
+# dnf system-upgrade reboot
+```
+
+If some of your packages have unsatisfied dependencies, the upgrade will refuse to continue until you run it again with an extra ```--allowerasing``` option
 
 
 ### Build .rpm packages
