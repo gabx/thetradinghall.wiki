@@ -266,7 +266,52 @@ To reset specific rules, run one of the following commands:
 # iptables -P OUTPUT ACCEPT
 ```
 
+## Gnupg
+
+[GnuPG](www.gnupg.org) allows to encrypt and sign your data and communication, features a versatile key management system as well as access modules for all kinds of public key directories
+
+### Configuration
+
+The home directory is set via environment variable ```$GNUPGHOME``` to ```${XDG_CONFIG_HOME}/gnupg```. Directory permission is set to 700, and directory content to 600.
+
+1- We generate a RSA key of 2048 bits with no expiration and alternative cypher.
+
+```$ gpg --gen-key --expert```
+The public key will appear as pubring.gpg
+
+2- List public key
+```
+$ gpg --list-keys
+pub   2048R/54E2B5A0 2016-07-04
+uid                  Arnaud Gaboury (TTH) <arnaud.gaboury@thetradinghall.com>
+sub   2048R/5E729BD1 2016-07-04
+```
+You will get the key number fot the key and subkey
+
+
+3- List private key
+```$ gpg --list-secret-keys```
+
+4- Export public key: generate an ASCII version of your public key (e.g. to distribute it by e-mail)
+```$  gpg --output public.key --armor --export <user-id> ```
+
+5- Create ```~/.config/gnupg/gpg.conf```
+
+5- Make the key be the default one in your gpg.conf
+
+6- Create a revocation certificate
+```$ gpg --output revoke.asc --gen-revoke $GPGKEY```
+
+7- Send key to server
+``` gpg --send-keys --keyserver pgp.mit.edu 54E2B5A0```
+
+
+
 ## Web services
+
+### Keybase
+
+Keybase [common](https://keybase.io/docs/command_line) commands.
 
 
 ### Openssh
