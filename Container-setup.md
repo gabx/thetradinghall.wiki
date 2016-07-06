@@ -268,9 +268,15 @@ To reset specific rules, run one of the following commands:
 
 ## Gnupg
 
-[GnuPG](www.gnupg.org) allows to encrypt and sign your data and communication, features a versatile key management system as well as access modules for all kinds of public key directories
+[GnuPG](www.gnupg.org) allows to encrypt and sign your data and communication, features a versatile key management system as well as access modules for all kinds of public key directories.
 
-### Configuration
+Install gnupg2. For easiness, we symlinked gpg2 to gpg.
+```
+# ln -s /usr/bin/gpg2 /usr/bin/gpg
+```
+
+
+### Key management
 
 The home directory is set via environment variable ```$GNUPGHOME``` to ```${XDG_CONFIG_HOME}/gnupg```. Directory permission is set to 700, and directory content to 600.
 
@@ -299,19 +305,28 @@ You will get the key number fot the key and subkey
 
 5- Make the key be the default one in your gpg.conf
 
-6- Create a revocation certificate
-```$ gpg --output revoke.asc --gen-revoke $GPGKEY```
 
-7- Send key to server
-``` gpg --send-keys --keyserver pgp.mit.edu 54E2B5A0```
+6- Send key to server
+``` gpg --send-keys 92AB63D5```
 
+Revocation certificates are automatically generated for newly generated keys, although one can be generated manually by the user later. These are located at ~/.gnupg/openpgp-revocs.d/
 
+7- Export the key pair to another computer:
+```
+gpg --output tth_sec.gpg --armor --export-secret-key KeyID
+gpg --output tth_pub.gpg --armor --export KeyID
+```
+8- Import keys
+```
+$ gpg --import public.key
+This adds the public key in the file "public.key" to your public key ring.
+
+to import a private key:
+gpg --allow-secret-key-import --import private.key
+```
 
 ## Web services
 
-### Keybase
-
-Keybase [common](https://keybase.io/docs/command_line) commands.
 
 
 ### Openssh
@@ -518,4 +533,5 @@ extension=myModule.so
 * [Openvz NAT](https://openvz.org/Using_NAT_for_container_with_private_IPs)
 * [Fedora Iptables](https://fedoraproject.org/wiki/How_to_edit_iptables_rules)
 * [vsftp configuration blog](http://vinizlinux.blogspot.in/2014/05/the-complete-vsftp-configuration-guide.html)
+* [GPG cheat sheet](http://irtfweb.ifa.hawaii.edu/~lockhart/gpg/gpg-cs.html)
 
