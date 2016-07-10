@@ -63,6 +63,14 @@ MyPic.jpg JPEG 800x600 800x60B 112KB 0.000u 0:00.000
 ```
 Identify is part of Image magic
 
+* list diff between two folders
+$ diff -ENwbur dir1 dir2
+
+* remount directory as read/write. This can be useful for everything in the ```/proc/sys``` as it is mounted as RO.
+```
+# mount /proc/sys -o rw,remount
+```
+
 ## Network management
 
 ### Netstat
@@ -329,6 +337,25 @@ dm-6              0.00         0.00         0.00        456          0
 bcache0           0.31         0.01        18.05       1320    3076480
 ```
 
+### Shared memory
+
+Shared memory allows processes to access common structures and data by placing them in shared memory segments. It is the fastest form of inter-process communication available since no kernel involvement occurs when data is passed between the processes. In fact, data does not need to be copied between the processes. 
+
+Some parameters need to [be configured](https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux/5/html/Tuning_and_Optimizing_Red_Hat_Enterprise_Linux_for_Oracle_9i_and_10g_Databases/chap-Oracle_9i_and_10g_Tuning_Guide-Setting_Shared_Memory.html).
+
+A helper script ```/etc/scripts/shmsetup``` will define values for the system when run. 
+
+In the case of a Linux container, it will inherit from host values. So these are defined in our host machine.
+
+#### SHMMAX Parameter 
+
+
+#### SHMMNI Parameter
+
+#### SHMALL Parameter
+
+
+#### 
 
 ## Ressources
 
