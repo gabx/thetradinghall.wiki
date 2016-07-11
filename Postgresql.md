@@ -16,6 +16,8 @@ PostgreSQL vs MySQL:
 * Data integrity and reliability...MySQL will give you a looooong blank stare.
 
 
+**NOTE**: There is a postgresql [Red Hat familly repo](https://www.postgresql.org/download/linux/redhat/#yum) which can be very useful to solve upgrade issues. It will allow you to download previous major versions.
+
 
 ## Initialize DB
 
@@ -46,6 +48,10 @@ _**NOTES**_ :
 hostname:port:database1:username:password
 hostname:port:database2:username:password
 ```
+
+## Upgrade 
+
+Upgrading minor versions requires some extra maintenance. Some commands have to be run manually to be able to use the old database with the new major postgresql version. It is thus strongly advise to manually do the upgrade with ```pg_upgrade``` and not let dnf do it.
 
 ## Configuration
 
@@ -158,7 +164,7 @@ Logs:
 
 Systemd unit file:
 ```
-/etc/systemd/system/postgresql.service
+/usr/lib/systemd/system/postgresql.service
 -------------------------------------------------
 # It's not recommended to modify this file in-place, because it will be
 # overwritten during package upgrades.  It is recommended to use systemd
@@ -313,9 +319,22 @@ postgres=# \du mailman
  mailman   |            | {}
 ```
 
+
 * insert new column
 ```
-myDB=# ALTER TABLE mySchema.myTable ADD COLUMN myPageName ColumnType ;
+myDB=# ALTER TABLE mySchema.myTable ADD COLUMN myColName ColumnType NOT NULL ;
+```
+_TIP_: if you have this error ```ERROR:  column "myColName" contains null values```, then it is probably because you droped this column sometimes earlier. The trick is to first enter a default value, then field the column and remove the default value.
+```
+myDB=# ALTER TABLE mySchema.myTable ADD COLUMN myColName ColumnType NOT NULL DEFAULT 'foo';
+.....
+do some work
+ALTER TABLE mySchema.myTable ALTER COLUMN myColName DROP DEFAULT;
+```
+
+* Update value in a column 
+```
+UPDATE MyTable SET myColName='xxyyc' WHERE myColName1 = myValue ;
 ```
 
 * grand privileges:
