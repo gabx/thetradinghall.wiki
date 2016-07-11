@@ -160,23 +160,21 @@ $ dig +nocmd -x 212.147.52.214 +noadditional +noquestion +nocomments +nocmd +nos
 
 ## Create SPF DNS records
 
+The [Sender Policy Framework](http://www.openspf.org/Introduction) (SPF) is an open standard specifying a technical method to prevent sender address forgery.
+
 If the postfix server sends out mails with "from address" of someone@example.com, then the TXT DNS records of example.com must contain the SPF validation information to indicate that this server is authorised to send out mails on behalf of example.com.
 
 This will ensure that spammers may not spoof your email domain.
 
-Edit your nameserver's zone entries and add a TXT record containing the following:
+* Edit your nameserver's zone entries and add a TXT record containing the following:
 
 ```
-v=spf1 mx a -all
+v=spf1 ip4:192.168.1.1/24 mx a:thetradinghall.com include:_spf.google.com ~all 
 ```
 
-Verify:
-```
-$ dig -t TXT thetradinghall.com
-"v=spf1 mx a -all"
-```
+* Verify:
 
-Or use the [Online SPF Record Testing Tools](http://www.kitterman.com/spf/validate.html)
+use the [Online SPF Record Testing Tools](http://www.kitterman.com/spf/validate.html)
 
 
 ## Postfix
@@ -199,11 +197,13 @@ $ postconf -df
 
 * Edit a parameter
 
-$ postconf -e name=value
+#te postconf -e name=value
 
 * List parameters
 
 $ postconf -n
+
+#### performance tuning
 
 
 ## Dovecot
@@ -224,6 +224,46 @@ Install the dovecot, dovecot-pgsql packages. Start the service with _systemctl_.
 
 
 ### configuration
+
+* default and currecnt settings can be listed this way:
+```
+$ doveconf -d
+# dovecot -n
+```
+
+#### maibox
+
+* format : Maildir
+
+Each mailbox folder is a directory and each message a file. This improves efficiency because individual emails can be modified, deleted and added without affecting the mailbox or other emails
+
+
+* structure
+
+By default Dovecot uses Maildir++ directory layout for organizing mailbox directories. This means that all the folders are directly inside ~/Maildir directory:
+
+    ~/Maildir/new, ~/Maildir/cur and ~/Maildir/tmp directories contain the messages for INBOX.
+
+You can also optionally use the "fs" layout by appending :LAYOUT=fs to mail_location. This makes the folder structure look like:
+
+    ~/Maildir/new, ~/Maildir/cur and ~/Maildir/tmp directories contain the messages for INBOX, just like with Maildir++. 
+
+    ~/Maildir/folder/ is a mailbox folder 
+
+
+* userdb
+
+Use an user data base lookup. This will override any dovecot setting.
+
+* passdb
+
+Dovecot authenticates users against password databases. These databases simply verify if the given password is correct for the user. Dovecot doesn't get the correct password from the database, it only gets a "success" or a "failure" reply. Dovecot does a lookup based on the username and possibly other information (e.g. IP address) and verifies the password validity itself.
+
+Fields that the lookup can return: 
+-password
+-user
+
+
 
 #### Dovecot with LMTP
 
@@ -267,16 +307,21 @@ driver = pgsql
 #### Basic doveonf command
 
 * List actual configuration settings
-
+```
 $ dovconf -a
-
+```
 * List actual configuration parameters from a file
-
-$ doveconf -a -c config_file
-
+```
+# doveconf -a -c config_file
+```
 * List _non default_ actual configuration parameters
-
+```
 $ doveconf -n
+```
+* List password scheme enabled:
+```
+$ doveadm pw -l
+```
 
 
 ## Basic Configuration: no devcot, no SASL, no TLS, system user only
@@ -312,12 +357,11 @@ The file has been changed with the following lines:
 ```
 /etc/postfix/main.cf
 ----------------------------
-myhostname = mail.thetradinghall.com
+myhostname = thetradinghall.com
 mydomain = thetradinghall.com
 myorigin = $mydomain
-inet_interfaces = all
-mydestination = $myhostname, localhost.$mydomain, localhost, $mydomain
-mynetworks = 192.168.1.0/24, 127.0.0.0/8
+inet_interfaces = localhost,192.168.1.94
+mynetworks = 127.0.0.0/8,212.147.52.214
 home_mailbox = Maildir/
 ```
 
@@ -396,16 +440,24 @@ submission inet n       -       n       -       -       smtpd
   -o smtpd_sasl_local_domain=$myhostname
 ```
 
-2- Edit
+
+2 - Edit:
 ```
 /etc/dovecot/conf.d/10-auth.conf
-------------------------------
-auth_mechanisms = plain login
-.................
+-----------------------------------
 !include auth-passwdfile.conf.ext
 ```
 
 3- Edit
+```
+/etc/dovecot/conf.d/10-auth.conf
+------------------------------
+auth_mechanisms = plain login
+
+
+```
+
+4- Edit
 ```
 /etc/dovecot/conf.d/10-master.conf
 -----------------------------------
@@ -427,15 +479,6 @@ service auth {
 auth_mechanisms = plain login
 ```
 
-4- Edit
-```
-/etc/dovecot/conf.d/auth-passwdfile.conf.ext
------------------------
-passdb {
-  driver = passwd-file
-  args = scheme=CRYPT username_format=%u /etc/dovecot/users
-}
-```
 
 5- create a user. Edit:
 ```
@@ -448,7 +491,7 @@ test:{PLAIN}test1234
 A Base64 encoded string of our username and password may be generated using perl:
 ```
 $ perl -MMIME::Base64 -e 'print encode_base64("\000test\000test1234");'
-AHRlc3QAdGVzdDEyMzQ=
+XXXYYYZZZZZ=
 ```
 
 7- test with Telnet
@@ -534,7 +577,10 @@ ssl_dh_parameters_length = 2048
 ```
 
 
-If everything is working as expected, we should see the server offering STARTTLS and because we have specified ```smtpd_tls_auth_only = yes```, plain text SASL authentication (AUTH PLAIN LOGIN and AUTH=PLAIN LOGIN) is no longer available.
+If everything is working as expected, we should see the server offering STARTTLS and because we have specified ```smtpd_tls_auth_only = yes``` , plain text SASL authentication (AUTH PLAIN LOGIN and AUTH=PLAIN LOGIN) is no longer available.
+
+By deafult, _disable_plaintext_auth_ is set to yes. ```disable_plaintext_auth=yes``` AND ```ssl=required``` guarantee that the entire connection is protected against eavesdropping (SSL/TLS encrypts the rest of the connection)
+
 
 ```
 $ telnet mail.thetradinghall.com 587
@@ -909,6 +955,8 @@ thetradinghall=>
 
 ### Add crypto extension
 
+_**NOTE**_: Linux glibc has to be built with blowfish. Otherwise, dovedamin will NOT decript Blowfish encrypted password. This is not the case of Fedora, so we will nout use this extension. 
+
 We want a strong bf/5 password, a BlowFish string hashed 5 times. An encryption of this type will take a 1.2 Ghz computer about 33 years to crack passwords only containing a-z. If you would use plain old md5 it would take that same computer only 1 day.
 
 To make that hash on the fly we can use the crypt() and gen_salt() functions of PostgreSQL.
@@ -919,6 +967,13 @@ To make that hash on the fly we can use the crypt() and gen_salt() functions of 
 
 ```
 postgres=# CREATE EXTENSION pgcrypto;
+```
+
+* Edit:
+```
+/etc/dovecot/dovecot-sql.conf.ext
+----------------------------------
+default_pass_scheme = BLF-CRYPT
 ```
 
 ### Create tables
@@ -983,91 +1038,59 @@ thetradinghall=> \dp email.mailusers
 (1 row)
 ```
 
-#### email_address
-
-This view lists existing email adresses.
-
-CREATE VIEW defines a view of a query. The view is not physically materialized. Instead, the query is run every time the view is referenced in a query.
-
+* List table
 ```
-thetradinghall=> CREATE VIEW email.email_address AS
-SELECT u.username||'@'||d.domain_name AS email_address
-FROM email.mailusers u
-INNER JOIN
-email.domainlist d
-ON
-(u.domain_name=d.domain_name);
-CREATE VIEW
-
-
-thetradinghall=> \d+ email.email_address
-
-                View "email.email_address"
-    Column     | Type | Modifiers | Storage  | Description
----------------+------+-----------+----------+-------------
- email_address | text |           | extended |
-View definition:
- SELECT (u.username || '@'::text) || d.domain_name::text AS email_address
-   FROM email.mailusers u
-     JOIN email.domainlist d ON u.domain_name = d.domain_name::text;
-
-thetradinghall=> SELECT email_address FROM email.email_address;
-
-           email_address           
------------------------------------
- arnaud.gaboury@thetradinghall.com
-(1 row)
+thetradinghall=> \dt email.
 ```
 
+### Create Views
 
-#### email_dir
-
-This view lists mail directory
+We will create one view to add the mail home directory and emal adress to our table.
 
 ```
-thetradinghall=> CREATE VIEW email.mail_dir
-AS SELECT domain_name||'/'||username||'/'
-AS home_dir
+thetradinghall=> CREATE VIEW email.db_query AS
+SELECT *,((mailusers.domain_name || '/'::text) || mailusers.username) || '/'::text AS home_dir,
+username||'@'||domain_name AS email_address 
 FROM email.mailusers;
 CREATE VIEW
 
 
-thetradinghall=> \d+ email.mail_dir
-
-                View "email.mail_dir"
-  Column  | Type | Modifiers | Storage  | Description
-----------+------+-----------+----------+-------------
- home_dir | text |           | extended |
+thetradinghall=> \d+ email.db_query 
+                             View "email.db_query"
+    Column     |           Type           | Modifiers | Storage  | Description 
+---------------+--------------------------+-----------+----------+-------------
+ username      | text                     |           | extended | 
+ password      | text                     |           | extended | 
+ domain_name   | text                     |           | extended | 
+ created       | timestamp with time zone |           | plain    | 
+ home_dir      | text                     |           | extended | 
+ email_address | text                     |           | extended | 
 View definition:
- SELECT ((mailusers.domain_name || '/'::text) || mailusers.username) || '/'::text AS home_dir
-   FROM email.mailusers;
+ SELECT mailusers.username,
+    mailusers.password,
+    mailusers.domain_name,
+    mailusers.created,
+    ((mailusers.domain_name || '/'::text) || mailusers.username) || '/'::text AS home_dir,
+    (mailusers.username || '@'::text) || mailusers.domain_name AS email_address
+   FROM email.mailus
 
+```
 
-thetradinghall=> SELECT home_dir FROM email.mail_dir;
-
-             home_dir              
------------------------------------
- thetradinghall.com/arnaud.gaboury/
-(1 row
+* List views:
+```
+thetradinghall=> \dv email.
 ```
 
 ### Insert table values
 
+* First we need to crypt and salt the password. Using dovadmn:
 ```
-thetradinghall=> INSERT INTO email.mailusers (username,password) VALUES ('arnaud.gaboury',crypt('XXXXXYYYYYY',gen_salt('bf',5)));
-INSERT 0 1
+# doveadm pw -s ssha512 -r 100
+```
 
+_**TIP**_ : The best way is to do the crypto on the client or application server, so the database has no idea what the keys are and cannot decrypt the data.
 
-thetradinghall=> TABLE email.mailusers;
-
-    username    |                           password                           |    domain_name
-     |            created
-----------------+--------------------------------------------------------------+---------------
------+-------------------------------
- arnaud.gaboury | ZZZZZZZXXXXXXXXXYYYYYYY                                      | thetradinghall
-.com | 2016-02-04 09:48:58.834774+01
-(1 row)
-
+```
 thetradinghall=> INSERT INTO email.domainlist (
 domain_name,
 transport
@@ -1082,6 +1105,21 @@ thetradinghall=> TABLE email.domainlist
  id |       domain_name  | transport
 ----+--------------------+-----------
   1 | thetradinghall.com | virtual:
+(1 row)
+
+
+thetradinghall=> INSERT INTO email.mailusers (username,password) VALUES ('arnaud.gaboury',ZZZZXXXXX);
+INSERT 0 1
+
+
+thetradinghall=> TABLE email.mailusers;
+
+    username    |                           password                           |    domain_name
+     |            created
+----------------+--------------------------------------------------------------+---------------
+-----+-------------------------------
+ arnaud.gaboury | ZZZZZZZXXXXXXXXXYYYYYYY                                      | thetradinghall
+.com | 2016-02-04 09:48:58.834774+01
 (1 row)
 
 ```
@@ -1110,9 +1148,8 @@ thetradinghall=> \dt email.
 - get home_dir
 
 ```
-thetradinghall=> SELECT d.home_dir
-FROM email.mail_dir d, email.mailusers u
-WHERE u.username='arnaud.gaboury';
+thetradinghall=> SELECT home_dir FROM email.db_query WHERE username='arnaud.gaboury';
+
               home_dir                 
 ------------------------------------
  thetradinghall.com/arnaud.gaboury/
@@ -1122,9 +1159,8 @@ WHERE u.username='arnaud.gaboury';
 - get email_address
 
 ```
-thetradinghall=> SELECT e.email_address
-FROM email.email_address e, email.mailusers u
-WHERE u.username='arnaud.gaboury';
+thetradinghall=> SELECT email_address FROM email.db_query WHERE username='arnaud.gaboury';
+
            email_address           
 -----------------------------------
  arnaud.gaboury@thetradinghall.com
@@ -1139,18 +1175,6 @@ thetradinghall=> SELECT transport FROM email.domainlist WHERE domain_name='thetr
 -----------
  virtual:
 (1 row)
-```
-
-- get password
-
-```
-SELECT p.password
-From email.mailusers p, email.email_address u
-WHERE u.email_adress='arnaud.gaboury@thetradinghall.com';
-
-                password
----------------------------------------
-XXXYYYYYYYYYYZZZZZZZZZZZZZZZZZZZZZZ
 ```
 
 
@@ -1193,7 +1217,7 @@ user=mailman
 password=XXXYYYY
 hosts=unix:/run/postgresql
 dbname=thetradinghall
-query=SELECT d.home_dir FROM email.mail_dir d, email.mailusers u WHERE u.username='%u'
+query=SELECT home_dir FROM email.db_query WHERE username='%u'
 
 
 /etc/postfix/pgsql/address.cf
@@ -1202,7 +1226,7 @@ user=mailman
 password=XXXXXYY
 hosts=/run/postgresql
 dbname=thetradinghall
-query=SELECT e.email_address FROM email.email_address e, email.mailusers u WHERE u.username='%u'
+query=SELECT email_address FROM email.db_query WHERE username='%u'
 
 
 /etc/postfix/pgsql/transport.cf
@@ -1255,6 +1279,9 @@ transport_maps = pgsql:/etc/postfix/pgsql/transport.cf
 virtual_mailbox_maps = pgsql:/etc/postfix/pgsql/maildir.cf
 #virtual_mailbox_domains = pgsql:/etc/postfix/pgsql/domain.cf
 virtual_transport = lmtp:unix:private/dovecot-lmtp
+alias_maps = hash:/etc/aliases
+alias_database = hash:/etc/aliases
+local_recipient_maps = $virtual_mailbox_maps $alias_maps
 ```
 
 _**NOTE**_:
@@ -1265,9 +1292,8 @@ _**NOTE**_:
 
 *  The virtual_mailbox_maps parameter specifies the lookup table with mailbox (or maildir) pathnames.
 
-### PostgreSQL lookup tables
+* The ```/etc/aliases``` files map a list of _system username_ to their _postfix recipient username_. Run ```# newaliases``` after updates.
 
-The file ```/etc/postfix/pgsql-aliases.cf``` specifies lots of information telling postfix how to reference the pgsql database. For a complete description, see the [pgsql_table(5)](http://www.postfix.org/pgsql_table.5.html) manual page.
 
 
 ### Test postfix setup
@@ -1321,7 +1347,6 @@ in "John Doe <j...@email.com>". ​
 ### Modify Dovecot
 
 1- Edit :
-
 ```
 /etc/dovecot/conf.d/10-mail.conf
 --------------------------------
@@ -1330,8 +1355,8 @@ mail_location = maildir:/storage/vmail/%d/%u
 mail_privileged_group = vmail
 --------------------------------
 ```
-2- Edit :
 
+2- Edit :
 ```
 /etc/dovecot/conf.d/10-auth.conf
 -------------------------------
@@ -1359,14 +1384,16 @@ userdb {
 
 4- Edit:
 
+_**NOTE**_: dovecot will retrieve the password from the user email adress. Thus we need to use this one as argument.
+
 ```
 /etc/dovecot/dovecot-sql.conf.ext
 ----------------------------------
 driver = pgsql
 connect = host=/run/postgresql/ dbname=thetradinghall user=mailman password=XXXYYYY
-default_pass_scheme = SHA512-CRYPT
-password_query = SELECT p.password FROM email.mailusers p, email.email_address e \
-   WHERE e.email_address='%s';
+default_pass_scheme = BLF-CRYPT
+password_query = SELECT password \
+	FROM email.email_address WHERE email_address='%s';
 ```
 
 5- Limit access to dovecot
@@ -1492,3 +1519,4 @@ Now amavis will use ClamAV as its primary virus scanner.
 * [Blog about PTR record](http://aplawrence.com/Blog/B961.html)
 * [Postfix security](http://edoceo.com/howto/postfix-security)
 * [DKIM validator](http://dkimvalidator.com/)
+* [Postfix performance tuning](http://www.postfix.org/TUNING_README.html)
