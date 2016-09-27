@@ -1,15 +1,31 @@
 # Linux Kernel #
 The kernel is loaded on the host computer. With _systemd-nspawn_ container, resources are shared and thus the Kernel.
 
-Host machine kernel follows recent changes and is updated regularly. The Kernel is build from source with a custom config file. This file is available in the github.
+Host machine kernel follows recent changes and is updated regularly. The Kernel is build from source with a
+custom config file. Our kernel is minimalistic as much as possible.
+
+This config file file is available in the github. Current version is 32. This version 32
+is very special as it brings back in the Kernel some removed previously features
 
 ## Kernel configuration ##
+
+### Version 32: what's new
+Our host machine needed to run a [docker image](https://www.docker.com/). Unfortunately,
+the minimalistic Kernel didn't include some necessary features to be able to run docker.
+
+To help to find what were the missing pieces, we ran [this script](https://github.com/docker/docker/blob/master/contrib/check-config.sh).
+Most missing features have been enabled, except the [aufs](https://wiki.gentoo.org/wiki/Aufs)
+and [zfs](http://docs.oracle.com/cd/E19253-01/819-5461/zfsover-2/) filesystems. The former
+is now well replaced by [overlayFS](https://docs.docker.com/engine/userguide/storagedriver/overlayfs-driver/),
+and the latter is not mandatory.
+
+
 ### Security options ###
 * _AppArmor_ support is enabled and the default security module
 * restrict unprivileged access to the Kernel syslog is enable
 * quotas are enable
 
-_**Tip:**_ to see kernel settings, use the zcat command. 
+_**Tip:**_ to see kernel settings, use the zcat command.
 
 Example: ensure loop devices are enabled:
 ```
@@ -30,7 +46,7 @@ $ zcat /proc/config.gz | grep CONFIG_BLK_DEV_LOOP
 
 ## Netfilter ##
 
-[Netfilter](http://www.netfilter.org/) is a collection of softwares which enable packet filtering, network address [and port] translation (NA[P]T) and other packet mangling. It is the re-designed and heavily improved successor of the previous Linux 2.2.x ipchains 
+[Netfilter](http://www.netfilter.org/) is a collection of softwares which enable packet filtering, network address [and port] translation (NA[P]T) and other packet mangling. It is the re-designed and heavily improved successor of the previous Linux 2.2.x ipchains
 
 ### Iptables ###
 [iptables](https://wiki.archlinux.org/index.php/Iptables) is a command line utility for configuring Linux kernel firewall implemented within the Netfilter project.
