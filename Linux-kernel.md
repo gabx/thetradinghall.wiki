@@ -21,9 +21,9 @@ and the latter is not mandatory.
 
 
 ### Security options ###
-* _AppArmor_ support is enabled and the default security module
 * restrict unprivileged access to the Kernel syslog is enable
-* quotas are enable
+
+TODO: more security options when the server will no more be a container.
 
 _**Tip:**_ to see kernel settings, use the zcat command.
 
