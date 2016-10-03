@@ -6,7 +6,7 @@ and run with Postgres.
 
 ### Postgresql settings
 
-* Create the mattermost database and user
+* Create the mattermost database and user toto
 
 ```
 postgres=# CREATE USER mmuser WITH PASSWORD 'XXXYYY';
