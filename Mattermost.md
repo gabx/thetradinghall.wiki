@@ -1,12 +1,16 @@
 # Mattermost
 
-[Mattermost](https://www.mattermost.org/) is a production-ready Linux self-hosted Slack alternative. It is written in Goland and [React](https://facebook.github.io/react/)
-and run with Postgres.
+[Mattermost](https://www.mattermost.org/) is a production-ready Linux self-hosted Slack
+alternative. It is written in Goland and [React](https://facebook.github.io/react/), and run with Postgres.
+
+Installation and settings have been done following the [mattermost official doc]
+(https://docs.mattermost.com/install/prod-rhel-7.html) for RHEL 7.
+
 
 
 ### Postgresql settings
 
-* Create the mattermost database and user toto
+* Create the mattermost database and user
 
 ```
 postgres=# CREATE USER mmuser WITH PASSWORD 'XXXYYY';
@@ -41,6 +45,8 @@ mattermost=>
 ```
 
 Create a new A record **mattermost.thetradinghall.com**
+
+### Mattermost settings
 
 
 
