@@ -9,11 +9,12 @@
 
 ### Package manager
 #### Installation
-* Systemwide 
-Package are installed with the following command ```# npm -g install packageName``` . Packages will be installed in ```/usr/lib/node_modules/npm``` directory.
+* Systemwide
+Package are installed with the following command ```# npm -g install packageName``` . Packages will thus be installed in the ```/usr/lib/node_modules/npm``` directory.
 
 * User mode
 In user mode, npm installs by default the package in the current directory under ```node_modules``` and executables under ```node_modules/.bin```. We will store all packages in the same place using the environment variable ```npm_config_prefix```. Add these line in:
+
 ```
 /etc/profile.d/custom-profile.sh
 -------------------------------
@@ -21,13 +22,28 @@ export npm_config_prefix=/${CODE}/nodejs/modules/npm
 export PATH=${PATH}:${CODE}/nodejs/modules/npm/bin
 ```
 
-run ```$ npm -g install packageName```
+To install package locally, run ```$ npm install packageName```
 
 #### Upgrade
-```# npm update -g packageName```
+
+```
+# npm update -g packageName
+```
 
 * update all
-```# npm update -g```
+
+```
+# npm update -g
+```
+
+
+## Go
+
+Install **go** package. Then, we need to export the ```$GOPATH``` environment variable for code. This will be the ```storage/development/language/go``` directory. Edit the ```etc/profile.d/custom-profile.sh```.
+
+Run ``` go env``` to check.
+
+
 
 ## Ruby
 
@@ -160,7 +176,7 @@ if(interactive()){
 }
 
 #------------ Options ----------------------
-## > utils::str(options()) : list options||style: name=value## 
+## > utils::str(options()) : list options||style: name=value##
 # Setting 'scipen=10' effectively forces R to never use scientific notation to express very small or large numbers
 options(
         digits = 12,
@@ -200,7 +216,7 @@ suppressWarnings(suppressPackageStartupMessages(
     library(slackr)))
 suppressWarnings(suppressPackageStartupMessages(
     library(tidyr)))
-# ----------- Last --------------------- 
+# ----------- Last ---------------------
 message("\n*** Successfully loaded .Rprofile ***\n")
 ```
 
@@ -221,9 +237,9 @@ to ```/usr/local/bin/r``` and alias in zsh cconfig as **r** is a built-in comman
 Example of small script to upgrade R packages outside any R session:
 
 ```
-#!/usr/bin/env r 
+#!/usr/bin/env r
 #
-# a simple example to update packages 
+# a simple example to update packages
 # parameters are easily adjustable
 
 repos <- "http://cran.us.r-project.org"
@@ -243,7 +259,7 @@ update.packages(repos=repos, ask=FALSE, lib.loc=lib.loc)
 ```
 
 * composer update
-This command will update dependencies set in the **composer.json** file 
+This command will update dependencies set in the **composer.json** file
 
 ```
 $ su
