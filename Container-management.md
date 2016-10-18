@@ -6,14 +6,16 @@
 
 ## Systemd
 
+All basic commands, like start, enable and watch a service can be found on [this](https://www.digitalocean.com/community/tutorials/how-to-use-systemctl-to-manage-systemd-services-and-units) digital ocean tutorial.
+
 ### Drop-in snippets
 To create drop-in snippets for the unit file ```/usr/lib/systemd/system/unit```, create the directory ```/etc/systemd/system/unit.d/``` and place **.conf** files there to override or add new options. systemd will parse these .conf files and apply them on top of the original unit.
 
-The easiest way to do this is to run: 
+The easiest way to do this is to run:
 ```
 # systemctl edit MyUnit
 ```
-This opens the file /etc/systemd/system/unit.d/override.conf in your text editor (creating it if necessary) and automatically reloads the unit when you are done editing. 
+This opens the file /etc/systemd/system/unit.d/override.conf in your text editor (creating it if necessary) and automatically reloads the unit when you are done editing.
 
 ### Environment variables
 
@@ -28,10 +30,59 @@ $ systemctl show-environment
 $ systemctl cat MyUnit
 ```
 
+### Useful systemd commands
+
+* reload unit configuration
+```
+# systemctl reload MyUnit
+```
+
+* make an unit impossible to start
+```
+# systemctl mask MyUnit
+```
+
+* Create drop-in files
+```
+# systemctl edit MyUnit
+```
+This opens the file ```/etc/systemd/system/unit.d/override.conf``` in your text editor (creating it if necessary) and automatically reloads the unit when you are done editing.
+
+* Replace part of unit file
+
+Create a drop-in file as explained above and write your changes: add, remove or replace.
+In case of replacement, the argument must be cleared before. Ex:
+
+```
+[Service]
+ExecStart=
+ExecStart=new command
+```
+
+* Get current targets
+```
+$ systemctl list-units --type=target
+```
+
+* Delete journal entries older than 2 weeks
+```
+# journalctl --vacuum-time=2weeks
+```
+
+* show journal error, critical and priority messages
+```
+# journalctl -p err..alert
+```
+
+* Show all messages since 20 minutes ago
+```
+# journalctl --since "20 min ago"
+```
+
 
 ## useful Linux commands
 
-* find a file : 
+* find a file :
 
 ```
 # find myPath -iname 'myFile' -print
@@ -71,12 +122,13 @@ $ diff -ENwbur dir1 dir2
 # mount /proc/sys -o rw,remount
 ```
 
+
 ## Network management
 
 ### Netstat
 Netstat is a command line utility that can be used to list out all the network (socket) connections on a system. It lists out all the tcp, udp socket connections and the unix socket connections.
 
-Apart from connected sockets it can also list listening sockets that are waiting for incoming connections. So by verifying an open port 80 you can confirm if a web server is running on the system or not. This makes it a very useful tool for network and system administrators. 
+Apart from connected sockets it can also list listening sockets that are waiting for incoming connections. So by verifying an open port 80 you can confirm if a web server is running on the system or not. This makes it a very useful tool for network and system administrators.
 
 See [this article](http://www.thegeekstuff.com/2010/03/netstat-command-examples/) for a list of useful commands.
 
@@ -89,11 +141,11 @@ Point your browser to the following url: http://192.168.1.94:9090 to access the 
 ### configuration
 * Cockpit can be configured via ```/etc/cockpit/cockpit.conf```. This file is not created at install.
 
-Add user access only for _cockpit-ws_ group. 
+Add user access only for _cockpit-ws_ group.
 
 Normally cockpit-ws uses cockpit-session and PAM to authenticate the user and start a user session.
 
-* The **cockpit-ws** program is the web service component. The service and its socket are started by systemd.To specify the TLS certificate the web service should use, simply drop a file with the extension .cert in the ```/etc/cockpit/ws-certs.d``` directory. 
+* The **cockpit-ws** program is the web service component. The service and its socket are started by systemd.To specify the TLS certificate the web service should use, simply drop a file with the extension .cert in the ```/etc/cockpit/ws-certs.d``` directory.
 
 ## Package management
 
@@ -118,7 +170,7 @@ $ rpm -qf /path/to/file --queryformat '%{NAME}\n'
 ```
 * find which package a command belongs to
 ```
-$ rpm -qf $(which foo) 
+$ rpm -qf $(which foo)
 ```
 * find what a package provides
 ```
@@ -190,7 +242,7 @@ $ dnf repolist
 ```
 ssh-copy-id username@enl.global
 ```
-You will be prompted to enter your user password. The ```~/.ssh/authorized_keys``` file will then be created.Then, 
+You will be prompted to enter your user password. The ```~/.ssh/authorized_keys``` file will then be created.Then,
 ```
 $ chmod 600 ~/.ssh/authorized_keys
 $ chmod 700 ~/.ssh
@@ -222,8 +274,8 @@ $ scp /path/to/folder/* user@server:/path/to/folder/
 # useradd -G wheel -s /usr/bin/zsh UserName
 # passwd UserName
 Changing password for user UserName
-New password: 
-Retype new password: 
+New password:
+Retype new password:
 ```
 
 ### add an user to a group
@@ -231,16 +283,16 @@ Retype new password:
 # gpasswd --add username group
 ```
 
-### add a system user 
+### add a system user
 
 This command will create a system user with no home directory, no group with same name as the user and its numeric identifier chosen in the **SYS_UID_MIN-SYS_UID_MAX** range.
 ```
 # useradd -r -N -G MyGroup -s /sbin/nologin SystemUserName
 ```
-          
+
 _**NOTES**_:
 
-* When the login shell is intended to be non-functional, for example when the user account is created for a specific service, ```/usr/bin/nologin``` may be specified in place of a regular shell to politely refuse a login (see nologin(8)). 
+* When the login shell is intended to be non-functional, for example when the user account is created for a specific service, ```/usr/bin/nologin``` may be specified in place of a regular shell to politely refuse a login (see nologin(8)).
 * when shell option is added, please verify it is list in ```/etc/shells```
 * Members of group **wheel** can run the **sudo** command and gain privileges.
 
@@ -267,7 +319,7 @@ Removed symlink /etc/systemd/system/multi-user.target.wants/crond.service.
 
 ## Network
 
-list of services running on your system on tcp and udp ports: 
+list of services running on your system on tcp and udp ports:
 ```
 # netstat -lnptu
 ```
@@ -339,15 +391,15 @@ bcache0           0.31         0.01        18.05       1320    3076480
 
 ### Shared memory
 
-Shared memory allows processes to access common structures and data by placing them in shared memory segments. It is the fastest form of inter-process communication available since no kernel involvement occurs when data is passed between the processes. In fact, data does not need to be copied between the processes. 
+Shared memory allows processes to access common structures and data by placing them in shared memory segments. It is the fastest form of inter-process communication available since no kernel involvement occurs when data is passed between the processes. In fact, data does not need to be copied between the processes.
 
 Some parameters need to [be configured](https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux/5/html/Tuning_and_Optimizing_Red_Hat_Enterprise_Linux_for_Oracle_9i_and_10g_Databases/chap-Oracle_9i_and_10g_Tuning_Guide-Setting_Shared_Memory.html).
 
-A helper script ```/etc/scripts/shmsetup``` will define values for the system when run. 
+A helper script ```/etc/scripts/shmsetup``` will define values for the system when run.
 
 In the case of a Linux container, it will inherit from host values. So these are defined in our host machine.
 
-#### SHMMAX Parameter 
+#### SHMMAX Parameter
 
 
 #### SHMMNI Parameter
@@ -355,7 +407,7 @@ In the case of a Linux container, it will inherit from host values. So these are
 #### SHMALL Parameter
 
 
-#### 
+####
 
 ## Ressources
 
