@@ -122,6 +122,21 @@ $ diff -ENwbur dir1 dir2
 # mount /proc/sys -o rw,remount
 ```
 
+* Files/dir modified in the last X days
+```
+find /dir -mtime -X -ls
+```
+
+* get owner/permissions for a folder and its hierarchie
+```
+# namei -l /opt/mattermost/webapp/dist
+f: /opt/mattermost/webapp/dist
+dr-xr-xr-x root       root       /
+drwxr-xr-x root       root       opt
+drwxr-xr-x mattermost mattermost mattermost
+drwxr-xr-x mattermost nginx      webapp
+drwxr-xr-x mattermost nginx      dist
+```
 
 ## Network management
 
