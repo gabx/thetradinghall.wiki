@@ -12,20 +12,24 @@ All basic commands, like start, enable and watch a service can be found on [this
 To create drop-in snippets for the unit file ```/usr/lib/systemd/system/unit```, create the directory ```/etc/systemd/system/unit.d/``` and place **.conf** files there to override or add new options. systemd will parse these .conf files and apply them on top of the original unit.
 
 The easiest way to do this is to run:
+
 ```
 # systemctl edit MyUnit
 ```
+
 This opens the file /etc/systemd/system/unit.d/override.conf in your text editor (creating it if necessary) and automatically reloads the unit when you are done editing.
 
 ### Environment variables
 
 Systemd does not inherit from system environment variables. To list and set systemd specific variables:
+
 ```
 $ systemctl show-environment
 # systemctl set-environment MyVariable=MyValue
 ```
 
 * view the content of a unit file and all associated drop-in snippets.
+
 ```
 $ systemctl cat MyUnit
 ```
@@ -33,19 +37,23 @@ $ systemctl cat MyUnit
 ### Useful systemd commands
 
 * reload unit configuration
+
 ```
 # systemctl reload MyUnit
 ```
 
 * make an unit impossible to start
+
 ```
 # systemctl mask MyUnit
 ```
 
 * Create drop-in files
+
 ```
 # systemctl edit MyUnit
 ```
+
 This opens the file ```/etc/systemd/system/unit.d/override.conf``` in your text editor (creating it if necessary) and automatically reloads the unit when you are done editing.
 
 * Replace part of unit file
@@ -60,21 +68,25 @@ ExecStart=new command
 ```
 
 * Get current targets
+
 ```
 $ systemctl list-units --type=target
 ```
 
 * Delete journal entries older than 2 weeks
+
 ```
 # journalctl --vacuum-time=2weeks
 ```
 
 * show journal error, critical and priority messages
+
 ```
 # journalctl -p err..alert
 ```
 
 * Show all messages since 20 minutes ago
+
 ```
 # journalctl --since "20 min ago"
 ```
@@ -87,47 +99,59 @@ $ systemctl list-units --type=target
 ```
 # find myPath -iname 'myFile' -print
 ```
+
 * show directory structure and files
+
 ```
 $ tree -a -L 'number' /path/
 ```
+
 * List running daemons
+
 ```
 $ systemctl list-units --state=running | awk '{print $1}' | grep service > daemon.list
 ```
 
 * generate a MD5 based BSD password with algorithm 1:
+
 ```
 $ openssl passwd -1
 ```
 
 * list socket and listening process
+
 ```
 $ ss
 ```
 
 * get picture information
+
 ```
 $ identify MyPic.jpg
-
 MyPic.jpg JPEG 800x600 800x60B 112KB 0.000u 0:00.000
 ```
 Identify is part of Image magic
 
 * list diff between two folders
+
+```
 $ diff -ENwbur dir1 dir2
+```
 
 * remount directory as read/write. This can be useful for everything in the ```/proc/sys``` as it is mounted as RO.
+
 ```
 # mount /proc/sys -o rw,remount
 ```
 
 * Files/dir modified in the last X days
+
 ```
 find /dir -mtime -X -ls
 ```
 
-* get owner/permissions for a folder and its hierarchie
+* get owner/permissions for a folder and its hierarchy
+
 ```
 # namei -l /opt/mattermost/webapp/dist
 f: /opt/mattermost/webapp/dist
@@ -166,32 +190,44 @@ Normally cockpit-ws uses cockpit-session and PAM to authenticate the user and st
 
 **dnf** is now the default package manager for fedora. Most commands are trivial.
 * install a package
+
 ```
 # dnf install MyPackages
 ```
+
 * upgrade all packages
+
 ```
 # dnf upgrade
 ```
+
 * get info about a packages
+
 ```
 $ dnf info MyPackage
 ```
+
 * find which package a file belongs to
+
 ```
 $ dnf provides /path/to/file
 $ rpm -qf /path/to/file --queryformat '%{NAME}\n'
-
 ```
+
 * find which package a command belongs to
+
 ```
 $ rpm -qf $(which foo)
 ```
+
 * find what a package provides
+
 ```
 $ rpm -qp --provides file.rpm
 ```
+
 * find what a package requires
+
 ```
 rpm -qp --requires file.rpm
 ```
@@ -204,6 +240,7 @@ _**NOTE**_: when a configuration file is upgraded, new one is installed as ```my
 
 
 ### Upgrade version
+
 ```
 # dnf system-upgrade download --refresh --releasever=XX
 # dnf system-upgrade reboot
@@ -216,10 +253,7 @@ If some of your packages have unsatisfied dependencies, the upgrade will refuse 
 
 Follow [these steps](https://fedoraproject.org/wiki/How_to_create_an_RPM_package).
 
-Build the package:
-```
-$ rpmbuild -ba NAME.spec
-```
+
 
 _**TIP**_: to download the source package, run
 ```
