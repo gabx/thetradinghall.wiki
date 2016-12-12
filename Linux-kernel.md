@@ -20,7 +20,7 @@ is now well replaced by [overlayFS](https://docs.docker.com/engine/userguide/sto
 and the latter is not mandatory.
 
 
-### Security options ###
+### Security options 
 * restrict unprivileged access to the Kernel syslog is enable
 
 TODO: more security options when the server will no more be a container.
@@ -34,21 +34,34 @@ $ zcat /proc/config.gz | grep CONFIG_BLK_DEV_LOOP
 1123:CONFIG_BLK_DEV_LOOP_MIN_COUNT=0
 ```
 
-### Device Drivers ###
-#### Multiple devices driver support (RAID and LVM) ####
+### Device Drivers 
+#### Multiple devices driver support (RAID and LVM) 
 * RAID support is disabled
 * Block device as cache (__Bcache__) is enabled and compiled
 * Crypt, Snapshot, Thin provisioning, Cache, Mirror target are enabled
 
-### Enable the block layer ###
-#### IO Schedulers ####
+### Enable the block layer 
+#### IO Schedulers 
 * __Deadline__ and __CFQ__ I/O scedulers are enabled. Default to CFQ
 
-## Netfilter ##
+### runtime configuration with sysctl
+
+[sysctl](https://wiki.archlinux.org/index.php/Sysctl) is a tool for chqanging Kernel parameters at runtime. systemd applies settings from /etc/sysctl.d/*.conf and /usr/lib/sysctl.d/*.conf.
+
+To see parameters, run ```# sysctl -p```. Settings can be changed through file manipulation or using the sysctl utility:
+```
+# sysctl kernel.sysrq=1
+OR
+# echo "1" > /proc/sys/kernel/sysrq
+```
+
+
+
+## Netfilter 
 
 [Netfilter](http://www.netfilter.org/) is a collection of softwares which enable packet filtering, network address [and port] translation (NA[P]T) and other packet mangling. It is the re-designed and heavily improved successor of the previous Linux 2.2.x ipchains
 
-### Iptables ###
+### Iptables 
 [iptables](https://wiki.archlinux.org/index.php/Iptables) is a command line utility for configuring Linux kernel firewall implemented within the Netfilter project.
 
 _**NOTE**_:iptable has to be build into the kernel and not as modules to work with systemd container.
@@ -57,10 +70,10 @@ Networking >> Networking options >> Network packet filtering (replaces ipchains)
 
 Networking >> Networking options >> Network packet filtering (replaces ipchains) >> IP: Net Filter configurationS >> IP Tables support
 
-### Nftables ###
+### Nftables 
 [Nftables](https://wiki.archlinux.org/index.php/Nftables) is a netfilter project that aims to replace the existing ip-, ip6-, arp-, and ebtables framework. It is built in the kernel.
 
-## CFQ scheduler ##
+## CFQ scheduler 
 * The __CFQ__ scheduler is preferable for HD. It provides a fair allocation of the disk
 I/O bandwidth. It is the default when compiling the kernel
 * The __Deadline__ scheduler is the recommended one for SSD drive. As the kernel is compiled with default CFQ scheduler, write an _udev_ rule to apply _deadline_ to SSD.
@@ -76,7 +89,7 @@ $ cat /sys/block/sdb/queue/scheduler
 noop [deadline] cfq
 ```
 
-## Mkinitcpio ##
+## Mkinitcpio 
 
 mkinitcpio is the next generation of initramfs creation._The initial ramdisk is in essence a very small environment (early userspace) which loads various kernel modules and sets up necessary things before handing over control to init._
 

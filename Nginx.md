@@ -2,7 +2,7 @@
 
 nginx (pronounced "engine X"), is a free, open-source, high-performance HTTP server and reverse proxy, as well as an IMAP/POP3 proxy server, written by Igor Sysoev in 2005. Nginx is the only supported web server for GitLab.
 
-## Configuration 
+## Configuration
 
 Nginx uses _server blocks_ to accomplish the functionality found in Apache's virtual hosts. Think of server blocks as specifications for individual web sites that your server can host.
 Most Linux distro will use ```/etc/nginx/sites-availables``` directory to store hosts. Fedora will instead use ```/etc/nginx/conf.d```. All additional web services **.conf** files shall be placed in this directory.
@@ -55,7 +55,7 @@ $ tree -a /etc/nginx
 
 ### Nginx.conf
 
-The main configuration file is located at ```/etc/nginx/nginx.conf```. 
+The main configuration file is located at ```/etc/nginx/nginx.conf```.
 
 **_NOTE_**: best practice is to keep this main configuration file as simple as possible. All added settings and subdomains will be placed in ```/etc/conf.d``` directory. This file is common to all server blocks.
 
@@ -152,7 +152,7 @@ The error_log directive can be configured to log more or less information as req
 
 ### Test configuration
 Test configuration file ```/etc/nginx/nginx.conf``` with global directives for PID and quantity of worker processes:
-    
+
 ```
 $ nginx -t -c /etc/nginx/nginx.conf -g "pid /var/run/mynginx.pid; worker_processes 2;"
 ```
@@ -164,51 +164,43 @@ To configure an [HTTPS server](http://nginx.org/en/docs/http/configuring_https_s
 
 It is largely recommended to [disable SSL3](http://disablessl3.com/), but **Nginx** by default do not use SSL3.
 
+Getting a free certificate is now possible with [letsencrypt](https://letsencrypt.org/). Fedora has an available [package](https://fedoramagazine.org/letsencrypt-now-available-fedora/).
+
 1- check Nginx has been built with SSL support:
 
 ```
 # /usr/sbin/nginx -V
 nginx version: nginx/1.8.0
-built by gcc 5.1.1 20150422 (Red Hat 5.1.1-1) (GCC) 
+built by gcc 5.1.1 20150422 (Red Hat 5.1.1-1) (GCC)
 built with OpenSSL 1.0.1k-fips 8 Jan 2015
 .................
 ```
 
-2- Create a private key and self-signed certificate. **Openssl** provides TLS/SSL support.
-```
-# mkdir /etc/nginx/ssl
-# cd /etc/nginx/ssl
-# openssl req -new -x509 -nodes -newkey rsa:2048 -keyout enl.global.key -out enl.global.crt -days 1095
-# ls
-# chmod 400 nginx.key
-# chmod 444 nginx.crt
--r--r--r-- 1 root root 1.4K Jun 29 20:49 enl.global.crt
--r-------- 1 root root 1.7K Jun 29 20:49 enl.global.key
-```
-
-#### TLS/SSL with a valide certificate
-
-Getting a free certificate is now possible with [letsencrypt](https://letsencrypt.org/). Fedora has an available [package](https://fedoramagazine.org/letsencrypt-now-available-fedora/).
-
-Running the command with the _certonly_ subcommands will install certificates and keys in ```/etc/letsencrypt``` directory. The needed keys are stored in ```/etc/letsencrypt/live/```. Then, they have to be added in ```/etc/nginx/ssl/ssl.conf```.
-
-1- create the ```etc/letsencrypt/cli.ini```. This enable to store some settings.
+2- create the ```etc/letsencrypt/cli.ini```. This allows to store some settings.
 ```
 rsa-key-size = 4096
 server = https://acme-v01.api.letsencrypt.org/directory
 logs-dir = /storage/log/letsencrypt
-email = arnaud.gaboury@gmail.com
+email = admin@thetradinghall.com
 text = True
 debug = True
 agree-tos = True
 installer = nginx
 ```
 
-2- create needed directories
+Running the command with the _certonly_ subcommands will install certificates and keys in ```/etc/letsencrypt``` directory. The needed keys are stored in ```/etc/letsencrypt/live/```. Then, they have to be added per URL in ```/etc/nginx/ssl``` directory.
 
-On **all** server root paths, a ```.well-known/acme-challenge``` sub-directory has to be created. Verify it is owned by root:root.
 
-3- nginx configuration file modifications
+
+3- create needed directories
+
+On **all** server root paths, a ```.well-known``` sub-directory has to be created. Verify it is owned by root:root. Example for _thetradinghall.com_
+
+```
+# mkdir /db/nginx/data/www/.well-known
+```
+
+4- nginx configuration file modifications
 
 The below lines have to be added in **all** server configuration files to allow ACME to access automatically the previously created directory.
 ```
@@ -217,7 +209,7 @@ location /.well-known/acme-challenge/(.*) {
 }
 ```
 
-4- run the below command for every server. Example for _mediawiki_:
+5- run the below command for every server. Example for _mediawiki_:
 ```
 # letsencrypt --renew-by-default certonly --webroot --webroot-path /usr/share/mediawiki -d wiki.thetradinghall.com
 
@@ -228,7 +220,7 @@ IMPORTANT NOTES:
    certificate in the future, simply run Let's Encrypt again.
 ```
 
-5- write the ```/etc/nginx/ssl/ssl.conf```
+6- write the ```/etc/nginx/ssl/ssl.conf```
 ```
 server_tokens off;
 ssl_session_timeout 4h;
@@ -251,21 +243,24 @@ ssl_stapling_verify on;
 resolver 8.8.8.8 8.8.4.4 valid=300s;
 ```
 
-6- add ssl settings for each server. Create a ```/etc/nginx/ssl/MyServer.conf```,
-add the two lines regarding the path of the ssl certificate, then add an ```include /etc/nginx/ssl/MyServer.conf``` in each of server nginx configuration file. 
+7- add ssl settings for each server. Create a ```/etc/nginx/ssl/MyServer.conf```,
+add the two lines regarding the path of the ssl certificate, then add an ```include /etc/nginx/ssl/MyServer.conf``` in each of server nginx configuration file.
 
-7- test your configuration
+8- test your configuration
 
 Visit [SSLabs test page](https://www.ssllabs.com/ssltest/index.html), enter your URL and wait for the test to complete.
 
-8- display content of _pem_ certificate:
+9- display content of _pem_ certificate:
 ```
 $ openssl x509 -in /path/to/cert -text -noout
 ```
 
-#### letsencrypt renewal
-We use systemd service and timer files for each server. Below is the one for psqlstat.thetradinghll.com
+### letsencrypt systemd
+We use systemd service file to start the service, and timer files for to renew the
+certificate. Below is the settings for psqlstat.thetradinghll.com.
 
+
+#### start the service
 ```
 /etc/systemd/system/letsencrypt.psql.service
 -------------------------------------------
@@ -275,19 +270,35 @@ Requires=nginx.service
 After=nginx.service
 
 [Service]
-ExecStart=/usr/bin/letsencrypt --renew-by-default certonly --webroot --webroot-path /storage/psqlReport -d psql.thetradinghall.com
+ExecStart=/usr/bin/certbot certonly --webroot -w/storage/psqlReport -d psql.thetradinghall.com
+```
+* NOTE
+
+You can add as many domains/subdomains in a single service file using the -w and -d
+options.
+
+#### renew certificate
+
+To test if everything is alright, you can run the following command and see the output: ```# certbot renew --dry-run```.
+If no errors, then run the following service twice a day.
+```
+/etc/systemd/system/letsencrypt.renewal.service
+--------------------------------------------
+[Unit]
+Description=Renew Let's encrypt certificates
+
+[Service]
+ExecStart=/usr/bin/certbot renew --quiet
 ```
 
 ```
-/etc/systemd/system/letsencrypt.psql.timer
-----------------------------------------
+/etc/systemd/system/letsencrypt.renewal.timer
+----------------------------------------------
 [Unit]
-Description=Run letsencrypt.psql.service periodically
+Description=Run letsencrypt.renewal.service twice a display
 
 [Timer]
-#
-OnCalendar=*-1,3,5,7,9,11-01 02:00:00
-Persistent=true
+OnUnitActivateSec=12hours
 ```
 
 ## Nginx management
@@ -352,6 +363,7 @@ open_file_cache_errors on;
 ## Ressources
 * [Install nginx and mariaDB on Fedora 21](http://www.itzgeek.com/how-tos/linux/fedora-how-tos/nginx-php-fpm-mariadb-on-fedora-21.html#axzz3ZevMvRm3)
 * [Nginx beginner guide](http://nginx.org/en/docs/beginners_guide.html)
+* [Mozilla ssl nginx configurator](https://mozilla.github.io/server-side-tls/ssl-config-generator/?server=nginx-1.10.1&openssl=1.0.1e&hsts=yes&profile=modern)
 * [Digital Ocean nginx how-to](https://www.digitalocean.com/community/tutorials/how-to-configure-the-nginx-web-server-on-a-virtual-private-server)
 * [Nginw with vhosts](http://publications.jbfavre.org/web/nginx-vhosts-automatiques-avec-SSL-et-authentification.en)
 * [Nginx on CentOS](http://www.rackspace.com/knowledge_center/article/centos-nginx-configuration)
@@ -360,8 +372,4 @@ open_file_cache_errors on;
 * [Raymii blog SSL tutorial](https://raymii.org/s/tutorials/Strong_SSL_Security_On_nginx.html)
 * [Caching Nginx](https://serversforhackers.com/nginx-caching/)
 * [Nginx configuration trics](https://github.com/scottjehl/server-configs-nginx/)
-
-
-
-
-
+* [](https://www.digitalocean.com/community/tutorials/understanding-nginx-http-proxying-load-balancing-buffering-and-caching)
