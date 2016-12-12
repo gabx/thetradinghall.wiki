@@ -8,6 +8,9 @@
 ### Configuration
 
 ### Package manager
+
+Node.js packages are managed by [npm](https://www.sitepoint.com/beginners-guide-node-package-manager/).
+
 #### Installation
 * Systemwide
 Package are installed with the following command ```# npm -g install packageName``` . Packages will thus be installed in the ```/usr/lib/node_modules/npm``` directory.
@@ -249,6 +252,9 @@ lib.loc <- "/storage/development/language/r/library"
 update.packages(repos=repos, ask=FALSE, lib.loc=lib.loc)
 ```
 
+### Performance tuning
+
+https://www.r-bloggers.com/r-benchmark-for-high-performance-analytics-and-computing-i/
 
 ## PHP
 
