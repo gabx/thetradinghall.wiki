@@ -34,6 +34,11 @@ $ systemctl show-environment
 $ systemctl cat MyUnit
 ```
 
+To run a program or a command in a modified environment, use the ```$ env``` command.
+```
+$ env [OPTION]... [NAME=VALUE]... [COMMAND [ARG]...]
+```
+
 ### Useful systemd commands
 
 * reload unit configuration
@@ -253,12 +258,77 @@ If some of your packages have unsatisfied dependencies, the upgrade will refuse 
 
 Follow [these steps](https://fedoraproject.org/wiki/How_to_create_an_RPM_package).
 
+A ```makerpm``` user and its home directory have been created, and this user has set up his
+Fedora certificates and such when running ```$ fedora-packager-setup```.
+
+In short:
+
+1- log as ```makerpm``` user. It will give you bash shell and a clean environment.
+
+2- cd to ```build_package```
+
+3- mkdir a new directory with your package name and cd to it
+
+4- write the .spec file and download all needed sources
+
+5- run ```$ fedpkg --dist f24 local```
+
+_**TIP**_:
+* download the source package, run
+
+```
+$ spectool -g foo.spec
+```
+
+* write changelog with vim
+
+```
+$ vim MySpecfile.spec
+```
+then enter **\c** in vim when in the changelog section.
+
+* extract .rpm file
+
+```
+$ rpm2cpio MyApp.rpm | cpio -idmv
+```
+
+#### Testings
+
+All the below tests shall be successful and end with a zero status
+
+* test the ```%prep``` section
+
+```
+$ fedpkg --dist f24 prep
+```
+
+* Locally test run of rpmbuild producing binary RPMs.
+
+```
+$ fedpkg local
+```
+
+* generate a mock config
+
+```
+$ fedpkg mock-config
+```
+
+* test .spec file for [errors and warnings](https://fedoraproject.org/wiki/Common_Rpmlint_issues#description-line-too-long)
+
+```
+$ fedpkg --dist f24 lint
+```
+
+* test macro definition
+
+```
+$ rpm -E %MyMacro
+```
 
 
-_**TIP**_: to download the source package, run
-```
-spectool -g foo.spec
-```
+
 
 #### Create a local repo for custom rpm packages
 To solve dependency issues, all custom rpm packages have to be listed in a repo. We will use here a local one sync with sqlite.
@@ -328,6 +398,7 @@ Retype new password:
 ```
 
 ### add an user to a group
+
 ```
 # gpasswd --add username group
 ```
@@ -335,6 +406,7 @@ Retype new password:
 ### add a system user
 
 This command will create a system user with no home directory, no group with same name as the user and its numeric identifier chosen in the **SYS_UID_MIN-SYS_UID_MAX** range.
+
 ```
 # useradd -r -N -G MyGroup -s /sbin/nologin SystemUserName
 ```
@@ -352,6 +424,7 @@ _**NOTES**_:
 ```
 
 ### list connected users
+
 ```
 # who -a
 ```
@@ -462,6 +535,7 @@ In the case of a Linux container, it will inherit from host values. So these are
 
 * [Dnf commands](http://dnf.readthedocs.org/en/latest/command_ref.html)
 * [Fedora official documentation](https://docs.fedoraproject.org/en-US/index.html)
+* [Building RPMs](https://www.hogarthuk.com/?q=node/11)
 * [Firewalld](http://www.gocit.vn/bai-viet/rhel7-how-to-get-started-with-firewalld/)
 * [Fedora firewalld wiki](https://fedoraproject.org/wiki/FirewallD)
 * [PostgreSQL documentation](http://www.postgresql.org/docs/manuals/)

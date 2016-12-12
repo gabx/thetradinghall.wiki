@@ -100,6 +100,7 @@ Using the **dig** (domain information groper) or **host** commands, we can get s
 One can use the [dig web interface](http://www.digwebinterface.com/). This website is especially very useful to check if some
 large _resolver_ like GOOGLE can verify the reverse DNS.
 
+
 ```
 $ host 212.147.52.214
 214.52.147.212.in-addr.arpa domain name pointer dsldevice.lan.
@@ -129,8 +130,9 @@ $ dig -x 212.147.52.214
 ;; SERVER: 192.168.1.254#53(192.168.1.254)
 ;; WHEN: Tue Feb 09 15:54:38 CET 2016
 ;; MSG SIZE  rcvd: 72
+```
 
-
+```
 $ dig -x thetradinghall.com
 
 ; <<>> DiG 9.10.3-P3-RedHat-9.10.3-10.P3.fc23 <<>> -x thetradinghall.com
@@ -151,7 +153,9 @@ in-addr.arpa.		3600	IN	SOA	b.in-addr-servers.arpa. nstld.iana.org. 2015072881 18
 ;; SERVER: 192.168.1.254#53(192.168.1.254)
 ;; WHEN: Tue Feb 09 15:55:27 CET 2016
 ;; MSG SIZE  rcvd: 128
+```
 
+```
 $ dig +nocmd -x 212.147.52.214 +noadditional +noquestion +nocomments +nocmd +nostats @8.8.4.4
 
 214.52.147.212.in-addr.arpa. 21599 IN	PTR	212-147-52-214.fix.access.vtx.ch.
@@ -169,7 +173,7 @@ This will ensure that spammers may not spoof your email domain.
 * Edit your nameserver's zone entries and add a TXT record containing the following:
 
 ```
-v=spf1 ip4:192.168.1.1/24 mx a:thetradinghall.com include:_spf.google.com ~all 
+v=spf1 ip4:192.168.1.1/24 mx a:thetradinghall.com include:_spf.google.com ~all
 ```
 
 * Verify:
@@ -189,19 +193,23 @@ _**NOTE**_:
 
 ### Configuration
 
-```/etc/postfix/main.cf``` is the main configuration file where everything is configured. The parameters are in the form ```parameter = value``` and you use it by putting a "$" character in front of its name: ```other_parameter = $parameter```. As this is a very long file with lots of commented lines, best is to use the _postconf_ command to see or change seetings.
+The ```/etc/postfix/main.cf``` file is the main one where everything is configured.
+The parameters are in the form ```parameter = value``` and you use it by putting
+a "$" character in front of its name: ```other_parameter = $parameter```.
+As this is a very long file with lots of commented lines, best is to use the _postconf_ command to see or change seetings.
 
 * List default settings
-
+```
 $ postconf -df
-
+```
 * Edit a parameter
-
-#te postconf -e name=value
-
+```
+# postconf -e name=value
+```
 * List parameters
-
+```
 $ postconf -n
+```
 
 #### performance tuning
 
@@ -242,13 +250,13 @@ Each mailbox folder is a directory and each message a file. This improves effici
 
 By default Dovecot uses Maildir++ directory layout for organizing mailbox directories. This means that all the folders are directly inside ~/Maildir directory:
 
-    ~/Maildir/new, ~/Maildir/cur and ~/Maildir/tmp directories contain the messages for INBOX.
+~/Maildir/new, ~/Maildir/cur and ~/Maildir/tmp directories contain the messages for INBOX.
 
 You can also optionally use the "fs" layout by appending :LAYOUT=fs to mail_location. This makes the folder structure look like:
 
-    ~/Maildir/new, ~/Maildir/cur and ~/Maildir/tmp directories contain the messages for INBOX, just like with Maildir++. 
+~/Maildir/new, ~/Maildir/cur and ~/Maildir/tmp directories contain the messages for INBOX, just like with Maildir++.
 
-    ~/Maildir/folder/ is a mailbox folder 
+~/Maildir/folder/ is a mailbox folder
 
 
 * userdb
@@ -259,7 +267,7 @@ Use an user data base lookup. This will override any dovecot setting.
 
 Dovecot authenticates users against password databases. These databases simply verify if the given password is correct for the user. Dovecot doesn't get the correct password from the database, it only gets a "success" or a "failure" reply. Dovecot does a lookup based on the username and possibly other information (e.g. IP address) and verifies the password validity itself.
 
-Fields that the lookup can return: 
+Fields that the lookup can return:
 -password
 -user
 
@@ -268,6 +276,7 @@ Fields that the lookup can return:
 #### Dovecot with LMTP
 
 * Edit:
+
 ```
 /etc/dovecot.conf
 -----------------
@@ -277,6 +286,7 @@ protocols = imap lmtp
 * socket is defined in ```/etc/dovecot/conf.d/10-master.conf```
 
 * Edit:
+
 ```
 /etc/postfix/main.cf
 --------------------
@@ -284,15 +294,17 @@ virtual_transport = lmtp:unix:private/dovecot-lmtp
 ```
 
 * Dynamic address verification with LMTP
+
 With Dovecot 2.0 you can also use LMTP and the Postfix setting "reject_unverified_recipient" for dynamic address verification. It's really nice because Postfix doesn't need to query an external datasource (MySQL, LDAP, postgreSQL...)
 
-```$ dovadmin``` is one command to list/set parameters.
+The ```$ dovadmin``` command list/set parameters.
 
 The main configuration file is ```/etc/dovecot/dovecot.conf```. Additional configuration are writen in files inside the ```/etc/dovecot/conf.d/``` directory.
 
 In all these files, there are a lot of parameter values and commented lines. A good practice is indeed to use the _postconf_ command to list values. See ```man dovecot, man doveconf```.
 
 _**NOTE**_: with Fedora, the driver parameter must be set within two different files:
+
 ```
 /etc/dovecot/conf.d/auth-sql.conf.ext
 --------------
@@ -307,18 +319,22 @@ driver = pgsql
 #### Basic doveonf command
 
 * List actual configuration settings
+
 ```
 $ dovconf -a
 ```
 * List actual configuration parameters from a file
+
 ```
 # doveconf -a -c config_file
 ```
 * List _non default_ actual configuration parameters
+
 ```
 $ doveconf -n
 ```
 * List password scheme enabled:
+
 ```
 $ doveadm pw -l
 ```
@@ -368,7 +384,7 @@ home_mailbox = Maildir/
 _**NOTE**_ : the Maildir format is largely prefered to Mailbox. See [this post](http://serverfault.com/questions/564456/maildir-vs-mbox-what-are-the-practical-differences).
 
 
-```/etc/postfix/master.cf``` is the master configuration file where you can specify what kinds of protocols you will serve. Postfix daemon processes can be configured via the _master.cf_ file to run in a chroot jail. The processes run at a fixed low privilege and with file system access limited to the Postfix queue directories ```/var/spool/postfix```. This provides a significant barrier against intrusion.
+File ```/etc/postfix/master.cf``` is the master configuration file where you can specify what kinds of protocols you will serve. Postfix daemon processes can be configured via the _master.cf_ file to run in a chroot jail. The processes run at a fixed low privilege and with file system access limited to the Postfix queue directories ```/var/spool/postfix```. This provides a significant barrier against intrusion.
 
 The default specifies that no Postfix daemon runs chrooted
 
@@ -579,7 +595,7 @@ ssl_dh_parameters_length = 2048
 
 If everything is working as expected, we should see the server offering STARTTLS and because we have specified ```smtpd_tls_auth_only = yes``` , plain text SASL authentication (AUTH PLAIN LOGIN and AUTH=PLAIN LOGIN) is no longer available.
 
-By deafult, _disable_plaintext_auth_ is set to yes. ```disable_plaintext_auth=yes``` AND ```ssl=required``` guarantee that the entire connection is protected against eavesdropping (SSL/TLS encrypts the rest of the connection)
+By default, ``disable_plaintext_auth_ is set to yes. ```disable_plaintext_auth=yes``` AND ```ssl=required``` guarantee that the entire connection is protected against eavesdropping (SSL/TLS encrypts the rest of the connection)
 
 
 ```
@@ -621,10 +637,10 @@ Certificate chain
 ---
 Server certificate
 -----BEGIN CERTIFICATE-----
-................
 ```
 
 ## DKIM
+
 
 Basically [DKIM](http://www.dkim.org/) means digitally signing all messages on the server to verify the message actually was sent from the domain in question and is not spam or pishing (and has not been modified). It enforces the authenticity of the mails and be treated as legitimate by major mail services like gmail. DKIM attaches a new domain name identifier to a message and uses cryptographic techniques to validate authorization for its presence.
 
@@ -955,7 +971,7 @@ thetradinghall=>
 
 ### Add crypto extension
 
-_**NOTE**_: Linux glibc has to be built with blowfish. Otherwise, dovedamin will NOT decript Blowfish encrypted password. This is not the case of Fedora, so we will nout use this extension. 
+_**NOTE**_: Linux glibc has to be built with blowfish. Otherwise, dovedamin will NOT decript Blowfish encrypted password. This is not the case of Fedora, so we will not use this extension.
 
 We want a strong bf/5 password, a BlowFish string hashed 5 times. An encryption of this type will take a 1.2 Ghz computer about 33 years to crack passwords only containing a-z. If you would use plain old md5 it would take that same computer only 1 day.
 
@@ -1050,21 +1066,21 @@ We will create one view to add the mail home directory and emal adress to our ta
 ```
 thetradinghall=> CREATE VIEW email.db_query AS
 SELECT *,((mailusers.domain_name || '/'::text) || mailusers.username) || '/'::text AS home_dir,
-username||'@'||domain_name AS email_address 
+username||'@'||domain_name AS email_address
 FROM email.mailusers;
 CREATE VIEW
 
 
-thetradinghall=> \d+ email.db_query 
+thetradinghall=> \d+ email.db_query
                              View "email.db_query"
-    Column     |           Type           | Modifiers | Storage  | Description 
+    Column     |           Type           | Modifiers | Storage  | Description
 ---------------+--------------------------+-----------+----------+-------------
- username      | text                     |           | extended | 
- password      | text                     |           | extended | 
- domain_name   | text                     |           | extended | 
- created       | timestamp with time zone |           | plain    | 
- home_dir      | text                     |           | extended | 
- email_address | text                     |           | extended | 
+ username      | text                     |           | extended |
+ password      | text                     |           | extended |
+ domain_name   | text                     |           | extended |
+ created       | timestamp with time zone |           | plain    |
+ home_dir      | text                     |           | extended |
+ email_address | text                     |           | extended |
 View definition:
  SELECT mailusers.username,
     mailusers.password,
@@ -1494,6 +1510,10 @@ chown -R clamav:clamav /var/run/clamd.amavisd/
 Now amavis will use ClamAV as its primary virus scanner.
 
 
+## Test your SMTP configuration
+
+[Swaks](http://www.jetmore.org/john/code/swaks/) is a featureful, flexible, scriptable,
+transaction-oriented SMTP test toolis a featureful, flexible, scriptable, transaction-oriented SMTP test tool
 
 
 
