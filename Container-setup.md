@@ -313,8 +313,8 @@ Revocation certificates are automatically generated for newly generated keys, al
 
 7- Export the key pair to another computer:
 ```
-gpg --output tth_sec.gpg --armor --export-secret-key KeyID
-gpg --output tth_pub.gpg --armor --export KeyID
+gpg --output tth_sec.key --armor --export-secret-key KeyID
+gpg --output tth_pub.key --armor --export KeyID
 ```
 8- Import keys
 ```
@@ -326,8 +326,6 @@ gpg --allow-secret-key-import --import private.key
 ```
 
 ## Web services
-
-
 
 ### Openssh
 
@@ -517,9 +515,8 @@ extension=myModule.so
 
 ### Php-fpm
 
-
-
 **TO WRITE**
+
 
 
 
