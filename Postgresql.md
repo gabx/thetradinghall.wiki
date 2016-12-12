@@ -23,9 +23,9 @@ PostgreSQL vs MySQL:
 
 Postgresql default data directory is usually located in ```/var/lib/pgsql```. This has been replaced by ```/db/pgsql```, place for all of our Data bases.
 
-**postgres** user has to be created first. 
+**postgres** user has to be created first.
 
-Before PostgreSQL can function correctly, the database cluster must be initialized: 
+Before PostgreSQL can function correctly, the database cluster must be initialized:
 ```
 # mkdir -p /db/pgsql
 # chown -R postgres:postgres /db/pgsql
@@ -37,10 +37,10 @@ Success. You can now start the database server using:
 ```
 
 
-_**NOTES**_ : 
+_**NOTES**_ :
 * postgresql _superuser_ is name **postgres**.
 * _postgres_ user is not member of wheel group and can not sudo.
-* the command will fill the ```/db/pgsql``` directory with a _data_ and _backups_ directories. 
+* the command will fill the ```/db/pgsql``` directory with a _data_ and _backups_ directories.
 * it is possible to initialize as many data bases if using another location (e.g ```/db/pgsql/data1```)
 * to avoid typing password for user postgres at each command from unix shell, a ```~/.pgpass``` has been created. This file accepts multi lines in this format:
 
@@ -49,7 +49,7 @@ hostname:port:database1:username:password
 hostname:port:database2:username:password
 ```
 
-## Upgrade 
+## Upgrade
 
 Upgrading minor versions requires some extra maintenance. Some commands have to be run manually to be able to use the old database with the new major postgresql version. It is thus strongly advise to manually do the upgrade with ```pg_upgrade``` and not let dnf do it.
 
@@ -144,7 +144,7 @@ Password: XXXXXX
 Password:XXXXXX
 psql (9.4.1)
 Type "help" for help.
-MyUser=# 
+MyUser=#
 ```
 
 ## Troubleshootings
@@ -211,7 +211,7 @@ TimeoutSec=300
 WantedBy=multi-user.target
 ```
 
-_**NOTE**_: systemd environment is not the same as the system environment. Thus, it is needed to explicitly add some **Environment=** in the unit file. 
+_**NOTE**_: systemd environment is not the same as the system environment. Thus, it is needed to explicitly add some **Environment=** in the unit file.
 
 ----
 
@@ -239,6 +239,25 @@ May 08 16:01:01 poppy systemd[1]: Started PostgreSQL database server.
 
 ## Data base management
 
+### check if a user can connect to its db
+Having with this line in
+```
+/db/pgsql/data/pg_hba.conf
+--------------
+host     myDb         myUser      myAddress    md5
+```
+
+
+```
+$ psql --host=myAddress --dbname=myDb --username=myUser
+Password for user myUser:
+psql (9.5.3)
+Type "help" for help.
+
+myDb=>
+```
+
+
 ### from user postgres shell
 
 [pg_dump](http://www.postgresql.org/docs/9.3/static/app-pgdump.html) is a utility for backing up a PostgreSQL database. It makes consistent backups even if the database is being used concurrently.
@@ -250,7 +269,7 @@ The _alternative archive file formats_ must be used with [pg_restore](http://www
 #### Dump
 * dump a whole data base in your current directory. Will need to use **psql** to restore
 ```
-[postgres@poppy]~/backups% pg_dump myDB  > myDB.sql 
+[postgres@poppy]~/backups% pg_dump myDB  > myDB.sql
 ```
 
 * dump in custom format (-Fc) with no access privileges dumped (-x) in your current directory. Can be restored with **pg_restore**.
@@ -278,7 +297,9 @@ postgres@poppy ➤➤ backups/mediawiki % pg_restore -a -d myDB -n mySchema -t m
 ## BASIC COMMANDS
 
 * Log from Unix session
+```
 $ psql -d MyDb -U myUser
+```
 
 * List tables in DB:
 ```
@@ -305,16 +326,16 @@ _**NOTE**_ : CREATE USER will allow by default the user to login. CREATE ROLE wi
 ```
 postgres=# \du
                              List of roles
- Role name |                   Attributes                   | Member of 
+ Role name |                   Attributes                   | Member of
 -----------+------------------------------------------------+-----------
  mailman   |                                                | {}
  mediawiki |                                                | {}
  postgres  | Superuser, Create role, Create DB, Replication | {}
- vmail     | 
+ vmail     |
 
 postgres=# \du mailman
            List of roles
- Role name | Attributes | Member of 
+ Role name | Attributes | Member of
 -----------+------------+-----------
  mailman   |            | {}
 ```
@@ -332,7 +353,7 @@ do some work
 ALTER TABLE mySchema.myTable ALTER COLUMN myColName DROP DEFAULT;
 ```
 
-* Update value in a column 
+* Update value in a column
 ```
 UPDATE MyTable SET myColName='xxyyc' WHERE myColName1 = myValue ;
 ```
@@ -358,7 +379,7 @@ MyDataBase=>
 ```
 enl=# \c postgres postgres
 You are now connected to database "postgres" as user "postgres".
-postgres=# 
+postgres=#
 ```
 There is **no disconnect** command
 
@@ -371,7 +392,7 @@ postgres=# \quit
 * display the privileges granted on existing tables and columns
 ```
 postgres=# \dp
- Schema | Name | Type | Access privileges | Column access privileges 
+ Schema | Name | Type | Access privileges | Column access privileges
 --------+------+------+-------------------+--------------------------
 ```
 
@@ -383,7 +404,7 @@ postgres=# DROP DATABASE MyDb;
 * show db directory
 ```
 postgres=# SHOW data_directory;
- data_directory 
+ data_directory
 ----------------
  /db/pgsql/data
 (1 row)
@@ -395,19 +416,19 @@ postgres=# \l
                                        List of databases
       Name       |      Owner      | Encoding |  Collate   |   Ctype    |   Access privileges
 -----------------+-----------------+----------+------------+------------+-----------------------
- django_slacklog | django_slacklog | UTF8     | en_US.UTF8 | en_US.UTF8 | 
- enlwiki         | mediawiki       | UTF8     | en_US.UTF8 | en_US.UTF8 | 
- postgres        | postgres        | UTF8     | en_US.UTF8 | en_US.UTF8 | 
+ django_slacklog | django_slacklog | UTF8     | en_US.UTF8 | en_US.UTF8 |
+ enlwiki         | mediawiki       | UTF8     | en_US.UTF8 | en_US.UTF8 |
+ postgres        | postgres        | UTF8     | en_US.UTF8 | en_US.UTF8 |
  template0       | postgres        | UTF8     | en_US.UTF8 | en_US.UTF8 | =c/postgres          +
                  |                 |          |            |            | postgres=CTc/postgres
- template1       | postgres        | UTF8     | en_US.UTF8 | en_US.UTF8 | 
+ template1       | postgres        | UTF8     | en_US.UTF8 | en_US.UTF8 |
 (5 rows)
 ```
 
 * get size of data base
 ```
 postgres=# SELECT pg_size_pretty(pg_database_size('myDB'));
- pg_size_pretty 
+ pg_size_pretty
 ----------------
  11 MB
 (1 row)
@@ -415,7 +436,7 @@ postgres=# SELECT pg_size_pretty(pg_database_size('myDB'));
 
 * get size of all data bases
 ```
-postgres=# SELECT pg_database.datname, 
+postgres=# SELECT pg_database.datname,
 pg_size_pretty(pg_database_size(pg_database.datname)) AS size FROM pg_database;
 ```
 
@@ -423,7 +444,7 @@ pg_size_pretty(pg_database_size(pg_database.datname)) AS size FROM pg_database;
 ```
 postgres=# \du
                                 List of roles
-    Role name    |                   Attributes                   | Member of 
+    Role name    |                   Attributes                   | Member of
 -----------------+------------------------------------------------+-----------
  enlglobal       | Create role, Create DB                         | {}
  django_slacklog |                                                | {}
@@ -453,7 +474,7 @@ E.g:
 myDB=# DELETE FROM mywiki.page WHERE page_touched > '2015-01-08 17:28:48+01';
 ```
 
-* garbage-collect and optionally analyze a database 
+* garbage-collect and optionally analyze a database
 ```
 myDB=# VACUUM (ANALYZE) mySchema.myTable ;
 ```
@@ -470,7 +491,7 @@ You are now connected to database "myDB" as user "postgres".
 myDB=# CREATE SCHEMA mySchema AUTHORIZATION myRole;
 myDB=# SET search_path TO mySchema;
 myDB=# SHOW search_path;
- search_path 
+ search_path
 -------------
  mySchema
 (1 row)
@@ -519,7 +540,7 @@ They all are done in the ```/db/pgsql/data/postgresql.con```. The settings have 
 
 Shared memory allows processes to access common structures and data by placing them in shared memory segments. It is the fastest form of inter-process communication available since no kernel involvement occurs when data is passed between the processes. In fact, data does not need to be copied between the processes.
 
-To see all shared memory settings, execute: 
+To see all shared memory settings, execute:
 ```
  % ipcs -lm
 
@@ -530,10 +551,10 @@ max total shared memory (kbytes) = 18014398442373116
 min seg size (bytes) = 1
 ```
 
-### SHMMAX Parameter 
+### SHMMAX Parameter
 [Setting SHMMAX Parameter](https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux/5/html/Tuning_and_Optimizing_Red_Hat_Enterprise_Linux_for_Oracle_9i_and_10g_Databases/chap-Oracle_9i_and_10g_Tuning_Guide-Setting_Shared_Memory.html) defines the maximum size in bytes of a single shared memory segment that a Linux process can allocate in its virtual address space
 
-To determine the maximum size of a shared memory segment, run: 
+To determine the maximum size of a shared memory segment, run:
 ```
 # cat /proc/sys/kernel/shmmax
 18446744073692774399
@@ -578,7 +599,7 @@ List extension
 postgres=# \dx
                                      List of installed extensions
         Name        | Version |   Schema   |                        Description  
-                      
+
 --------------------+---------+------------+-------------------------------------
 ----------------------
  pg_buffercache     | 1.0     | public     | examine the shared buffer cache
