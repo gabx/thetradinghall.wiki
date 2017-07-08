@@ -264,7 +264,7 @@ If some of your packages have unsatisfied dependencies, the upgrade will refuse 
 
 Follow [these steps](https://fedoraproject.org/wiki/How_to_create_an_RPM_package).
 
-A ```makerpm``` user and its home directory have been created, and this user has set up his
+A ```makerpm``` user and its home directory and bash shell have been created, and this user has set up his
 Fedora certificates and such when running ```$ fedora-packager-setup```.
 
 
