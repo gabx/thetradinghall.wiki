@@ -6,51 +6,116 @@ alternative. It is written in Goland and [React](https://facebook.github.io/reac
 Installation and settings have been done following the [mattermost official doc]
 (https://docs.mattermost.com/install/prod-rhel-7.html) for RHEL 7.
 
+_**NOTE**_: We Created a new A record **mattermost.thetradinghall.com**.
 
 
-### Postgresql settings
+## Postgresql settings
 
 * Create the mattermost database and user
 
 ```
-postgres=# CREATE USER mmuser WITH PASSWORD 'XXXYYY';
+postgres=# CREATE USER mattermost WITH PASSWORD 'XXXYYY';
 CREATE ROLE
-postgres=# CREATE DATABASE mattermost TEMPLATE template0 OWNER mmuser;
+postgres=# CREATE DATABASE mattermost_db TEMPLATE template0 OWNER mattermost;
 CREATE DATABASE
-postgres=# GRANT ALL PRIVILEGES ON DATABASE mattermost to mmuser;
+postgres=# GRANT ALL PRIVILEGES ON DATABASE mattermost_db to mattermost;
 GRANT
-postgres=# \c mattermost
-mattermost=# CREATE SCHEMA mattermostSchema AUTHORIZATION mmuser;
+postgres=# \c mattermost_db
+mattermost_db=# CREATE SCHEMA mattermostSchema AUTHORIZATION mattermost;
 CREATE SCHEMA
-mattermost=# \q
+mattermost_db=# \q
 ```
 
 * Alter
 
 ```
-\db\pgsql\data\pg_hba.conf
+/db/pgsql/data/pg_hba.conf
 ---------------------------------
-host     mattermost         mmuser      127.0.0.1/32    md5
+local     mattermost_db         mattermost      peer   map=mattermap
 ---------------------
 ```
 
-* check:
+* Alter
+
 ```
-% psql --host=127.0.0.1 --dbname=mattermost --username=mmuser
-Password for user mmuser:
+/db/pgsql/data/pg_ident.conf
+----------------------------
+mattermap      mattermost              mattermost
+-----------------------------
+```
+
+* check
+
+```
+% psql --dbname=mattermost_db --username=mattermost
 psql (9.5.3)
 Type "help" for help.
 
 mattermost=>
 ```
 
-Create a new A record **mattermost.thetradinghall.com**
+## Mattermost installation and settings
 
-### Mattermost settings
+Until there is a Fedora package for Mattermost, we choose to install the build folder
+in ```/opt```.
 
+1- download the [last version](https://docs.mattermost.com/administration/upgrade.html#version-archive)
 
+2- Create a system user and group that will run the service
 
+```
+# useradd -r -s /bin/bash mattermost -U
+```
 
+3- give acces rights
+
+```
+# chown -R mattermost:mattermost /opt/mattermost/data
+```
+
+4- edit
+```
+# vim /opt/mattermost/config/config.json
+```
+5- check the connection
+
+```
+$ cd /opt/mattermost/bin
+# ./Platforms
+```
+If everything is OK, you will see after some initialization lines:
+
+```
+Server is listening on :8065
+```
+
+### Systemd service file
+
+Create and edit:
+```
+/etc/systemd/system/mattermost.service
+-------------------------------------
+[Unit]
+Description=Mattermost server
+After=network.target postgresql.service
+
+[Service]
+WorkingDirectory=/opt/mattermost/bin
+User=mattermost
+Group=mattermost
+ExecStart=/opt/mattermost/bin/platform
+LimitNOFILE=49152
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+## Set up Nginx
+
+We use NGINX for proxying request to the Mattermost Server
+
+## Write Fedora .spec file
 
 
 

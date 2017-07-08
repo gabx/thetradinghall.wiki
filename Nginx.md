@@ -360,6 +360,8 @@ open_file_cache_min_uses 2;
 open_file_cache_errors on;
 ```
 
+
+
 ## Ressources
 * [Install nginx and mariaDB on Fedora 21](http://www.itzgeek.com/how-tos/linux/fedora-how-tos/nginx-php-fpm-mariadb-on-fedora-21.html#axzz3ZevMvRm3)
 * [Nginx beginner guide](http://nginx.org/en/docs/beginners_guide.html)

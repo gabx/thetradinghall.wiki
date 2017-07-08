@@ -1540,3 +1540,4 @@ transaction-oriented SMTP test toolis a featureful, flexible, scriptable, transa
 * [Postfix security](http://edoceo.com/howto/postfix-security)
 * [DKIM validator](http://dkimvalidator.com/)
 * [Postfix performance tuning](http://www.postfix.org/TUNING_README.html)
+* [mailinabox: setup scripts for all mail services](https://github.com/mail-in-a-box/mailinabox)

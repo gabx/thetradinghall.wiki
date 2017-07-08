@@ -15,8 +15,9 @@ At installation, a _rstudio-server_ system user and group is created. Home direc
 ```
 Any errors will output.
 
-## Configuration
 
+
+## Configuration
 
 
 RStudio is configured by adding entries to two configuration files (note that these files do not exist by default so you will need to create them if you wish to specify custom settings):
