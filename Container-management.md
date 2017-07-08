@@ -1,6 +1,6 @@
 # Container management
 
-**_NOTES_: with Fedora 22, yum is depreciated. Use dnf to manage packages.**
+**_NOTES_: since Fedora 22, yum is depreciated. Use dnf to manage packages.**
 
 [Fedora search packages](https://apps.fedoraproject.org/packages/)
 
