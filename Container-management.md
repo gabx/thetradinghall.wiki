@@ -237,6 +237,12 @@ $ rpm -qp --provides file.rpm
 rpm -qp --requires file.rpm
 ```
 
+* list all new configuration files from upgrades
+
+```
+# rpmconf -a
+```
+
 _**NOTE**_: when a configuration file is upgraded, new one is installed as ```myconf.rpmnew```. Best practice:
 * save ```myconf```
 * _vimdiff_ the old and new config files and save to ```myconf```
@@ -265,13 +271,24 @@ In short:
 
 1- log as ```makerpm``` user. It will give you bash shell and a clean environment.
 
-2- cd to ```build_package```
+2- cd to ```rpmbuild```
 
-3- mkdir a new directory with your package name and cd to it
+3- mkdir a new directory with your package name and cd to it. run ```$ rpmdev-setuptree```
 
-4- write the .spec file and download all needed sources
+4- write the .spec file, place it in ```SPEC``` folder, download all needed sources
 
 5- run ```$ fedpkg --dist f24 local```
+
+For intermediate builds:
+```
+$ fedpkg --dist f25 prep
+
+$ fedpkg --dist f25 compile
+
+$ fedpkg --dist f25 install
+
+$ fedpkg --dist f25 lint
+```
 
 _**TIP**_:
 * download the source package, run
@@ -291,6 +308,13 @@ then enter **\c** in vim when in the changelog section.
 
 ```
 $ rpm2cpio MyApp.rpm | cpio -idmv
+```
+
+* test a macro (example _sysuserdir)
+
+```
+$ rpm -E %_sysusersdir
+/usr/lib/sysusers.d
 ```
 
 #### Testings
@@ -542,3 +566,6 @@ In the case of a Linux container, it will inherit from host values. So these are
 * [PostgreSQL Archwiki](https://wiki.archlinux.org/index.php/PostgreSQL)
 * [cockpit github project](https://github.com/cockpit-project/cockpit/blob/master/HACKING.md)
 * [Digital ocean journalctl](https://www.digitalocean.com/community/tutorials/how-to-use-journalctl-to-view-and-manipulate-systemd-logs)
+* [rpm lint errors](http://fba.rosalinux.ru/rpmlint/descriptions/)
+* [Build rpm](https://www.hogarthuk.com/?q=node/11)
+* [rpm macros](https://fedoraproject.org/wiki/Packaging:RPMMacros?rd=Packaging/RPMMacros)
