@@ -274,19 +274,20 @@ Fedora certificates and such when running ```$ fedora-packager-setup```.
 
 3- mkdir a new directory with your package name and cd to it. run ```$ rpmdev-setuptree```
 
-4- write the .spec file, place it in ```SPEC``` folder, download all needed sources
+4- write the .spec file, place it in ```SPEC``` folder, run ```$ spectool -g foo.spec```
+to download all needed sources and move them into ```SOURCES```folder
 
-5- run ```$ fedpkg --dist f24 local```
+5- run ```$ fedpkg --dist fXX local```
 
 For intermediate builds:
 ```
-$ fedpkg --dist f25 prep
+$ fedpkg --dist fXX prep
 
-$ fedpkg --dist f25 compile
+$ fedpkg --dist fXX compile
 
-$ fedpkg --dist f25 install
+$ fedpkg --dist fXX install
 
-$ fedpkg --dist f25 lint
+$ fedpkg --dist fXX lint
 ```
 
 _**TIP**_:
