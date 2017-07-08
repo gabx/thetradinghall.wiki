@@ -266,7 +266,7 @@ Follow [these steps](https://fedoraproject.org/wiki/How_to_create_an_RPM_package
 
 A ```makerpm``` user and its home directory have been created, and this user has set up his
 Fedora certificates and such when running ```$ fedora-packager-setup```.
-
+Shell is bash, so it shall imply less issues than zsh.
 In short:
 
 1- log as ```makerpm``` user. It will give you bash shell and a clean environment.
