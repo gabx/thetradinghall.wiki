@@ -124,7 +124,7 @@ poppy   container nspawn
 
 1 machines listed.
 ```
-### Query or change system hostname.
+### Query or change system hostname
 
 ```
 $ hostnamectl status
