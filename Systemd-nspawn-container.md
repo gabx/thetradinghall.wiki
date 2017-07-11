@@ -78,7 +78,7 @@ Welcome to Fedora 22 (Twenty Two)!
 Fedora release 22 (Twenty Two)
 Kernel 3.19.3-3-apparmor on an x86_64 (console)
 
-poppy login: 
+poppy login:
 ```
 
 ## Manage the container from host
@@ -120,10 +120,25 @@ Apr 27 15:51:17 hortensia systemd-machined[8632]: New machine poppy.
 ```
 % machinectl list
 MACHINE CLASS     SERVICE
-poppy   container nspawn 
+poppy   container nspawn
 
 1 machines listed.
 ```
+### Query or change system hostname.
+
+```
+$ hostnamectl status
+   Static hostname: thetradinghall.com
+         Icon name: computer-container
+           Chassis: container
+        Machine ID: 59b720b533834a4eafe07a62c2482266
+           Boot ID: 2d553605766b49e49e82fee6c756d5da
+    Virtualization: systemd-nspawn
+  Operating System: Fedora 25 (Server Edition)
+       CPE OS Name: cpe:/o:fedoraproject:fedora:25
+            Kernel: Linux 4.11.3-1-hortensia
+      Architecture: x86-64
+```H
 
 ### Login container when already booted
 
@@ -134,7 +149,7 @@ Connected to machine poppy. Press ^] three times within 1s to exit session.
 Fedora release 22 (Twenty Two)
 Kernel 3.19.3-3-apparmor on an x86_64 (pts/0)
 
-poppy login: 
+poppy login:
 ....
 ```
 
