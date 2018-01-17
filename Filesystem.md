@@ -6,7 +6,7 @@
 
 ## Partition scheme ##
 * a _btrfs_ HD partition for miscellaneous data
-* a _btrfs_ HD partition for DB, with one layer: 
+* a _btrfs_ HD partition for DB, with one layer:
     1. a _backing device_. This partition on a HDD will be cached by a _cached device_
 * a SSD _Btrfs_ partition for the OS
 * a SSD _bacaches_ partition for caching
@@ -25,7 +25,7 @@ It will reset SSD's cells to the same virgin state they were manufactured.
 ```
 # hdparm -I /dev/sdb
 .....................
-Security: 
+Security:
 		supported
 	not	enabled
 	not	locked
@@ -41,7 +41,7 @@ Choose any password as it is only temporary. The password will at least be set b
 `# hdparm --user-master u --security-set-pass Trollolo /dev/sdb`
 When issuing again the `# hdparm -I /dev/sdb` command, output shall now display `enabled`.
 ```
-Security: 
+Security:
 		supported
 		enabled
 	not	locked
@@ -49,7 +49,7 @@ Security:
 	not	expired: security count
 		supported: enhanced erase
         Security level high
-	400min for SECURITY ERASE UNIT. 400min for ENHANCED SECURITY ERASE UNIT. 
+	400min for SECURITY ERASE UNIT. 400min for ENHANCED SECURITY ERASE UNIT.
 ```
 
 #### Step 3 - Issue the ATA Secure Erase command ####
@@ -57,14 +57,14 @@ Security:
 
 The drive shall now be erased. The output of the `# hdparm -I /dev/sdb`command will look like this:
 ```
-Security: 
+Security:
 		supported
 	not	enabled
 	not	locked
 	not	frozen
 	not	expired: security count
 		supported: enhanced erase
-	400min for SECURITY ERASE UNIT. 400min for ENHANCED SECURITY ERASE UNIT. 
+	400min for SECURITY ERASE UNIT. 400min for ENHANCED SECURITY ERASE UNIT.
 ```
 
 ## SSD partitioning ##
@@ -73,7 +73,7 @@ Security:
 In past, proper alignment required manual calculation and intervention when partitioning. We will use one partition for our root filesystem.
 
 #### Modern method - Using GPT ####
-Partitions are [GUID Partition Tables](https://wiki.archlinux.org/index.php/GUID_Partition_Table). Using __GPT__, the utility for editing the partition table is called _gdisk_. 
+Partitions are [GUID Partition Tables](https://wiki.archlinux.org/index.php/GUID_Partition_Table). Using __GPT__, the utility for editing the partition table is called _gdisk_.
 
 ```
 # gdisk /dev/sdb
@@ -89,7 +89,7 @@ Ensure our partition is aligned:
 ```
 
 _**Note:**_
-* _poppy-root_ hosts the OS 
+* _poppy-root_ hosts the OS
 * _poppy-cache_ is the caching partition
 
 
@@ -113,7 +113,7 @@ _**Warning**_: two layers, **Luks** and **Bcache**, will be used, with one files
 
 ![bcache scheme](https://github.com/SlackEnlightened/enl-global/blob/master/bcache.png)
 
-_**Note:**_ 
+_**Note:**_
 * the caching device shall be a whole device, when backing devices can be whatever partitions on any HD.
 * in case of any error with a need to run again _make fs_, best is to first run ```# wipefs -a``` first on the
 partitions, otherwise the kernel may accidentally misdetect filesystems that are no longer there.
@@ -125,11 +125,11 @@ partitions, otherwise the kernel may accidentally misdetect filesystems that are
 _**Note:**_
 The above command set
 * a _bucket size_ of 2Mb. The bucket size should match the erase block size of the caching device with the intent of reducing write amplification. 2 Mb is a safe value for SSD
-* discard since most modern SSDs work better with it 
+* discard since most modern SSDs work better with it
 * the block size should match the backing devices sector size which will usually be either 512 or 4k
 * all associated disks are partitioned at once so bcache will automatically attach "-B backing stores" to the "-C ssd cache"
 
-Register the caching device against the backing device. 
+Register the caching device against the backing device.
 ```
 # echo 93d1664f-8a3a-4a0d-9616-8cf422073438 > /sys/block/bcache1/bcache/attach
 ```
@@ -144,19 +144,19 @@ To see the state of the bcache device:
 $ ls /sys/block/sdb/sdb2/bcache
 block_size  btree_written  bucket_size  cache_replacement_policy  clear_stats  discard  io_errors  metadata_written  nbuckets  priority_stats  set@  written
 ```
-Then 
+Then
 ```
 # cat /sys/block/sdb/sdb2/bcache/...
 ```
 ### 2 - Dmcrypt + LUKS ###
 
 **_NOTE_: unfortunately, nspawn container does not see a mapping encrypted device. It is thus impossible to mount and use an encrypted Data Base.The below settings are kept for the record.**
- 
+
 As of linux kernel 3.2, it is now considered safe to have _btrfs_ on top of _dmcrypt_. One must encrypt the partition before running `mkfs.btrfs`.
 
 #### Configure LUKS partition ####
 This is done with the _cryptsetup_ command. It will manage __plain dm-crypt__ and __LUKS__ encrypted volumes.
-LUKS encrypted partition are usually preferred as offering less user errors. 
+LUKS encrypted partition are usually preferred as offering less user errors.
 
 * fill the device with random data
 The below command is much faster than `dd if=/dev/random of=/dev/mapper/container`but provides lower quality random data.
@@ -170,13 +170,13 @@ Reading and comparing: done
 A keyfile is any file in which the data contained within it is used as the passphrase to unlock an encrypted volume. Best practice is to put the keyfile elswhere the computer (remote, USB device...).
 ```
 # mkdir /etc/keys
-# dd if=/dev/urandom of=/etc/keys/hda6.luks bs=4k count=1
+# dd if=/dev/urandom of=/etc/keys/poppy.luks bs=4k count=1
 4+0 records in
 4+0 records out
 2048 bytes (2.0 kB) copied, 0.000511517 s, 4.0 MB/s
 ```
 * format partition with the keyfile
-Here we are using the default AES cipher in XTS mode with an effective 256-bit encryption 
+Here we are using the default AES cipher in XTS mode with an effective 256-bit encryption
 ```
 # cryptsetup -s 512 luksFormat /dev/bcache0 /etc/keys/poppy.luks
 ```
@@ -192,38 +192,45 @@ Cipher name:   	aes
 Cipher mode:   	xts-plain64
 ```
 
+* give a name to the partition using UUID
+```
+# cryptsetup luksUUID /dev/bcache0
+ de093502-cbc7-4f88-a564-eaf845953742
+# cryptsetup --key-file /etc/keys/dahlia.luks luksOpen /dev/vdb1  de093502-cbc7-4f88-a564-eaf845953742
+```
+
 #### Unlock/Mapp LUKS partition ####
-To access the device's decrypted contents, a mapping must be established using the kernel device-mapper. We will use _sdd4_crypt_ for mapper name.
+To access the device's decrypted contents, a mapping must be established using the kernel device-mapper. We will use device UUID for mapper name.
 
 ```
-# cryptsetup --key-file /etc/keys/poppy.luks luksOpen /dev/sdd4 sdd4_crypt
 $ ls /dev/mapper
 .................
-sdd4_crypt@
+de093502-cbc7-4f88-a564-eaf845953742
 ------------------------------------------------
 $ lsblk -o NAME,KNAME,MAJ:MIN,FSTYPE,LABEL
 ...............................................
-└─sdd4                                       sdd4    8:52  crypto_LUKS 
-  └─sdd4_crypt dm-8  253:8   
+└─sdd4                                       sdd4    8:52  crypto_LUKS
+  └─de093502-cbc7-4f88-a564-eaf845953742 dm-8  253:8   
 ```
+* More commands
 Remove the mapping:
 ```
-# cryptsetup --key-file /etc/keys/poppy.luks luksClose sdd4_crypt
+# cryptsetup --key-file /etc/keys/poppy.luks luksClose de093502-cbc7-4f88-a564-eaf845953742
 ```
 Remove key
 ```
-# cryptsetup --key-file /etc/keys/poppy.luks luksRemoveKey /dev/bcache0 
+# cryptsetup --key-file /etc/keys/poppy.luks luksRemoveKey /dev/bcache0
 ```
 
 ### 3- Make Btrfs on Luks encrypted sdd4 ###
 
 ```
-# mkfs.btrfs -L poppy-encrypt /dev/mapper/sdd4_crypt
+# mkfs.btrfs -L poppy-encrypt /dev/mapper/de093502-cbc7-4f88-a564-eaf845953742
 $ lsblk -o NAME,KNAME,MAJ:MIN,FSTYPE,LABEL
 ...............................................
 └─sdd4                   sdd4      8:52  bcache      
-  └─bcache0              bcache0 254:0   crypto_LUKS 
-    └─sdd4_crypt         dm-7    253:7   btrfs       poppy-encrypt
+  └─bcache0              bcache0 254:0   crypto_LUKS
+    └─de093502-cbc7-4f88-a564-eaf845953742         dm-7    253:7   btrfs       poppy-encrypt
 ```
 
 
@@ -234,7 +241,7 @@ $ lsblk -o NAME,KNAME,MAJ:MIN,FSTYPE,LABEL
 ### Create subvolume ###
 ```
 # mkdir /mnt/btrfs
-# mount -t btrfs /dev/sdb1 /mnt/btrfs 
+# mount -t btrfs /dev/sdb1 /mnt/btrfs
 # cd /mnt/btrfs
 
 # btrfs subvolume create var
@@ -257,7 +264,7 @@ Create subvolume for DB
 
 Create subvolume for storage
 ```
-mount /dev/sdd3 /mnt/btrfs 
+mount /dev/sdd3 /mnt/btrfs
 btrfs subvolume create storage
 ```
 
@@ -280,14 +287,14 @@ Label: 'poppy-db'  uuid: de093502-cbc7-4f88-a564-eaf845953742
 	Total devices 1 FS bytes used 400.00KiB
 	devid    1 size 200.78GiB used 2.04GiB path /dev/bcache0
 ```
-_**Note:**_ 
+_**Note:**_
 * even though subvolumes looks like an ordinary subdirectory (as returned by the **ls** command), the filesystem treats it as if it were on a separate physical device.
-* contrary to what can be written here and there, it is a bad practice to create nested subvolumes (i.e subvol/myPartition). 
+* contrary to what can be written here and there, it is a bad practice to create nested subvolumes (i.e subvol/myPartition).
 
 
 ## Mount option ##
 
-### SSD 
+### SSD
 #### TRIM ###
 In order to sustain long term performance, it is needed to run the __TRIM__ command. There is no need to add the `discard` mount flag as we cron _fstrim_ periodically with _systemd service_.
 
@@ -300,9 +307,9 @@ To verify SSD suuport TRIM, run the following command:
 
 #### Use of tmpfs ##
 * In order to speed and save read/write cycles, one can relocate some highly used directory to a _tmpfs_ filesystem. This is achieved with [anything-sync-daemon](https://github.com/graysky2/anything-sync-daemon).
-* Under systemd, `/tmp` is automatically mounted as a _tmpfs_ even though you have no entry for that in your `/etc/fstab`. 
+* Under systemd, `/tmp` is automatically mounted as a _tmpfs_ even though you have no entry for that in your `/etc/fstab`.
 
-#### Disable CoW for Data Base 
+#### Disable CoW for Data Base
 By default, btrfs performs CoW for all files. CoW comes with some advantages, but can negatively affect performance with large files that have small random writes because it will fragment them (even if no "copy" is ever performed!). It is recommended to disable CoW for database files.
 
 Use the ```nodatacow``` option
@@ -316,7 +323,7 @@ Use the ```nodatacow``` option
 
 ### SSD ###
 * Using the _noatime_ option fully disables writing file access times to the drive every time you read a file.
-* autodefrag : will detect random writes into existing files and kick off background defragging. 
+* autodefrag : will detect random writes into existing files and kick off background defragging.
 * ssd : turn on some of the SSD optimized behaviour within btrfs
 
 _**NOTE**_: _discard_ (Enables discard/TRIM on freed blocks) is not used as trim is run periodically
