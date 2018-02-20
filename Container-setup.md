@@ -6,7 +6,7 @@ These variables can be set locally in one of your startup script, in ```~/.confi
 ### Default variables
 These are defined in ```/etc/profile.d/custom.sh```. To override them, use your home profile.
 ```
-/etc/profile.d/custom-profile.sh 
+/etc/profile.d/custom-profile.sh
 ----------------------------------------------
 # /etc/profile.d/custom-profile.sh @ poppy
 # Last edited 01-05-2015
@@ -40,6 +40,24 @@ List systemd environment variables:
 ```
 
 ## User setup
+
+### Systemd user session
+
+```
+# loginctl enable-linger username
+# systemctl start user@userid
+# systemctl enable user@userid
+```
+
+
+then, as user, to enable any service:
+
+```
+$ systemctl --user start MyService
+```
+
+
+
 ### User profile
 
 By default, these two files are sources at login:
@@ -99,7 +117,7 @@ For those of you running locally urxt, you may have a broken _backspace_. Please
 ## Filesystem
 Please refer to [Wiki Filesystem](https://github.com/SlackEnlightened/enl-global/wiki/Filesystem) for global setup.
 
-Systemd has native support for mounts (man systemd.mount). In fact systemd reads /etc/fstab, uses it to generate mount units, and mount the filesystems itself. Container ```/etc/fstab``` does not exists, thus the need to to create mount units by hand for our ```/etc, /var, /storage```. All mount files are based on same principles. 
+Systemd has native support for mounts (man systemd.mount). In fact systemd reads /etc/fstab, uses it to generate mount units, and mount the filesystems itself. Container ```/etc/fstab``` does not exists, thus the need to to create mount units by hand for our ```/etc, /var, /storage```. All mount files are based on same principles.
 
 ```
 /etc/systemd/system/etc.mount
@@ -141,7 +159,7 @@ A download directory has been created in /storage, as a _backup_vrac_. This last
 
 ## Network
 
-Please refer to [Wiki Networking](Networking) for global setup. 
+Please refer to [Wiki Networking](Networking) for global setup.
 
 ### DNS
 No DNS server has been deployed on poppy. Hurricane Electric is our free DNS provider. Here are the settings and **A** records:
@@ -224,7 +242,7 @@ Cockpit     :9090
 ```
 
 ### iptables
-iptables specific rules are done in the server. In Fedora, iptable rules are in ```/etc/sysconfig/iptables```. iptables are started and enabled via ```systemd iptables```. 
+iptables specific rules are done in the server. In Fedora, iptable rules are in ```/etc/sysconfig/iptables```. iptables are started and enabled via ```systemd iptables```.
 
 
 To list the rules:
@@ -332,7 +350,7 @@ gpg --allow-secret-key-import --import private.key
 #### usual way
 
 ```
-% systemctl status sshd 
+% systemctl status sshd
 ● sshd.service - OpenSSH server daemon
    Loaded: loaded (/usr/lib/systemd/system/sshd.service; enabled; vendor preset: enabled)
    Active: active (running) since Fri 2015-05-08 13:01:53 CEST; 23min ago
@@ -407,7 +425,7 @@ session    optional   pam_mail.so          dir=/var/spool/mail standard quiet
 
 4- start/enable **sshd.socket**
 ```
-$ systemctl status sshd.socket 
+$ systemctl status sshd.socket
 ● sshd.socket - OpenSSH Server Socket
    Loaded: loaded (/usr/lib/systemd/system/sshd.socket; enabled; vendor preset: disabled)
   Drop-In: /etc/systemd/system/sshd.socket.d
@@ -490,7 +508,7 @@ _**NOTE**_: for security purpose, _telnet, rlogin, rsh and vsftpd_ are not insta
 
 vsftpd (Very Secure FTP Daemon) is a lightweight, stable and secure FTP server for UNIX-like systems. Most of the settings in vsftpd are done by editing the file ```/etc/vsftpd/vsftpd.conf```
 
-_**NOTE**_: 
+_**NOTE**_:
 * anonymous ftp is disabled
 * write is enabled
 * deny email is enabled. Place banned emails in ```/etc/vsftpd/banned_emails```
@@ -531,4 +549,3 @@ extension=myModule.so
 * [Fedora Iptables](https://fedoraproject.org/wiki/How_to_edit_iptables_rules)
 * [vsftp configuration blog](http://vinizlinux.blogspot.in/2014/05/the-complete-vsftp-configuration-guide.html)
 * [GPG cheat sheet](http://irtfweb.ifa.hawaii.edu/~lockhart/gpg/gpg-cs.html)
-

@@ -161,7 +161,7 @@ LUKS encrypted partition are usually preferred as offering less user errors.
 * fill the device with random data
 The below command is much faster than `dd if=/dev/random of=/dev/mapper/container`but provides lower quality random data.
 ```
-# badblocks -c 10240 -s -w -t random /dev/sdd4
+# badblocks -c 10240 -s -w -t random /dev/vdb1
 ...............................................
 Testing with random pattern: done                                                 
 Reading and comparing: done  
@@ -170,7 +170,7 @@ Reading and comparing: done
 A keyfile is any file in which the data contained within it is used as the passphrase to unlock an encrypted volume. Best practice is to put the keyfile elswhere the computer (remote, USB device...).
 ```
 # mkdir /etc/keys
-# dd if=/dev/urandom of=/etc/keys/poppy.luks bs=4k count=1
+# dd if=/dev/urandom of=/etc/keys/dahlia.luks bs=4k count=1
 4+0 records in
 4+0 records out
 2048 bytes (2.0 kB) copied, 0.000511517 s, 4.0 MB/s
@@ -178,13 +178,13 @@ A keyfile is any file in which the data contained within it is used as the passp
 * format partition with the keyfile
 Here we are using the default AES cipher in XTS mode with an effective 256-bit encryption
 ```
-# cryptsetup -s 512 luksFormat /dev/bcache0 /etc/keys/poppy.luks
+# cryptsetup -s 512 luksFormat /dev/vdb1 /etc/keys/poppy.luks
 ```
 
 * check the partition is encrypted
 
 ```
-# cryptsetup luksDump /dev/bcache0
+# cryptsetup luksDump /dev/vdb1
  LUKS header information for /dev/bcache0
 
 Version:       	1
@@ -192,45 +192,46 @@ Cipher name:   	aes
 Cipher mode:   	xts-plain64
 ```
 
-* give a name to the partition using UUID
+* give a name to the partition 
 ```
-# cryptsetup luksUUID /dev/bcache0
- de093502-cbc7-4f88-a564-eaf845953742
-# cryptsetup --key-file /etc/keys/dahlia.luks luksOpen /dev/vdb1  de093502-cbc7-4f88-a564-eaf845953742
+# cryptsetup --key-file /etc/keys/dahlia.luks luksOpen /dev/vdb1  storage-encrypt
 ```
 
 #### Unlock/Mapp LUKS partition ####
-To access the device's decrypted contents, a mapping must be established using the kernel device-mapper. We will use device UUID for mapper name.
+
+```
+# cryptsetup open /dev/vdb1 storage-encrypt --key-file /etc/keys/dahlia.luks 
+```
+
+To access the device's decrypted contents, a mapping must be established using the kernel device-mapper. 
 
 ```
 $ ls /dev/mapper
 .................
-de093502-cbc7-4f88-a564-eaf845953742
-------------------------------------------------
-$ lsblk -o NAME,KNAME,MAJ:MIN,FSTYPE,LABEL
-...............................................
-└─sdd4                                       sdd4    8:52  crypto_LUKS
-  └─de093502-cbc7-4f88-a564-eaf845953742 dm-8  253:8   
+storage-encrypt
+
 ```
 * More commands
 Remove the mapping:
+
 ```
-# cryptsetup --key-file /etc/keys/poppy.luks luksClose de093502-cbc7-4f88-a564-eaf845953742
+# cryptsetup --key-file /etc/keys/dahlia.luks luksClose storage-encrypt
 ```
+
 Remove key
 ```
-# cryptsetup --key-file /etc/keys/poppy.luks luksRemoveKey /dev/bcache0
+# cryptsetup --key-file /etc/keys/dahlia.luks luksRemoveKey /dev/vdb1
 ```
 
 ### 3- Make Btrfs on Luks encrypted sdd4 ###
 
 ```
-# mkfs.btrfs -L poppy-encrypt /dev/mapper/de093502-cbc7-4f88-a564-eaf845953742
+# mkfs.btrfs -L storage-encrypt /dev/mapper/storage-encrypt
 $ lsblk -o NAME,KNAME,MAJ:MIN,FSTYPE,LABEL
 ...............................................
-└─sdd4                   sdd4      8:52  bcache      
-  └─bcache0              bcache0 254:0   crypto_LUKS
-    └─de093502-cbc7-4f88-a564-eaf845953742         dm-7    253:7   btrfs       poppy-encrypt
+vdb                 vdb   252:16              
+├─vdb1              vdb1  252:17  crypto_LUKS 
+│ └─storage-encrypt dm-0  253:0   btrfs       storage-encrypt
 ```
 
 

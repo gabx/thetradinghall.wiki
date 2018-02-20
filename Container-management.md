@@ -3,6 +3,7 @@
 **_NOTES_: since Fedora 22, yum is depreciated. Use dnf to manage packages.**
 
 [Fedora search packages](https://apps.fedoraproject.org/packages/)
+[Fedora rpm packages](https://pkgs.org/download/)
 
 ## Systemd
 
@@ -40,6 +41,12 @@ $ env [OPTION]... [NAME=VALUE]... [COMMAND [ARG]...]
 ```
 
 ### Useful systemd commands
+
+* list ports
+
+```
+# netstat -nltp
+```
 
 * reload unit configuration
 
@@ -262,6 +269,8 @@ If some of your packages have unsatisfied dependencies, the upgrade will refuse 
 
 ### Build .rpm packages
 
+If no Fedora packages are found, have a look [here](https://pkgs.org/) and see if there is a **.rpm** package. 
+
 Follow [these steps](https://fedoraproject.org/wiki/How_to_create_an_RPM_package).
 
 A ```makerpm``` user and its home directory and bash shell have been created, and this user has set up his
@@ -441,6 +450,46 @@ _**NOTES**_:
 * when shell option is added, please verify it is list in ```/etc/shells```
 * Members of group **wheel** can run the **sudo** command and gain privileges.
 
+### Strong password policy
+
+We are using PAM (Pluggable Authentication Modules) 
+
+#### Prevent reusing old passwords
+
+```
+# vim /etc/pam.d/system-auth 
+password   sufficient   pam_unix.so sha512 shadow nullok try_first_pass use_authtok remember=5
+```
+
+Adding **remember=5** prevent the user to reuse five most recently used passwords
+
+#### Set Minimum Password Length
+
+```
+# vim /etc/pam.d/system-auth 
+password   requisite   pam_cracklib.so retry=3 difok=3 minlen=8
+```
+
+Add the above line to set a minimum length of 8 characters
+
+#### Set Password Expiration Period
+
+```
+# vim /etc/login.defs 
+PASS_MAX_DAYS   90
+PASS_MIN_DAYS   0
+PASS_MIN_LEN    8
+PASS_WARN_AGE   7
+```
+
+#### Administrative access
+
+When a user executes the _su_ command, they are prompted for the root password and, after authentication, are given a root shell prompt. 
+
+Because this program is so powerful, we limit who has access to the command to the special administrative group called wheel. For this, we edit the ```/etc/sudoers```
+and ```/etc/pam.d/su``` by uncommenting this line ```#auth           required        pam_wheel.so use_uid```.
+
+
 ### Policy rules
 
 ```
@@ -465,10 +514,26 @@ Removed symlink /etc/systemd/system/multi-user.target.wants/crond.service.
 
 ## Network
 
+* 
+
+
+```
+$ ip a
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    link/ether fa:16:3e:fc:27:73 brd ff:ff:ff:ff:ff:ff
+    inet 10.52.16.184/24 brd 10.52.16.255 scope global dynamic eth0
+......
+```
+
+Local IP: 10.52.16.184/24
+
 list of services running on your system on tcp and udp ports:
 ```
 # netstat -lnptu
 ```
+
+
+
 
 ### Monitor network performances
 
