@@ -1,7 +1,17 @@
 # TRAEFIK
+
 <!-- TOC -->
 
 - [TRAEFIK](#traefik)
+    - [Microservice architecture](#microservice-architecture)
+        - [Reverse proxy server](#reverse-proxy-server)
+    - [Load balancer vs HGigh availability](#load-balancer-vs-hgigh-availability)
+        - [Load balancer](#load-balancer)
+        - [HAProxy](#haproxy)
+            - [Configuring HAProxy Global Settings](#configuring-haproxy-global-settings)
+            - [Enabling SSL in HAProxy](#enabling-ssl-in-haproxy)
+            - [Open HAProxy Ports on Firewall](#open-haproxy-ports-on-firewall)
+    - [Resources](#resources)
 
 <!-- /TOC -->
 [Traefik](https://traefik.io/) is a modern HTTP reverse proxy and load balancer made to deploy microservices with ease. It supports several backends with [Rancher](https://rancher.com) among many others, to manage its configuration automatically and dynamically.
