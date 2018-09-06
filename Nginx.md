@@ -1,6 +1,43 @@
 # Nginx
 
+
+<!-- TOC -->
+
+- [Nginx](#nginx)
+    - [Installation](#installation)
+    - [Configuration](#configuration)
+        - [directory tree](#directory-tree)
+        - [Nginx.conf](#nginxconf)
+        - [PHP](#php)
+        - [server block](#server-block)
+            - [Log levels](#log-levels)
+        - [Test configuration](#test-configuration)
+        - [Configure HTTPS](#configure-https)
+            - [TLS/SSL](#tlsssl)
+        - [letsencrypt systemd](#letsencrypt-systemd)
+            - [start the service](#start-the-service)
+            - [renew certificate](#renew-certificate)
+    - [Nginx management](#nginx-management)
+    - [Nginx optimization](#nginx-optimization)
+        - [Enable compression](#enable-compression)
+            - [configuration file](#configuration-file)
+            - [verify](#verify)
+        - [enable cache](#enable-cache)
+            - [configuration file](#configuration-file-1)
+    - [Clustering](#clustering)
+        - [Load balancing](#load-balancing)
+        - [Deploy Nginx in a cluster](#deploy-nginx-in-a-cluster)
+    - [High availability](#high-availability)
+    - [Ressources](#ressources)
+
+<!-- /TOC -->
+
 nginx (pronounced "engine X"), is a free, open-source, high-performance HTTP server and reverse proxy, as well as an IMAP/POP3 proxy server, written by Igor Sysoev in 2005. Nginx is the only supported web server for GitLab.
+
+
+## Installation
+
+We will use Docker to install and manage the application.
 
 ## Configuration
 
@@ -14,27 +51,28 @@ These files are included in alphabetical order, you need to keep that in mind if
 **_WARNING_**: most http services installed by Fedora have by default permissions set to **apache:apache**. This has to be changed to **nginx:nginx**. Please check permissions on directory content ```/var/lib```.
 
 ### directory tree
+
 The below scheme is the directory tree, which tends to group related things in one only place
 ```
 $ tree -a /etc/nginx
 /etc/nginx
 ├── conf.d
-│   ├── 00-gzip.conf
-│   ├── 04-ssl.conf
-│   ├── 10-thetradinghall.conf
-│   ├── 20-psqlstat.conf
-│   ├── 30-wiki.conf
-│   ├── 40-phppgadmin.conf
-│   └── php-fpm
+│   ├── 00-gzip.conf
+│   ├── 04-ssl.conf
+│   ├── 10-thetradinghall.conf
+│   ├── 20-psqlstat.conf
+│   ├── 30-wiki.conf
+│   ├── 40-phppgadmin.conf
+│   └── php-fpm
 ├── default.d
-│   ├── fastcgi.conf.default
-│   ├── fastcgi_params.default
-│   ├── mime.types.default
-│   ├── nginx.conf.default
-│   ├── php.conf
-│   ├── php.default
-│   ├── scgi_params.default
-│   └── uwsgi_params.default
+│   ├── fastcgi.conf.default
+│   ├── fastcgi_params.default
+│   ├── mime.types.default
+│   ├── nginx.conf.default
+│   ├── php.conf
+│   ├── php.default
+│   ├── scgi_params.default
+│   └── uwsgi_params.default
 ├── fastcgi.conf
 ├── fastcgi_params
 ├── .htaccess
@@ -44,11 +82,11 @@ $ tree -a /etc/nginx
 ├── nginx.conf
 ├── scgi_params
 ├── ssl
-│   ├── phppgadmin.ssl.conf
-│   ├── psql.ssl.conf
-│   ├── rstudio.ssl.conf
-│   ├── thetradinghall.ssl.conf
-│   └── wiki.ssl.conf
+│   ├── phppgadmin.ssl.conf
+│   ├── psql.ssl.conf
+│   ├── rstudio.ssl.conf
+│   ├── thetradinghall.ssl.conf
+│   └── wiki.ssl.conf
 ├── uwsgi_params
 └── win-utf
 ```
@@ -58,6 +96,7 @@ $ tree -a /etc/nginx
 The main configuration file is located at ```/etc/nginx/nginx.conf```.
 
 **_NOTE_**: best practice is to keep this main configuration file as simple as possible. All added settings and subdomains will be placed in ```/etc/conf.d``` directory. This file is common to all server blocks.
+
 
 
 ```
@@ -102,7 +141,9 @@ http {# every lines below and before server section are common to all blocks
         #gzip               on;
 }
 ```
+
 ### PHP
+
 The php location is writen in ```/etc/nginx/conf.d/php-fpm```. To add the location in any block needing PHP, just write an include. Must be an absolute path
 ```
         location ~ \.php$ {# pass the PHP scripts to FastCGI server listening on the  php-fpm socket
@@ -115,8 +156,11 @@ The php location is writen in ```/etc/nginx/conf.d/php-fpm```. To add the locati
 
         }
 ```
+
 ### server block
+
 Below is an example of the phppgadmin server.
+
 ```
 /etc/nginx/conf.d/40-phppgadmin.conf
 -------------------------------------
@@ -136,21 +180,23 @@ server{
         }
 }
 ```
+
 #### Log levels
 
 The error_log directive can be configured to log more or less information as required. The level of logging can be any one of the following:
 
-* emerg: Emergency situations where the system is in an unusable state.
-* alert: Severe situation where action is needed promptly.
-* crit: Important problems that need to be addressed.
-* error: An Error has occurred. Something was unsuccessful.
-* warn: Something out of the ordinary happened, but not a cause for concern.
-* notice: Something normal, but worth noting has happened.
-* info: An informational message that might be nice to know.
-* debug: Debugging information that can be useful to pinpoint where a problem is occurring.
+-  emerg: Emergency situations where the system is in an unusable state.
+-  alert: Severe situation where action is needed promptly.
+- crit: Important problems that need to be addressed.
+- error: An Error has occurred. Something was unsuccessful.
+-  warn: Something out of the ordinary happened, but not a cause for concern.
+- notice: Something normal, but worth noting has happened.
+-  info: An informational message that might be nice to know.
+-  debug: Debugging information that can be useful to pinpoint where a problem is occurring.
 
 
 ### Test configuration
+
 Test configuration file ```/etc/nginx/nginx.conf``` with global directives for PID and quantity of worker processes:
 
 ```
@@ -158,6 +204,7 @@ $ nginx -t -c /etc/nginx/nginx.conf -g "pid /var/run/mynginx.pid; worker_process
 ```
 
 ### Configure HTTPS
+
 To configure an [HTTPS server](http://nginx.org/en/docs/http/configuring_https_servers.html), the **ssl parameter** must be enabled on listening sockets in the server block, and the locations of the server certificate and private key files should be specified.
 
 #### TLS/SSL
@@ -177,6 +224,7 @@ built with OpenSSL 1.0.1k-fips 8 Jan 2015
 ```
 
 2- create the ```etc/letsencrypt/cli.ini```. This allows to store some settings.
+
 ```
 rsa-key-size = 4096
 server = https://acme-v01.api.letsencrypt.org/directory
@@ -210,6 +258,7 @@ location /.well-known/acme-challenge/(.*) {
 ```
 
 5- run the below command for every server. Example for _mediawiki_:
+
 ```
 # letsencrypt --renew-by-default certonly --webroot --webroot-path /usr/share/mediawiki -d wiki.thetradinghall.com
 
@@ -220,8 +269,9 @@ IMPORTANT NOTES:
    certificate in the future, simply run Let's Encrypt again.
 ```
 
-6- write the ```/etc/nginx/ssl/ssl.conf```
-```
+6- write the `/etc/nginx/ssl/ssl.conf`
+
+```C
 server_tokens off;
 ssl_session_timeout 4h;
 ssl_session_cache shared:SSL:10m;
@@ -251,17 +301,20 @@ add the two lines regarding the path of the ssl certificate, then add an ```incl
 Visit [SSLabs test page](https://www.ssllabs.com/ssltest/index.html), enter your URL and wait for the test to complete.
 
 9- display content of _pem_ certificate:
-```
+
+```C
 $ openssl x509 -in /path/to/cert -text -noout
 ```
 
 ### letsencrypt systemd
+
 We use systemd service file to start the service, and timer files for to renew the
 certificate. Below is the settings for psqlstat.thetradinghll.com.
 
 
 #### start the service
-```
+
+```C
 /etc/systemd/system/letsencrypt.psql.service
 -------------------------------------------
 [Unit]
@@ -272,7 +325,8 @@ After=nginx.service
 [Service]
 ExecStart=/usr/bin/certbot certonly --webroot -w/storage/psqlReport -d psql.thetradinghall.com
 ```
-* NOTE
+
+** NOTE**
 
 You can add as many domains/subdomains in a single service file using the -w and -d
 options.
@@ -281,7 +335,8 @@ options.
 
 To test if everything is alright, you can run the following command and see the output: ```# certbot renew --dry-run```.
 If no errors, then run the following service twice a day.
-```
+
+```C
 /etc/systemd/system/letsencrypt.renewal.service
 --------------------------------------------
 [Unit]
@@ -291,7 +346,7 @@ Description=Renew Let's encrypt certificates
 ExecStart=/usr/bin/certbot renew --quiet
 ```
 
-```
+```C
 /etc/systemd/system/letsencrypt.renewal.timer
 ----------------------------------------------
 [Unit]
@@ -304,7 +359,8 @@ OnUnitActivateSec=12hours
 ## Nginx management
 
 Start and enable nginx
-```
+
+```C
 % sudo systemctl status nginx
 ● nginx.service - The nginx HTTP and reverse proxy server
    Loaded: loaded (/usr/lib/systemd/system/nginx.service; disabled; vendor preset: disabled)
@@ -328,7 +384,8 @@ May 08 16:00:03 poppy systemd[1]: Started The nginx HTTP and reverse proxy serve
 It allows nginx to compress files and deliver them to clients (e.g. browsers) that can handle compressed content which most modern browsers do.
 
 #### configuration file
-```
+
+```C
 /etc/nginx/conf.d/00-gzip.conf
 --------------------------------
 
@@ -344,13 +401,16 @@ gzip_buffers 16 8k;
 ```
 
 #### verify
+
 Install [Live http header](https://addons.mozilla.org/en-us/firefox/addon/live-http-headers/) plugin for Firefox and verify the _Accept-Encoding: gzip,deflate_ header is here.
 
 ### enable cache
+
 A web cache sits in between a client and an “origin server”, and saves copies of all the content it sees.
 
 #### configuration file
-```
+
+```C
 /etc/nginx/conf.d/00-cache.conf
 ----------------------------------
 
@@ -360,18 +420,83 @@ open_file_cache_min_uses 2;
 open_file_cache_errors on;
 ```
 
+## Clustering
 
+[Clustering](https://www.nginx.com/resources/glossary/clustering/) refers to connecting two or more computers together such that they look like a single (virtual) machine to clients. In general, this is achieved by placing a load balancer in front of the cluster to accept client requests and distribute them across the member nodes in the cluster. Clustering is a cost-effective way to improve a website or application’s performance, reliability, and scalability using commodity hardware.
+
+In the most common configuration, all servers in a cluster host the same content and run the same applications. In this case, simple load-balancing algorithms are sufficient; one of the simplest is [round robin](https://www.nginx.com/resources/glossary/round-robin-load-balancing/), in which requests are distributed sequentially across the nodes in the cluster.
+
+### Load balancing
+
+[Load balancing](http://nginx.org/en/docs/http/load_balancing.html) across multiple application instances is a commonly used technique for optimizing resource utilization, maximizing throughput, reducing latency, and ensuring fault-tolerant configurations. 
+
+## Deploy Nginx in a cluster with Rancher
+
+### Network
+
+Our first deployed [workload on Rancher](https://rancher.com/docs/rancher/v2.0/en/quick-start-guide/#deploy-a-workload) is Nginx.
+
+1. Create a new _namespace_ to regroup all apps regarding http. We call it **web-http**. It will hep us to differenciete later with some front end applications.
+
+2. Deploy a new workload on _two pods_, with **80** for _container port on every node_. Workload is called **mywebserver**.
+
+```C
+# kubectl -n web-http describe service mywebserver 
+Name:                     mywebserver
+Namespace:                web-http
+Labels:                   <none>
+Annotations:              field.cattle.io/targetWorkloadIds=["deployment:web-http:mywebserver"]
+                          targetWorkloadIdNoop=true
+Selector:                 workload.user.cattle.io/workloadselector=deployment-web-http-mywebserver
+Type:                     NodePort
+IP:                       10.43.154.211
+Port:                     tcp80  80/TCP
+TargetPort:               80/TCP
+NodePort:                 tcp80  32521/TCP
+Endpoints:                10.42.0.60:80,10.42.1.25:80
+Session Affinity:         None
+External Traffic Policy:  Cluster
+Events:                   <none>
+```
+
+**_NOTE_**:
+
+- a service _mywebserver_ has been created and is listed in the _service discovery_ page. The `10.43.154.211` IP is our _cluster IP_.
+
+- a random port of **32521** has been assigned to listen request. This port will stay the same as long as the app exists.
+
+- our nginx welcome page can be viewed with CLI
+
+```C
+$ curl http://10.52.11.199:32521
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+....
+```
+
+- or with browser at http://83.166.150.112:32521/ 
+
+### Configuration file
+
+
+## High availability
+
+NGINX can be configured into a [high‑availability cluster](https://www.nginx.com/products/nginx/high-availability/) to ensure application availability. The cluster consists of an active‑passive pair of NGINX instances: a master that actively processes traffic and a backup that monitors the health of the master, becoming active and taking over if the master fails.
 
 ## Ressources
-* [Install nginx and mariaDB on Fedora 21](http://www.itzgeek.com/how-tos/linux/fedora-how-tos/nginx-php-fpm-mariadb-on-fedora-21.html#axzz3ZevMvRm3)
-* [Nginx beginner guide](http://nginx.org/en/docs/beginners_guide.html)
-* [Mozilla ssl nginx configurator](https://mozilla.github.io/server-side-tls/ssl-config-generator/?server=nginx-1.10.1&openssl=1.0.1e&hsts=yes&profile=modern)
-* [Digital Ocean nginx how-to](https://www.digitalocean.com/community/tutorials/how-to-configure-the-nginx-web-server-on-a-virtual-private-server)
-* [Nginw with vhosts](http://publications.jbfavre.org/web/nginx-vhosts-automatiques-avec-SSL-et-authentification.en)
-* [Nginx on CentOS](http://www.rackspace.com/knowledge_center/article/centos-nginx-configuration)
-* [Archwiki: Nginx](https://wiki.archlinux.org/index.php/Nginx)
-* [Mozilla security: TLS](https://wiki.mozilla.org/Security/Server_Side_TLS)
-* [Raymii blog SSL tutorial](https://raymii.org/s/tutorials/Strong_SSL_Security_On_nginx.html)
-* [Caching Nginx](https://serversforhackers.com/nginx-caching/)
-* [Nginx configuration trics](https://github.com/scottjehl/server-configs-nginx/)
-* [](https://www.digitalocean.com/community/tutorials/understanding-nginx-http-proxying-load-balancing-buffering-and-caching)
+
+- [Install nginx and mariaDB on Fedora 21](http://www.itzgeek.com/how-tos/linux/fedora-how-tos/nginx-php-fpm-mariadb-on-fedora-21.html#axzz3ZevMvRm3)
+- [Nginx beginner guide](http://nginx.org/en/docs/beginners_guide.html)
+- [Mozilla ssl nginx configurator](https://mozilla.github.io/server-side-tls/ssl-config-generator/?server=nginx-1.10.1&openssl=1.0.1e&hsts=yes&profile=modern)
+- [Digital Ocean nginx how-to](https://www.digitalocean.com/community/tutorials/how-to-configure-the-nginx-web-server-on-a-virtual-private-server)
+- [Nginw with vhosts](http://publications.jbfavre.org/web/nginx-vhosts-automatiques-avec-SSL-et-authentification.en)
+- [Nginx on CentOS](http://www.rackspace.com/knowledge_center/article/centos-nginx-configuration)
+- [Archwiki: Nginx](https://wiki.archlinux.org/index.php/Nginx)
+- [Mozilla security: TLS](https://wiki.mozilla.org/Security/Server_Side_TLS)
+- [Raymii blog SSL tutorial](https://raymii.org/s/tutorials/Strong_SSL_Security_On_nginx.html)
+- [Caching Nginx](https://serversforhackers.com/nginx-caching/)
+- [Nginx configuration trics](https://github.com/scottjehl/server-configs-nginx/)
+- [Nginx http loadbalacing](https://www.digitalocean.com/community/tutorials/understanding-nginx-http-proxying-load-balancing-buffering-and-caching)
+- [Run Nginx on Kubernetes cluster](https://www.digitalocean.com/community/tutorials/how-to-run-nginx-in-a-docker-container-on-ubuntu-14-04)

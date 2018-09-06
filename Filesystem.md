@@ -1,4 +1,40 @@
-# enl.global filesystem #
+# filesystem #
+
+<!-- TOC -->
+
+- [filesystem](#filesystem)
+    - [System physical drives](#system-physical-drives)
+    - [Partition scheme](#partition-scheme)
+    - [Initial SSD drive set up](#initial-ssd-drive-set-up)
+        - [SSD memory cell clearing](#ssd-memory-cell-clearing)
+            - [Step 1 - Check if drive security is frozen](#step-1---check-if-drive-security-is-frozen)
+            - [Step 2 - Enable security](#step-2---enable-security)
+            - [Step 3 - Issue the ATA Secure Erase command](#step-3---issue-the-ata-secure-erase-command)
+    - [SSD partitioning](#ssd-partitioning)
+        - [Partition alignement](#partition-alignement)
+            - [Modern method - Using GPT](#modern-method---using-gpt)
+    - [HD partitioning](#hd-partitioning)
+    - [Make filesystem](#make-filesystem)
+        - [1- Bcache](#1--bcache)
+            - [Management](#management)
+        - [2 - Dmcrypt + LUKS](#2---dmcrypt--luks)
+            - [Configure LUKS partition](#configure-luks-partition)
+            - [Unlock/Mapp LUKS partition](#unlockmapp-luks-partition)
+        - [3- Make Btrfs on Luks encrypted sdd4](#3--make-btrfs-on-luks-encrypted-sdd4)
+        - [Make Btrfs on SSD partition sdb1](#make-btrfs-on-ssd-partition-sdb1)
+        - [Create subvolume](#create-subvolume)
+    - [Mount option](#mount-option)
+        - [SSD](#ssd)
+            - [TRIM](#trim)
+            - [Use of tmpfs](#use-of-tmpfs)
+            - [Disable CoW for Data Base](#disable-cow-for-data-base)
+    - [FSTAB](#fstab)
+        - [Btrfs](#btrfs)
+        - [SSD](#ssd-1)
+    - [Crypttab](#crypttab)
+    - [Resources](#resources)
+
+<!-- /TOC -->
 
 ## System physical drives ##
 * one `OCZ-VERTEX2 3.5` SSD 110 G : `/dev/sdb`
@@ -239,6 +275,13 @@ vdb                 vdb   252:16
 ```
 # mkfs.btrfs -f -L poppy-root /dev/sdb1
 ```
+
+**TIP**: to fill the partition:
+
+```
+# btrfs filesystem resize max /path/to/partition
+```
+
 ### Create subvolume ###
 ```
 # mkdir /mnt/btrfs

@@ -2,6 +2,19 @@
 
 The whole setup will be managed by **systemd-networkd**. A bridge will be created on host, with a virtual bridge for container attached to it. Fixed IP
 
+
+<!-- TOC -->
+
+- [Network](#network)
+    - [Network on host](#network-on-host)
+    - [Network on container](#network-on-container)
+        - [hostname, domainname](#hostname-domainname)
+    - [Boot container with bridge](#boot-container-with-bridge)
+    - [Start the bridge before the container](#start-the-bridge-before-the-container)
+    - [Ressources](#ressources)
+
+<!-- /TOC -->
+
 ## Network on host
 create these files:
 

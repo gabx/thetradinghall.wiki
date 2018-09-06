@@ -1,10 +1,14 @@
 # Container setup
 
+
 ## Environment variables
+
 These variables can be set locally in one of your startup script, in ```~/.config/profile``` (sourced at login) or system wide in ```/etc/profile.d/custom.sh```. Editing this last file is the preferred way to set environment variables rather than editing ```/etc/profile```.
 
 ### Default variables
+
 These are defined in ```/etc/profile.d/custom.sh```. To override them, use your home profile.
+
 ```
 /etc/profile.d/custom-profile.sh
 ----------------------------------------------
@@ -35,6 +39,7 @@ export GEM_HOME=$(ruby -e 'print Gem.user_dir')
 ```
 
 List systemd environment variables:
+
 ```
 # systemctl show-environment
 ```
@@ -102,6 +107,7 @@ fi
 ```
 
 #### Colors
+
 To enable colors, you need to add these lines in one of your startup script or profile:
 ```
 test "SSH_CONNECTION" && export TERM=xterm
@@ -115,6 +121,7 @@ For those of you running locally urxt, you may have a broken _backspace_. Please
 
 
 ## Filesystem
+
 Please refer to [Wiki Filesystem](https://github.com/SlackEnlightened/enl-global/wiki/Filesystem) for global setup.
 
 Systemd has native support for mounts (man systemd.mount). In fact systemd reads /etc/fstab, uses it to generate mount units, and mount the filesystems itself. Container ```/etc/fstab``` does not exists, thus the need to to create mount units by hand for our ```/etc, /var, /storage```. All mount files are based on same principles.
@@ -139,12 +146,15 @@ WantedBy=local-fs.target
 ```
 
 ### CCACHE
+
 Use ccache is set to 1 with ccache directory in ```/storage/.ccache```
 
 ### Partitions
+
 two extra partitions are created: **/db, /storage**
 
 #### Storage
+
 This directory is for placing everything you want and will save place in /. The directory is open to any wheel members:
 ```
 $ ls -al /
@@ -162,6 +172,7 @@ A download directory has been created in /storage, as a _backup_vrac_. This last
 Please refer to [Wiki Networking](Networking) for global setup.
 
 ### DNS
+
 No DNS server has been deployed on poppy. Hurricane Electric is our free DNS provider. Here are the settings and **A** records:
 ```
 Raw AXFR output
@@ -207,6 +218,7 @@ phppgadmin.thetradinghall.com	86400	IN	A	212.147.52.214
 
 
 ### Local variables
+
 The ```/etc/sysconfig/``` directory is a location for configuration files and scripts.
 
 Set hostname:
@@ -242,6 +254,7 @@ Cockpit     :9090
 ```
 
 ### iptables
+
 iptables specific rules are done in the server. In Fedora, iptable rules are in ```/etc/sysconfig/iptables```. iptables are started and enabled via ```systemd iptables```.
 
 
@@ -497,6 +510,7 @@ May 04 12:09:44 poppy sshd[30]: Server listening on :: port XXXX.
 _**NOTE**_: for security purpose, _telnet, rlogin, rsh and vsftpd_ are not installed on the server.
 
 #### /etc/ssh/sshd_config
+
 * users autorized to ssh are listed in ```AllowUsers  user1 user2```
 * Permit root login has been set to **NO**
 * banner is in ```/etc/ssh/banner```

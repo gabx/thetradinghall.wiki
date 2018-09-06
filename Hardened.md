@@ -1,6 +1,109 @@
+
+
 # Hardened
+<!-- TOC -->
 
+- [Hardened](#hardened)
+    - [SELINUX](#selinux)
+        - [Installing SELinux Packages](#installing-selinux-packages)
+        - [Display current selinux status](#display-current-selinux-status)
+    - [SELinux principles](#selinux-principles)
+        - [Security context](#security-context)
+            - [User field](#user-field)
+            - [Role field](#role-field)
+            - [Type field](#type-field)
+            - [Example](#example)
+    - [Manipulating SELinux user information](#manipulating-selinux-user-information)
+        - [Role-Based Access Control (RBAC)](#role-based-access-control-rbac)
+        - [Semanage login](#semanage-login)
+            - [A few examples](#a-few-examples)
+            - [The sudo Transition and SELinux Roles](#the-sudo-transition-and-selinux-roles)
+        - [Configuration](#configuration)
+        - [OS commands](#os-commands)
+            - [semanage context for file & directory](#semanage-context-for-file--directory)
+            - [See the context:](#see-the-context)
+            - [Modify context temporary](#modify-context-temporary)
+            - [Modify context persistently](#modify-context-persistently)
+            - [Allowing Access to a Port](#allowing-access-to-a-port)
+            - [SELinux Booleans](#selinux-booleans)
+        - [Logs and policy rules](#logs-and-policy-rules)
+            - [Disecting the AVC denial](#disecting-the-avc-denial)
+            - [Other tools](#other-tools)
+                - [ausearch](#ausearch)
+                - [Sealert](#sealert)
+    - [Troubleshoot](#troubleshoot)
+        - [test the process without SELinux](#test-the-process-without-selinux)
+        - [find error](#find-error)
+        - [Rsync and Selinux](#rsync-and-selinux)
+            - [Keep attributes whith rsync](#keep-attributes-whith-rsync)
+            - [list of booleans](#list-of-booleans)
+        - [Switch to permissive](#switch-to-permissive)
+    - [Cryptography](#cryptography)
+        - [Diffie-Hellman](#diffie-hellman)
+            - [Diffie-Hellman in SSL/TLS](#diffie-hellman-in-ssltls)
+            - [Generate a Strong, Unique Diffie Hellman Group](#generate-a-strong-unique-diffie-hellman-group)
+            - [Safe Cipher Suites for Nginx](#safe-cipher-suites-for-nginx)
+            - [Specify the Diffie Hellman parameters](#specify-the-diffie-hellman-parameters)
+    - [Iptables](#iptables)
+        - [Chains](#chains)
+        - [Tables](#tables)
+        - [Drop and Reject](#drop-and-reject)
+        - [Target](#target)
+            - [Target Meanings](#target-meanings)
+        - [States](#states)
+        - [Editing rules](#editing-rules)
+            - [Very basic rules](#very-basic-rules)
+                - [Explanation](#explanation)
+            - [Creating necessary chains](#creating-necessary-chains)
+            - [More complex rules](#more-complex-rules)
+            - [Anti-DDoS Rules with the mangle table and the PREROUTING chain](#anti-ddos-rules-with-the-mangle-table-and-the-prerouting-chain)
+    - [Partition](#partition)
+        - [Journaled quotas](#journaled-quotas)
+            - [Enabling](#enabling)
+            - [Configuring](#configuring)
+    - [System settings](#system-settings)
+    - [Server certificates](#server-certificates)
+        - [Types of certificates](#types-of-certificates)
+        - [Request validation](#request-validation)
+    - [Linux kernel](#linux-kernel)
+        - [Kernel hardening](#kernel-hardening)
+        - [Grsecurity](#grsecurity)
+    - [Network](#network)
+    - [fail2ban](#fail2ban)
+    - [SSHguard](#sshguard)
+    - [System maintenance](#system-maintenance)
+    - [Public Key Infrastructure](#public-key-infrastructure)
+        - [Glossary](#glossary)
+        - [Digital signature](#digital-signature)
+            - [Create the intermediate pair](#create-the-intermediate-pair)
+            - [Sign Email client certificates](#sign-email-client-certificates)
+    - [DDoS attacks](#ddos-attacks)
+        - [Limiting the Rate of Requests](#limiting-the-rate-of-requests)
+    - [kernel parameters](#kernel-parameters)
+        - [TCP/IP stack hardening](#tcpip-stack-hardening)
+    - [OSSEC](#ossec)
+        - [Configuration](#configuration-1)
+            - [Test email sending](#test-email-sending)
+            - [Find SMTP server](#find-smtp-server)
+    - [Disable Uncommon Protocols](#disable-uncommon-protocols)
+    - [Linux commands to monitor traffic](#linux-commands-to-monitor-traffic)
+    - [LKRG kernel module](#lkrg-kernel-module)
+    - [Rsyslog](#rsyslog)
+        - [Configuration](#configuration-2)
+            - [Rsync and SELinux](#rsync-and-selinux)
+            - [Server side](#server-side)
+            - [Systemd-journald](#systemd-journald)
+            - [Remote host](#remote-host)
+            - [Encrypt logs](#encrypt-logs)
+    - [Snort](#snort)
+    - [Xinetd](#xinetd)
+    - [Libcap-ng](#libcap-ng)
+    - [Openscap](#openscap)
+    - [R-digest](#r-digest)
+    - [Fips](#fips)
+    - [Ressources](#ressources)
 
+<!-- /TOC -->
 
 ## SELINUX
 
@@ -25,7 +128,7 @@ A number of packages are used in SELinux. Here is a list for Red Hat-based distr
 
 ### Display current selinux status
 
-* The _setenforce_ command may be used to switch between Enforcing and Permissive modes on the fly but note that these changes do not persist through a system reboot.
+* The *setenforce* command may be used to switch between Enforcing and Permissive modes on the fly but note that these changes do not persist through a system reboot.
 
 ```
 # sestatus  
@@ -44,17 +147,17 @@ Max kernel policy version:      31
 Enforcing
 ```
 
-To make changes persistent through a system reboot, edit the **SELINUX=** line in  ```/etc/selinux/config```  for either _enforcing_, _permissive_, or _disabled_. 
+To make changes persistent through a system reboot, edit the **SELINUX=** line in  ```/etc/selinux/config```  for either *enforcing, permissive, disabled*. 
 
 ## SELinux principles
 
 ### Security context
 
-A _**security context**_, or security label, is the mechanism used by SELinux to classify resources, such as processes and files, on a SELinux-enabled system. This context allows SELinux to enforce rules for how and by whom a given resource should be accessed. _A security context is typically shown as a string consisting of three or four words_. Each word specifies a different component of the security context, namely the user, role, type, and level of that file or process. Each word is separated by a colon.
+A _**security context**_, or security label, is the mechanism used by SELinux to classify resources, such as processes and files, on a SELinux-enabled system. This context allows SELinux to enforce rules for how and by whom a given resource should be accessed. *A security context is typically shown as a string consisting of three or four words*. Each word specifies a different component of the security context, namely the user, role, type, and level of that file or process. Each word is separated by a colon.
 
-The security context for files is stored in the form of an extended file attribute. A file's security context may be viewed using _ls_ with the -Z option. It may be modified using _chcon_, whose syntax is intentionally similar to chmod. 
+The security context for files is stored in the form of an extended file attribute. A file's security context may be viewed using *ls* with the -Z option. It may be modified using *chcon*, whose syntax is intentionally similar to chmod. 
 
-_**A file's security context is associated with the file's inode and not the location or directory; this ensures that security contexts will remain the same regardless of whether a file is moved or renamed.**_
+***A file's security context is associated with the file's inode and not the location or directory; this ensures that security contexts will remain the same regardless of whether a file is moved or renamed.***
 
 The security context is comprised of four fields: user, role, type, and level. All fields are required, except for the level. 
 
@@ -83,15 +186,19 @@ drwxr-xr-x. 5 root root  system_u:object_r:home_root_t:s0         4.0K Feb  5 15
 semanage fcontext -a -t etc_t -s system_u /etc/freetds.conf.new
 
 
+
+
+## Manipulating SELinux user information
+
 ### Role-Based Access Control (RBAC)
 
 [Role-based access control (RBAC)](https://wiki.gentoo.org/wiki/SELinux/Role-based_access_control) is an approach to restricting system access to authorized users.  Because a role depends on the SELinux user, and a Linux user is mapped to a SELinux user, assigning roles begins with mapping a Linux user to a SELinux user. 
 
 
-#### Manipulating SELinux user information
-
 Following [this tutorial](https://www.digitalocean.com/community/tutorials/an-introduction-to-selinux-on-centos-7-part-3-users) we will see how to fine-tune user access.
 
+
+### Semanage login
 
 To manage login mappings, we use the _semanage login_ set of commands. 
 
@@ -127,8 +234,13 @@ root                 unconfined_u         s0-s0:c0.c1023       *
 
 **system_u**: This user is meant for running system services and not to be mapped to regular user accounts.
 
+#### A few examples
 
-* Modify mapping for _root_ to be mapped with root user:
+```
+ # semanage login -m -s unconfined_u --range s0-s0:c0.c1023 root
+```
+
+* Modify mapping for *root* to be mapped with root user:
 
 ```
 root # semanage login -m -s root root
@@ -140,13 +252,16 @@ gabx                 unconfined_u         s0      	       *
 root                 root                 s0                   *
 ```
 
+***NOTE***: don't forget to run ```# restorecon -RF /home/MyUser``` after any change.
+
+
 When an admin would like to do system administration tasks they should switch to the sysadm_r role using the -r flag in sudo, 
 
 ```
 $ sudo -r sysadm_r -i
 ```
 
-This can be automated by adding a configuration file under ```/etc/sudoers.d/```, to map the user to a default admin role.
+This can be automated by adding a configuration file under ```/etc/sudoers.d/```, to map the user to a default admin role. This file must name same as the linux user name.
 
 ```
 %wheel  ALL=(ALL)       TYPE=sysadm_t   ROLE=sysadm_r   ALL
@@ -209,7 +324,7 @@ As shown in [Fedora documentation](https://docs-old.fedoraproject.org/en-US/Fedo
 
 **Strict policy** is a system where everything is denied by default and must specify allow rules to grant privilege.
 
-**Targeted policy** (default in fedora) is a system where processes by default are unconfined.By default user processes run in _unconfined_ _ and system processes run in _initrc_t _.
+**Targeted policy** (default in fedora) is a system where processes by default are unconfined. By default user processes run in *unconfined* and system processes run in *initrc_t*.
 
 All the magic of selinux starts in the ```/etc/selinux/config``` file. Default is:
 
@@ -245,6 +360,8 @@ When using targeted policy, changes are written to files located in the ```/etc/
 # restorecon
 ```
 
+**TIP**: when copying files or directories, add option to keep SELinux contextes ```$ cp --preserve=context ...```
+
 #### Modify context temporary
 
 The context changes remain until the file is relabeled
@@ -255,6 +372,7 @@ Change SELinux role for a file: ```# chcon --role <SELinux role> <filename>```
 
 Change SELinux type for a file: ```# chcon --type <SELinux types> <filename>```
 
+**TIP** use -R for a whole directory
 
 #### Modify context persistently
 
@@ -262,8 +380,9 @@ We apply the command ```semanage fcontext -a --seuser (--type) <SELinux user (ty
 
 * Modify context to all elements of a directory
 
+
 ```
-# semanage fcontext -a -t options directory-path/dir(/.*)?
+# semanage fcontext -a -t options "directory-path/dir(/.*)?"
 # restorecon -R -v directory-path/dir
 # ls -aZ directory-path/dir
 ```
@@ -273,10 +392,45 @@ or
 # chcon -R -t ssh_home_t .ssh
 ```
 
+* Example
 
-##### Allowing Access to a Port
+The below example has been done following [this stackexchange post](https://unix.stackexchange.com/questions/297701/how-to-label-a-newly-created-file-with-system-u)
 
-By default, the SELinux policy will only allow services access to recognized ports associated with those services.
+We want to change user context to *system_u* 
+ for this file:
+
+```
+# ls -alZ /run
+srw-rw----.  1 root           docker         system_u:object_r:container_var_run_t:s0         0 Mar  1 12:09 docker.sock=
+```
+
+```
+# semanage fcontext -m -t container_var_run_t -s system_u /var/run/docker.sock
+```
+
+
+**NOTE**: 
+- for a whole directory, use ```"Path/To/MyDir(/.*)?"```
+- use **-a** instead of **-m** when you add a new context
+
+
+Then verify in ```/etc/selinux/targeted/contexts/files/file_contexts.local``` you can see the above line. If yes, your command has been taken into account. Thus run:
+
+```
+# restorecon -vF /var/run/docker.sock
+Relabeled /var/run/docker.sock from ... to ...
+```
+
+
+#### Allowing Access to a Port
+
+By default, the SELinux policy will only allow services access to recognized ports associated with those services. This [service name table](https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=docker) gives port number for a specific service.
+
+* list ports
+
+```
+# semanage port -l
+```
 
 Add http port 81:
 
@@ -284,7 +438,7 @@ Add http port 81:
 # semanage port -a -t http_port_t -p tcp 81 
 ```
 
-##### SELinux Booleans
+#### SELinux Booleans
 
 List all available booleans on the system:
 
@@ -296,6 +450,8 @@ and ```getsebool -a``` list them with their actual setting. See [this Centos wik
 
 
 ### Logs and policy rules
+
+SELinux is able to log *everything*. 
 
 SELinux log is  ```/var/log/audit/audit.log```. We use the _audit2allow_ and _audit2why_ commands to get a human readable output.
 
@@ -311,12 +467,102 @@ audit2why - translates SELinux audit messages into a description of why the acce
 Generate a report of alerts:
 
 ```
-# sealert -a /var/log/audit/audit.log  
+# sealert -a /var/log/audit/audit.log > MyReport.txt
+```
+#### Disecting the AVC denial
+
+
+#### Other tools
+
+##### ausearch
+
+```
+#ausearch -m avc --start recent
 ```
 
+##### Sealert
 
+Example:
 
+```
+$ journalctl | grep selinux
+......
+715909:Mar 02 18:38:24 dahlia setroubleshoot[21219]: SELinux is preventing su from bind access on the netlink_selinux_socket Unknown. For complete SELinux messages run: sealert -l 35dd962d-158f-4a30-b398-e89dbb0deae6
+.....
+```
 
+```
+# sealert -l 35dd962d-158f-4a30-b398-e89dbb0deae6
+```
+
+## Troubleshoot
+
+### test the process without SELinux
+As described in [this fedora article](https://fedoramagazine.org/troubleshooting-selinux/), a quick and good way to see if SELinux is the culprit of an error is this one:
+
+```
+# setenforce 0
+```
+
+and try the process again, in another terminal if needed. See if the error persists. Then run ```setenforce 1``` to return to enforcing mode. 
+
+### find error
+
+Run the following command to find errors in the last 10 minutes.
+
+```
+# ausearch -m AVC,USER_AVC,SELINUX_ERR -ts recent
+``` 
+
+### Rsync and Selinux
+
+#### Keep attributes whith rsync
+
+When using rsync to backup and restore, use the following options to keep SELinux contexts:
+
+```
+# rsync -AX ...
+```
+
+#### list of booleans 
+
+```C
+# getsebool -a | grep rsync
+188:postgresql_can_rsync --> off
+202:rsync_anon_write --> off
+203:rsync_client --> off
+204:rsync_export_all_ro --> off
+205:rsync_full_access --> off
+```
+
+allow rsync to export any files/directories read only, you must turn on the rsync_export_all_ro boolean:
+`setsebool -P rsync_export_all_ro 1`
+
+allow rsync to have a rw access of all the files (except security files):
+`setsebool -P rsync_full_access 1`
+
+After the changes, then:
+
+```C
+# getsebool -a | grep rsyn        
+188:postgresql_can_rsync --> off
+202:rsync_anon_write --> off
+203:rsync_client --> off
+204:rsync_export_all_ro --> on
+205:rsync_full_access --> on
+```
+
+### Switch to permissive
+
+You’re using SELinux in enforcing mode. The enforcing mode is the normal and expected way to run Fedora. If you’ve disabled SELinux, you’ll need to enable it. Edit the ```/etc/sysconfig/selinux``` file to set **SELINUX=permissive**. Using permissive mode first ensures that any radical problems can still be fixed automatically by the following commands. Then do the following:
+
+    # fixfiles -F onboot
+
+reboot
+
+Once the machine has rebooted, you can switch to enforcing mode:
+
+    sudo setenforce 1
 
 ## Cryptography
 
@@ -358,10 +604,11 @@ ssl_dhparam  /etc/pki/tls/certs/dhparams.pem;
 
 
 ## Iptables
+
 In most common use cases will only use two of these: **filter** and **nat**. Tables consist of chains, which are lists of rules which are followed in order. The default table, **filter**, contains three built-in chains: INPUT, OUTPUT and FORWARD which are activated at different points of the packet filtering process. The nat table includes PREROUTING, POSTROUTING, and OUTPUT chains.
 
-**iptables** are managed by a systemd service _iptables_. Using this service needs to disable the default _firewall.d_ service.
-On fedora, one has to install _iptables-services_ package for the systemd files and disable _firewalld_.
+**iptables** are managed by a systemd service *iptables*
+On fedora, one has to install *iptables-services* package for the systemd files and disable *firewalld*.
 
 ```
 # systemctl mask firewalld.service
@@ -372,6 +619,12 @@ To check open ports, run:
 
 ```
 # netstat -antp
+```
+
+**TIP**: start with an empty table like this:
+```
+# touch /etc/sysconfig/empty_rules
+# iptables-restore < /etc/sysconfig/empty_rules 
 ```
 
 ### Chains
@@ -386,41 +639,73 @@ the default chains is used when packets send through another interface. Usually 
 
 There are filter, raw, mangle and security tables. Filter is the default one when passing commands.
 
-Raw is used only for configuring packets so that they are exempt from connection tracking.
+-Raw is used only for configuring packets so that they are exempt from connection tracking.
 
-Filter is the default table, and is where all the actions typically associated with a firewall take place.
+-Filter is the default table, and is where all the actions typically associated with a firewall take place.
 
-Nat is used for network address translation (e.g. port forwarding).
+-Nat is used for network address translation (e.g. port forwarding).
 
-Mangle is used for specialized packet alterations.
+-Mangle is used for specialized packet alterations.
 
-Security is used for Mandatory Access Control networking.
+-Security is used for Mandatory Access Control networking.
 
 Read this [article](https://www.digitalocean.com/community/tutorials/a-deep-dive-into-iptables-and-netfilter-architecture) for more details.
 
 
+### Drop and Reject
+
+*As a general rule, use REJECT when you want the other end to know the port is unreachable' use DROP for connections to hosts you don't want people to see.*
+
+
+The difference is that the REJECT target sends a reject response to the source, while the DROP target sends nothing. DROP does nothing at all with the packet. It does not get forwarded to a host, it does not get answered. The manpage of IPtables says it drops the packet on the floor, i.e. it does nothing with the packet.
+
+REJECT differs to DROP that it does send a packet back, but the answer is as if a server is located on the IP, but does not have the port in a listening state. IPtables will sent a RST/ACK in case of TCP or with UDP an ICMP destination port unreachable. 
+
+
+Usually, you want to ignore probes from attackers to certain ports, by which I mean you do not want to send back 'connection refused'. 'Connection refused' means: 'there is a server here', and possibly gives away more information, whereas dropping a packet doesn't give away clues about software versions, possible vulnerabilities or even the fact that a server is listening at you IP.
+
+If you're trying to hide the fact that a port is open, you should mimic the behavior that would occur if the port was not open:
+
+    TCP: -p tcp -j REJECT --reject-with tcp-reset
+    UDP: -p udp -j REJECT --reject-with icmp-port-unreachable
+
+
+
 ### Target
-Target Meanings
+
+#### Target Meanings
 
 1. the target ACCEPT means allow packet.
 2. the target REJECT means to drop the packet and send an error message to remote host.
 3. the target DROP means drop the packet and do not send an error message to remote host or sending host.
 
+### States
+
+There are three states for our traffic:
+
+NEW, ESTABLISHED, RELATED.
+
+[This article](http://www.kossboss.com/?p=2665) explains the meaning of each one.
+
 ### Editing rules
-Rules are written in the configuration file ```/etc/sysconfig/iptables```. Rules can be added either by appending a rule to a chain or inserting them at a specific position on the chain.
-Uses the **-I** option for insertion, **-A** to append, **-R** to replace (iptables -R INPUT 9: here we replace _line 9_ rule). Using a rule with the insertion option will add it to the beginning of a chain and will be applied first. To indicate a specific placement in the chain, you may also use a number with the **-I** option.
-
-_**NOTE**_: 
-* Because iptables processes rules in linear order, from top to bottom within a chain, it is advised to put frequently-hit rules near the start of the chain.
-* When editing manually iptables, then run the following command to apply the new edits:
-
-```
-# iptables-restore < /etc/sysconfig/iptables
-```
 
 **we have to set the default policy for the INPUT chain to DROP in case something somehow slips by our rules. Dropping all traffic and specifying what is allowed is the best way to make a secure firewall**
 
-**TIPS**: when working remotly, and to avoid being blocked outside the server by a bad rule, best is to run
+
+Rules are written in the configuration file ```/etc/sysconfig/iptables```. Rules can be added either by appending a rule to a chain or inserting them at a specific position on the chain.
+
+For practical reasons, we store various iptables named according their complexity. The current one is ```/etc/sysconfig/iptables```. Then we have:
+- ```/etc/sysconfig/iptables.basic``` which is a basic one
+- ```/etc/sysconfig/iptables.statefull``` which is rather similar as the one described in the [Arch stateful firewall wiki](https://wiki.archlinux.org/index.php/Simple_stateful_firewall)
+- ```/etc/sysconfig/iptables.complex``` which is nearly a work in progress with lots of hardening tricks.
+
+Uses the **-I** option for insertion, **-A** to append, **-R** to replace (iptables -R INPUT 9: here we replace *line 9* rule). Using a rule with the insertion option will add it to the beginning of a chain and will be applied first. To indicate a specific placement in the chain, you may also use a number with the **-I** option.
+
+***TIPS***: 
+- Because iptables processes rules in linear order, from top to bottom within a chain, it is advised to put frequently-hit rules near the start of the chain.
+
+
+- when working remotely, and to avoid being blocked outside the server by a bad rule, best is to run
 the command ```iptables-apply -t 45 /etc/sysconfig/iptables```. If you don't answer yes after 45 seconds (which is the case when the connection drops), the new rule(s) won't apply.
 
 
@@ -440,6 +725,13 @@ Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
  pkts bytes target     prot opt in     out     source               destination
 
 ```
+
+When editing manually iptables, run the following command to apply the new edits:
+
+```
+# iptables-restore < /etc/sysconfig/iptables
+```
+
 Then, step by step, we will add basic rules. Working remotely, we want to avoid being logged off the machine with no more access!
 
 #### Very basic rules
@@ -637,7 +929,6 @@ iptables -A TCP_ADMIN -p tcp -s <MY IP> --dport 873 -m state --state NEW,ESTABLI
 
 
 
-
 ## Partition ##
 * Any directory tree a user should be able to write to (e.g. /home, /tmp) should be on a separate partition and use disk quotas.
 * For extra security, static data can be put on a separate partition that is mounted read-only.
@@ -698,7 +989,13 @@ These are logically the same as OV except the requirements that must be met when
 ### Request validation
 
 ## Linux kernel
+
+### Kernel hardening
+
+Use [this kernel config](http://kernsec.org/wiki/index.php/Kernel_Self_Protection_Project/Recommended_Settings) to build a secure kernel.
+
 ### Grsecurity ##
+
 All tmp files should be placed under some user-owned private subdirectory in /tmp/. Use the /tmp/user.$USER/ name.chmod 700
 * it fixes a problem where hardened kernels (like grsecurity) disallow programs from running binaries that are placed in directories writeable but someone else then user.
 
@@ -714,7 +1011,7 @@ All tmp files should be placed under some user-owned private subdirectory in /tm
 The server itself knows nothing about the configuration files. Thus, at start-up, the server is in a "default" state in which no jails are defined. **fail2ban-client** is the frontend of Fail2ban. It connects to the server socket file and sends commands in order to configure and operate the server.
 
 Fail2ban main configuration file is ```/etc/fail2ban/jail.conf``` and contains the declaration of your jails.
-DO NOT edite this file, instead, create local configuration files at ```/etc/fail2ban/jail.d/jail.local```. Every _.conf_ file can be overridden with a file named _.local_. The _.conf_ file is read first, then _.local_, with later settings overriding earlier ones.
+DO NOT edite this file, instead, create local configuration files at ```/etc/fail2ban/jail.d/jail.local```. Every *.conf* file can be overridden with a file named *.local*. The *.conf* file is read first, then *.local*, with later settings overriding earlier ones.
 
 See main settings:
 ```
@@ -728,25 +1025,40 @@ See main settings:
 
 ## SSHguard
 
-As there is no Fedora package, build and install is based on [this article](https://www.ctrl.blog/entry/how-to-sshguard-firewalld).
-Settings have been made following [Arch wiki](https://wiki.archlinux.org/index.php/Sshguard). SSHguard can work with many firewall backend. We
+As there is no Fedora package, we can:
+
+- build and install is based on [this article](https://www.ctrl.blog/entry/how-to-sshguard-firewalld).
+- download a *.rpm* package [from here](https://centos.pkgs.org/7/lux/sshguard-2.1.0-1.el7.lux.x86_64.rpm.html
+)
+Settings have been made following [Arch wiki](https://wiki.archlinux.org/index.php/Sshguard) and the above mentioned [website](https://www.ctrl.blog/entry/how-to-sshguard-firewalld). SSHguard can work with many firewall backend. We
 choose _iptables_.
 
 The main configuration required is creating a chain named sshguard, where sshguard automatically inserts rules to drop packets coming from bad hosts.
 
-please refer to [this article](https://www.sshguard.net/docs/setup/#netfilter-iptables) for iptables writing.
+Please refer to [this article](https://www.sshguard.net/docs/setup/#netfilter-iptables) for iptables writing.
 
 To see what's happening behind SSHguard, run:
 ```
-# LANG=C /usr/bin/journalctl -afb -p info -n100 -o cat
+# LANG=C journalctl -afb -p info -n100 -o cat
+$ journalctl -afb -p info SYSLOG_FACILITY=4 SYSLOG_FACILITY=10
+```
+
+List banned IP:
+```
+# iptables --list SSHGUARD --line-numbers --numeric 
+```
+
+Unban:
+```
+# iptables --delete sshguard line-number
 ```
 
 ## System maintenance
 
 *  Password Expiration of User
 
-```
-# chage -M 60 -w 7 User <<---- expires in 60 days with 7 days before warning
+```C
+# chage -M 90 -W 10 User <<---- expires in 70 days with 10 days before warning
 # chage -l User <<----- list setings for User
 ```
 
@@ -754,7 +1066,7 @@ To see what's happening behind SSHguard, run:
 
 [**PKI**](https://en.wikipedia.org/wiki/Public_key_infrastructure) is a set of roles, policies, and procedures needed to create, manage, distribute, use, store, and revoke digital certificates[1] and manage public-key encryption
 
-TTH design is a _three tier_ structure hierarchy:
+TTH design is a *three tier* structure hierarchy:
 
 Root CA ----> Intermediate CA -----> Signing CA
 
@@ -789,7 +1101,7 @@ A file generated with a private key. A CSR can be sent to a CA to request to be 
 
 A specification governing the format and usage of certificates.
 
-_**Best practice**_:
+***Best practice***:
 
 * use two two distinct keys, one for signing and one for encryption
 * use two openssl config files: one for CSR and one for CA
@@ -811,9 +1123,9 @@ In cryptography, [PKCS #12](https://en.wikipedia.org/wiki/PKCS_12) defines an ar
 
 An intermediate certificate authority (CA) is an entity that can sign certificates on behalf of the root CA. The root CA signs the intermediate certificate, forming a chain of trust.
 
-We will use the the pair root CA cert and key created by Let's encrypt for thetradinghall.com. The private key, _privkey1.pem_, is placed inside ```/storage/development/private``` and the certificate, _cert1.pem_, inside directory ```/storage/development/certs```.
+We will use the the pair root CA cert and key created by Let's encrypt for thetradinghall.com. The private key, *privkey1.pem*, is placed inside ```/storage/development/private``` and the certificate, *cert1.pem*, inside directory ```/storage/development/certs```.
 
-This consists of the root key and root certificate. _This pair forms the identity of your CA_. Typically, the root CA does not sign server or client certificates directly. The root CA is only ever used to create one or more intermediate CAs, which are trusted by the root CA to sign certificates on their behalf. This is best practice. It allows the root key to be kept offline and unused as much as possible, as any compromise of the root key is disastrous.
+This consists of the root key and root certificate. *This pair forms the identity of your CA*. Typically, the root CA does not sign server or client certificates directly. The root CA is only ever used to create one or more intermediate CAs, which are trusted by the root CA to sign certificates on their behalf. This is best practice. It allows the root key to be kept offline and unused as much as possible, as any compromise of the root key is disastrous.
 
 
 1- Create the directory structure. The index.txt and serial files act as a flat file database to keep track of signed certificates.
@@ -1008,6 +1320,14 @@ echo "install rds /bin/false" > /etc/modprobe.d/rds.conf
 echo "install tipc /bin/false" > /etc/modprobe.d/tipc.conf
 ```
 
+## Linux commands to monitor traffic
+
+
+* monitor ssh
+
+```
+netstat -ano|grep <PORT>|grep ESTABLISHED
+```
 
 ## LKRG kernel module
 
@@ -1033,7 +1353,7 @@ In our case, the machine will be a server (collect and send logs) and a client (
 
 #### Systemd-journald
 
-There is no longer a default forward from _systemd-journal_ to a running syslog daemon - so in order to gather system logs you either have to _turn journald Forward Feature on_ **or** _use the imjournal module_ of rsyslog go gather the logs by importing it from the systemd journald. 
+There is no longer a default forward from *systemd-journal* to a running syslog daemon - so in order to gather system logs you either have to *turn journald Forward Feature on* **or** *use the imjournal module* of rsyslog go gather the logs by importing it from the systemd journald. 
 
 
 Here we use first solution:
@@ -1069,7 +1389,9 @@ syslogd_port_t                 udp      514
 
 http://www.rsyslog.com/doc/v8-stable/tutorials/tls_cert_summary.html
 
+## Snort
 
+[Snort](https://www.snort.org) is a DevOps tool for security. An open source intrusion prevention system, Snort is capable of real-time traffic analysis and packet logging. Snort boasts more than 500,000 registered users and has been downloaded more than 5 million times, making it the most widely deployed intrusion prevention system in the world.
 
 ## Xinetd
 
@@ -1104,9 +1426,15 @@ http://www.rsyslog.com/doc/v8-stable/tutorials/tls_cert_summary.html
 * [user defined chains](https://ruleant.blogspot.ch/2011/04/less-complex-firewall-configuration.html)
 * [security hardening Cent OS 7](https://highon.coffee/blog/security-harden-centos-7/)
 * [log and drop packets](https://www.thegeekstuff.com/2012/08/iptables-log-packets/)
+* [Iptables Ddos protection](https://javapipe.com/ddos/blog/iptables-ddos-protection/)
 * [Arch wiki: sysctl](https://wiki.archlinux.org/index.php/Sysctl)
 * [Fedora wiki: SELinux](https://fedoraproject.org/wiki/SELinux)
+* [Fedora SELinux FAQ](https://fedoraproject.org/wiki/SELinux_FAQ)
 * [CentOS wiki. SELinux](https://wiki.centos.org/HowTos/SELinux)
+* [troubleshoot SELinux in CLI](https://access.redhat.com/articles/2191331)
+* [gentto SELinux users](https://wiki.gentoo.org/wiki/SELinux/Users_and_logins)
 * [Digital ocean: introduction to SELinux](https://www.digitalocean.com/community/tutorials/an-introduction-to-selinux-on-centos-7-part-1-basic-concepts)
 * [RHEL 5: SELinux presentation](http://people.redhat.com/dwalsh/SELinux/Presentations/ManageRHEL5.pdf)
 * [Howto forge: setup rsyslog](https://www.howtoforge.com/tutorial/how-to-setup-rsyslog-for-centralized-management-server/)
+* [SELinux policy guide](https://opensource.com/business/13/11/selinux-policy-guide)
+* [SELinux vs Apparmor installation guide](https://ritcsec.wordpress.com/2016/11/30/apparmor-vs-selinux/)

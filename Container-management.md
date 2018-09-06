@@ -1,5 +1,56 @@
 # Container management
 
+<!-- TOC -->
+
+- [Container management](#container-management)
+    - [Systemd](#systemd)
+        - [Drop-in snippets](#drop-in-snippets)
+        - [Environment variables](#environment-variables)
+        - [Useful systemd commands](#useful-systemd-commands)
+    - [useful Linux commands](#useful-linux-commands)
+    - [Network management](#network-management)
+        - [Basic linux commands](#basic-linux-commands)
+        - [Netstat](#netstat)
+    - [Cockpit](#cockpit)
+        - [configuration](#configuration)
+    - [Package management](#package-management)
+        - [Upgrade version](#upgrade-version)
+        - [Build rpm packages](#build-rpm-packages)
+            - [Testings](#testings)
+            - [Create a local repo for custom rpm packages](#create-a-local-repo-for-custom-rpm-packages)
+    - [SSH](#ssh)
+        - [First time login](#first-time-login)
+        - [SCP](#scp)
+    - [User management](#user-management)
+        - [add regular user and password](#add-regular-user-and-password)
+        - [add an user to a group](#add-an-user-to-a-group)
+        - [add a system user](#add-a-system-user)
+        - [Strong password policy](#strong-password-policy)
+            - [Prevent reusing old passwords](#prevent-reusing-old-passwords)
+            - [Set Minimum Password Length](#set-minimum-password-length)
+            - [Set Password Expiration Period](#set-password-expiration-period)
+            - [Administrative access](#administrative-access)
+        - [Policy rules](#policy-rules)
+        - [list connected users](#list-connected-users)
+    - [Cron jobs](#cron-jobs)
+    - [Network](#network)
+        - [NTPD](#ntpd)
+        - [Network status](#network-status)
+        - [Monitor network performances](#monitor-network-performances)
+    - [Logs](#logs)
+        - [Log path](#log-path)
+        - [Journalctl](#journalctl)
+        - [useful commands](#useful-commands)
+    - [Ressource management](#ressource-management)
+        - [Shared memory](#shared-memory)
+            - [SHMMAX Parameter](#shmmax-parameter)
+            - [SHMMNI Parameter](#shmmni-parameter)
+            - [SHMALL Parameter](#shmall-parameter)
+        - [](#)
+    - [Ressources](#ressources)
+
+<!-- /TOC -->
+
 **_NOTES_: since Fedora 22, yum is depreciated. Use dnf to manage packages.**
 
 [Fedora search packages](https://apps.fedoraproject.org/packages/)
@@ -176,6 +227,51 @@ drwxr-xr-x mattermost nginx      dist
 
 ## Network management
 
+### Basic linux commands
+
+* list ssh connected users:
+
+```
+# who -a
+or
+# netstat -tnpa | grep 'ESTABLISHED.*sshd'
+```
+
+* see live traffic:
+
+```
+# tcpdump
+```
+
+* list ports with connection:
+
+```
+# netstat -tnpa
+```
+
+See [here](https://help.joyent.com/hc/en-us/articles/226687427-Watching-active-IP-connections-Linux) for more commands to monitor the server traffic.
+
+* explore local network
+
+```
+# nmap 10.42.0.0/32 
+
+Starting Nmap 7.60 ( https://nmap.org ) at 2018-04-08 15:15 UTC
+Nmap scan report for 10.42.0.0
+Host is up (0.000021s latency).
+Not shown: 997 closed ports
+PORT     STATE SERVICE
+80/tcp   open  http
+443/tcp  open  https
+9099/tcp open  unknown
+
+Nmap done: 1 IP address (1 host up) scanned in 1.69 seconds
+```
+
+
+
+
+
 ### Netstat
 Netstat is a command line utility that can be used to list out all the network (socket) connections on a system. It lists out all the tcp, udp socket connections and the unix socket connections.
 
@@ -201,11 +297,19 @@ Normally cockpit-ws uses cockpit-session and PAM to authenticate the user and st
 ## Package management
 
 **dnf** is now the default package manager for fedora. Most commands are trivial.
-* install a package
 
-```
+**TIP**: when installing a package but not its dependencies, do the following:
+
+- download the rpm packages
+
+- run ```  # rpm -ihv --force MyPackage.rpm --nodeps```
+
+- install a package
+
+```C
 # dnf install MyPackages
 ```
+
 
 * upgrade all packages
 
@@ -248,6 +352,13 @@ rpm -qp --requires file.rpm
 
 ```
 # rpmconf -a
+```
+
+- List installed packages with no version number, then install from the list:
+
+```C
+# dnf repoquery --qf "%{name}" --userinstalled > userinstalled.txt
+# dnf install $(cat userinstalled.txt)
 ```
 
 _**NOTE**_: when a configuration file is upgraded, new one is installed as ```myconf.rpmnew```. Best practice:
@@ -384,6 +495,8 @@ $ dnf repolist
 # dnf --refresh install MyPackage
 ```
 
+_**NOTE**_ : please visit [Copr page](https://pagure.io/copr/copr). Copr is a Community projects build service that builds your open-source project and creates your own RPM repository.
+
 ## SSH
 
 ### First time login
@@ -420,9 +533,16 @@ $ scp /path/to/folder/* user@server:/path/to/folder/
 
 ## User management
 
-### add regular user and password
+* list users
 
 ```
+$ cut -d: -f1 /etc/passwd
+```
+
+
+### add regular user and password
+
+```C
 # useradd -G wheel -s /usr/bin/zsh UserName
 # passwd UserName
 Changing password for user UserName
@@ -514,8 +634,15 @@ Removed symlink /etc/systemd/system/multi-user.target.wants/crond.service.
 
 ## Network
 
-* 
 
+### NTPD
+
+The [Network Time protocol daemon](https://wiki.archlinux.org/index.php/Network_Time_Protocol_daemon), or *ntpd* is the most common method to synchronize the software clock of a GNU/Linux system with internet time servers. Its installation and configuration is rather trivial.
+
+Don't forget to open and monitor the udp prt 123.
+
+
+### Network status
 
 ```
 $ ip a
