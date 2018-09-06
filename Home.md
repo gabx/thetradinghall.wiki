@@ -42,8 +42,6 @@ Please visit specific section for details
 
 [Nginx](https://github.com/gabx/thetradinghall/wiki/Nginx)
 
-[Owncloud](https://github.com/gabx/thetradinghall/wiki/Owncloud)
-
 [Pelican](https://github.com/gabx/thetradinghall/wiki/Pelican)
 
 [Postgresql Data Base](https://github.com/gabx/thetradinghall/wiki/Postgresql)
