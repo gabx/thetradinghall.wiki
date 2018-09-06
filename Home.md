@@ -26,11 +26,11 @@ Please visit specific section for details
 
 [Iptables](https://github.com/gabx/thetradinghall/wiki/Iptables.md)
 
-[Kubernetes cluster with Fedora Atomic](https://github.com/gabx/thetradinghall/Kubernetes-cluster_with_Fedora_Atomic.md)
+[Kubernetes cluster with Fedora Atomic](https://github.com/gabx/thetradinghall/wiki/Kubernetes-cluster_with_Fedora_Atomic.md)
 
-[Kubernetes cluster with rancher](https://github.com/gabx/thetradinghall/Kubernetes-cluster_with_Rancher.md)
+[Kubernetes cluster with rancher](https://github.com/gabx/thetradinghall/wiki/Kubernetes-cluster_with_Rancher.md)
 
-[Kubernetes](https://github.com/gabx/thetradinghall/Kubernetes.md)
+[Kubernetes](https://github.com/gabx/thetradinghall/wiki/Kubernetes.md)
 
 [Language](https://github.com/gabx/thetradinghall/wiki/Language.md)
 
