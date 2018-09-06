@@ -2,17 +2,17 @@
 
 Please visit specific section for details
 
-[Container management](https://github.com/gabx/thetradinghall/wiki/Container-management.md)
+[Container management](https://github.com/gabx/thetradinghall/wiki/Container-management)
 
-[Container setup](https://github.com/gabx/thetradinghall/wiki/Container-setup.md)
+[Container setup](https://github.com/gabx/thetradinghall/wiki/Container-setup)
 
-[Docker](https://github.com/gabx/thetradinghall/wiki/Docker.md)
+[Docker](https://github.com/gabx/thetradinghall/wiki/Docker)
 
-[Elastic search](https://github.com/gabx/thetradinghall/wiki/elastic-search.md)
+[Elastic search](https://github.com/gabx/thetradinghall/wiki/elastic-search)
 
-[Email server](https://github.com/gabx/thetradinghall/wiki/Email-server.md)
+[Email server](https://github.com/gabx/thetradinghall/wiki/Email-server)
 
-[Fedora Atomic](https://github.com/gabx/thetradinghall/wiki/Fedora-atomic.md)
+[Fedora Atomic](https://github.com/gabx/thetradinghall/wiki/Fedora-atomic)
 
 [Fedora cockpit](https://github.com/gabx/thetradinghall/wiki/Fedora-cockpit.md)
 
