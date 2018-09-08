@@ -7,6 +7,8 @@
         - [Contents of the Atomic Host filesystem](#contents-of-the-atomic-host-filesystem)
     - [Storage setup](#storage-setup)
         - [Docker Image Storage - LVM Thinpool](#docker-image-storage---lvm-thinpool)
+            - [Troubleshoot](#troubleshoot)
+                - [Resolution](#resolution)
         - [Monitor the thin pool](#monitor-the-thin-pool)
         - [Extend the Root Partition](#extend-the-root-partition)
         - [The devicemapper Backend](#the-devicemapper-backend)
@@ -18,6 +20,9 @@
         - [Override](#override)
         - [Error](#error)
         - [Basic commands](#basic-commands)
+    - [Software management](#software-management)
+        - [Deployr](#deployr)
+            - [Installation](#installation)
     - [Atomic](#atomic)
         - [inactive request](#inactive-request)
     - [Pod management](#pod-management)
@@ -525,6 +530,27 @@ rpm-ostree upgrade --check
 ```C
 #  dnf repoquery -l MyPackage
 ```
+
+## Software management
+
+### Deployr
+
+[deployr](https://github.com/skx/deployr) is a simple utility which is designed to allow you to easily automate simple application-deployment via SSH.
+
+The core idea behind deployr is that installing (simple) software upon remote hosts frequently consists of a small number of steps:
+
+- Uploading a small number of files, for example:
+  - A binary application.
+  - A configuration-file.
+  - A systemd unit-file
+
+- Running a small number of commands, some conditionally, for example:
+  - Enable the systemd unit-file.
+  - Start the service.
+
+#### Installation
+
+
 
 ## Atomic
 
