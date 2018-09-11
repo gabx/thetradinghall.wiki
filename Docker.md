@@ -1,21 +1,24 @@
 # DOCKER
 
 <!-- TOC -->
-- [Docker](3docker)
-- [Installation](#installation)
-     - [Kernel comptability](#kernel-comptability)
-     - [Fedora package](#fedora-package)
-- [Configuration](#configuration)
-     - [Configuration file](#configuration-file)
-          - [Storage driver](#storage-driver)
-          - [HTTP/HTTPS proxy](#httphttps-proxy)
-          - [Image directory](#image-directory)
- - [Build Image](#build-image)
-   - [Docker file](#docker-file)
-   - [Buildah](#buildah)
-- [Basic commands](#basic-commands)
-- [Network](#network)
-     - [CNI - the Container Network Interface](#cni---the-container-network-interface)
+
+- [DOCKER](#docker)
+    - [Docker](#docker)
+    - [Installation](#installation)
+        - [Kernel comptability](#kernel-comptability)
+        - [Fedora package](#fedora-package)
+    - [Configuration](#configuration)
+        - [Configuration file](#configuration-file)
+            - [Storage driver](#storage-driver)
+            - [HTTP/HTTPS proxy](#httphttps-proxy)
+            - [Image directory](#image-directory)
+    - [Build Image](#build-image)
+        - [Dockerfile](#dockerfile)
+            - [Structure](#structure)
+        - [Buildah](#buildah)
+    - [Basic commands](#basic-commands)
+    - [Network](#network)
+        - [CNI - the Container Network Interface](#cni---the-container-network-interface)
         - [Host Mode Networking](#host-mode-networking)
         - [Bridge Mode Networking](#bridge-mode-networking)
             - [IP command](#ip-command)
@@ -30,6 +33,7 @@
             - [Example with Nginx workload](#example-with-nginx-workload)
         - [storageOS](#storageos)
         - [Longhorn](#longhorn)
+    - [Systemd & Docker](#systemd--docker)
     - [Security](#security)
         - [SELinux](#selinux)
         - [Iptables](#iptables)
@@ -43,7 +47,7 @@
 
 <!-- /TOC -->
 
- You can think of running a container like running a virtual machine, without the overhead of spinning up an entire operating system. For this reason, bundling your application in a container vs. a virtual machine will improve startup time significantly. While the industry pushes towards building [microservice architectures](https://blog.containership.io/monolithisvsmicro), containers help facilitate quick elasticity and separate of concerns.
+ You can think of running a [container](https://opensource.com/article/18/8/sysadmins-guide-containers) like running a virtual machine, without the overhead of spinning up an entire operating system. For this reason, bundling your application in a container vs. a virtual machine will improve startup time significantly. While the industry pushes towards building [microservice architectures](https://blog.containership.io/monolithisvsmicro), containers help facilitate quick elasticity and separate of concerns.
 
  Best practice is for your containers to be "ephemeral" and stateless; build images from a Dockerfile so that they are reproducible, and keep any stateful data out of the container (for example, by storing it in a volume). This is actually one of the biggest advantages of using Docker, because having your containers fully reproducible. Instead of upgrading software in the container, rebuild the image, and replace the container, this allows you to test exactly the same code as you'll be deploying, and allows rolling back a deploy to an older version of the image.
 
