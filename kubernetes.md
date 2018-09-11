@@ -1,30 +1,32 @@
 # KUBERNETE CLUSTER		
 
 <!-- TOC -->
-- [Containers](#containers)
-- [Kubernetes Architecture](#kubernetes-architecture)
-     - [The Master](#the-master)
-     - [The nodes](#the-nodes)
-     - [Master server components](#master-server-components)
-          - [Etcd](#etcd)
-          - [API Server](#api-server)
-          - [kube-controller-manager](#kube-controller-manager)
-          - [kube-scheduler](#kube-scheduler)
-    - [Cluster](#cluster)
-    - [kubectl proxy](#kubectl-proxy)
-    - [Nodeport](#nodeport)
- - [Kubernetes Objects](#kubernetes-objects)
-    - [Pods](#pods)
-    - [Deployments](#deployments)
-    - [workloads](#workloads)
-    - [Replica sets and replica controllers](#replica-sets-and-replica-controllers)
-         - [Replication controller](#replication-controller)
-         - [Replication sets](#replication-sets)
-     - [Service](#service)
-          - [List cluster services](#list-cluster-services)
-     - [Volume](#volume)
-          - [Persistent volume](#persistent-volume)
-     - [Namespace](#namespace)
+
+- [KUBERNETE CLUSTER](#kubernete-cluster)
+    - [Containers](#containers)
+    - [Kubernetes Architecture](#kubernetes-architecture)
+        - [The Master](#the-master)
+        - [The nodes](#the-nodes)
+        - [Master server components](#master-server-components)
+            - [Etcd](#etcd)
+            - [API Server](#api-server)
+            - [kube-controller-manager](#kube-controller-manager)
+            - [kube-scheduler](#kube-scheduler)
+        - [Cluster](#cluster)
+        - [kubectl proxy](#kubectl-proxy)
+        - [Nodeport](#nodeport)
+    - [Kubernetes Objects](#kubernetes-objects)
+        - [Pods](#pods)
+        - [Deployments](#deployments)
+        - [workloads](#workloads)
+        - [Replica sets and replica controllers](#replica-sets-and-replica-controllers)
+            - [Replication controller](#replication-controller)
+            - [Replication sets](#replication-sets)
+        - [Service](#service)
+            - [List cluster services](#list-cluster-services)
+        - [Volume](#volume)
+            - [Persistent volume](#persistent-volume)
+        - [Namespace](#namespace)
         - [kubelet](#kubelet)
         - [Master Components](#master-components)
             - [Controller Manager Service](#controller-manager-service)
@@ -54,6 +56,7 @@
     - [Access cluster](#access-cluster)
         - [Accessing services running on the cluster](#accessing-services-running-on-the-cluster)
             - [Access services through public IPs](#access-services-through-public-ips)
+    - [Security](#security)
     - [Rancher](#rancher)
         - [Needed ports](#needed-ports)
     - [resources](#resources)
@@ -61,7 +64,7 @@
 <!-- /TOC -->
 
 
-[Kubernetes](https://kubernetes.io/) is an open-source system for automating deployment, scaling,
+[Kubernetes](https://opensource.com/resources/what-is-kubernetes) is an open-source system for automating deployment, scaling,
 and management of containerized applications. Kubernetes simplifies and automates the process of deploying containerized applications at scale. Kubernetes provides a _container-centric_ management environment. It orchestrates computing, networking, and storage infrastructure on behalf of user workloads.
 
 The principle of single responsibility is an important design pattern when looking at building scalable applications with Kubernetes.
