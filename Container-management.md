@@ -1,55 +1,6 @@
 # Container management
 
-<!-- TOC -->
-
-- [Container management](#container-management)
-    - [Systemd](#systemd)
-        - [Drop-in snippets](#drop-in-snippets)
-        - [Environment variables](#environment-variables)
-        - [Useful systemd commands](#useful-systemd-commands)
-    - [useful Linux commands](#useful-linux-commands)
-    - [Network management](#network-management)
-        - [Basic linux commands](#basic-linux-commands)
-        - [Netstat](#netstat)
-    - [Cockpit](#cockpit)
-        - [configuration](#configuration)
-    - [Package management](#package-management)
-        - [Upgrade version](#upgrade-version)
-        - [Build rpm packages](#build-rpm-packages)
-            - [Testings](#testings)
-            - [Create a local repo for custom rpm packages](#create-a-local-repo-for-custom-rpm-packages)
-    - [SSH](#ssh)
-        - [First time login](#first-time-login)
-        - [SCP](#scp)
-    - [User management](#user-management)
-        - [add regular user and password](#add-regular-user-and-password)
-        - [add an user to a group](#add-an-user-to-a-group)
-        - [add a system user](#add-a-system-user)
-        - [Strong password policy](#strong-password-policy)
-            - [Prevent reusing old passwords](#prevent-reusing-old-passwords)
-            - [Set Minimum Password Length](#set-minimum-password-length)
-            - [Set Password Expiration Period](#set-password-expiration-period)
-            - [Administrative access](#administrative-access)
-        - [Policy rules](#policy-rules)
-        - [list connected users](#list-connected-users)
-    - [Cron jobs](#cron-jobs)
-    - [Network](#network)
-        - [NTPD](#ntpd)
-        - [Network status](#network-status)
-        - [Monitor network performances](#monitor-network-performances)
-    - [Logs](#logs)
-        - [Log path](#log-path)
-        - [Journalctl](#journalctl)
-        - [useful commands](#useful-commands)
-    - [Ressource management](#ressource-management)
-        - [Shared memory](#shared-memory)
-            - [SHMMAX Parameter](#shmmax-parameter)
-            - [SHMMNI Parameter](#shmmni-parameter)
-            - [SHMALL Parameter](#shmall-parameter)
-        - [](#)
-    - [Ressources](#ressources)
-
-<!-- /TOC -->
+<!-- TOC -->autoauto- [Container management](#container-management)auto    - [Systemd](#systemd)auto        - [Drop-in snippets](#drop-in-snippets)auto        - [Environment variables](#environment-variables)auto        - [Useful systemd commands](#useful-systemd-commands)auto    - [useful Linux commands](#useful-linux-commands)auto    - [Network management](#network-management)auto        - [Basic linux commands](#basic-linux-commands)auto        - [Netstat](#netstat)auto    - [Cockpit](#cockpit)auto        - [configuration](#configuration)auto    - [Package management](#package-management)auto        - [Upgrade version](#upgrade-version)auto        - [Build .rpm packages](#build-rpm-packages)auto            - [Testings](#testings)auto            - [Create a local repo for custom rpm packages](#create-a-local-repo-for-custom-rpm-packages)auto    - [SSH](#ssh)auto        - [First time login](#first-time-login)auto        - [Port forwarding](#port-forwarding)auto        - [SCP](#scp)auto    - [User management](#user-management)auto        - [add regular user and password](#add-regular-user-and-password)auto        - [add an user to a group](#add-an-user-to-a-group)auto        - [add a system user](#add-a-system-user)auto        - [Strong password policy](#strong-password-policy)auto            - [Prevent reusing old passwords](#prevent-reusing-old-passwords)auto            - [Set Minimum Password Length](#set-minimum-password-length)auto            - [Set Password Expiration Period](#set-password-expiration-period)auto            - [Administrative access](#administrative-access)auto        - [Policy rules](#policy-rules)auto        - [list connected users](#list-connected-users)auto    - [Cron jobs](#cron-jobs)auto    - [Network](#network)auto        - [NTPD](#ntpd)auto        - [Network status](#network-status)auto        - [Monitor network performances](#monitor-network-performances)auto    - [Logs](#logs)auto        - [Log path](#log-path)auto        - [Journalctl](#journalctl)auto        - [useful commands](#useful-commands)auto    - [Ressource management](#ressource-management)auto        - [Shared memory](#shared-memory)auto            - [SHMMAX Parameter](#shmmax-parameter)auto            - [SHMMNI Parameter](#shmmni-parameter)auto            - [SHMALL Parameter](#shmall-parameter)auto        - [](#)auto    - [Ressources](#ressources)autoauto<!-- /TOC -->
 
 **_NOTES_: since Fedora 22, yum is depreciated. Use dnf to manage packages.**
 
@@ -516,6 +467,16 @@ Connect to poppy:
 ```
 $ ssh myUserName@enl.global
 ```
+### Port forwarding
+
+[Local forwarding](https://fedoramagazine.org/using-ssh-port-forwarding-on-fedora/) allows you to tunnel a port available via the remote system through your ssh connection. The port appears as a local port on your system (thus “local forwarding.”).
+
+Let’s say your web app is running on port 8000 on the remote.example.com box. To locally forward that system’s port 8000 to your system’s port 8000, use the -L option with ssh when you start your session:
+
+```
+ssh -L 8000:localhost:8000 remote.example.com
+```
+Once the ssh session is ready, keep it open, and you can type http://localhost:8000 in your browser to see your web app. The traffic between systems now travels securely over an ssh tunnel!
 
 ### SCP
 
