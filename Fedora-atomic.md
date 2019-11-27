@@ -1,44 +1,6 @@
 # Fedora Atomic
 
-<!-- TOC -->
-
-- [Fedora Atomic](#fedora-atomic)
-    - [Filesystem](#filesystem)
-        - [Contents of the Atomic Host filesystem](#contents-of-the-atomic-host-filesystem)
-    - [Storage setup](#storage-setup)
-        - [Docker Image Storage - LVM Thinpool](#docker-image-storage---lvm-thinpool)
-            - [Troubleshoot](#troubleshoot)
-                - [Resolution](#resolution)
-        - [Monitor the thin pool](#monitor-the-thin-pool)
-        - [Extend the Root Partition](#extend-the-root-partition)
-        - [The devicemapper Backend](#the-devicemapper-backend)
-        - [Volume](#volume)
-    - [Package management](#package-management)
-        - [Add new package](#add-new-package)
-        - [remove local packages](#remove-local-packages)
-            - [Livefs](#livefs)
-        - [Override](#override)
-        - [Error](#error)
-        - [Basic commands](#basic-commands)
-    - [Software management](#software-management)
-        - [Deployr](#deployr)
-            - [Installation](#installation)
-    - [Atomic](#atomic)
-        - [inactive request](#inactive-request)
-    - [Pod management](#pod-management)
-        - [Using podman](#using-podman)
-    - [Ostree](#ostree)
-        - [Ostree status](#ostree-status)
-        - [Compose Ostree](#compose-ostree)
-            - [Verify](#verify)
-        - [Customize Ostree](#customize-ostree)
-        - [Setup Atomic Host server](#setup-atomic-host-server)
-        - [Automize Ostree building](#automize-ostree-building)
-    - [Snapshot](#snapshot)
-        - [Setup build server](#setup-build-server)
-    - [Resources](#resources)
-
-<!-- /TOC -->
+<!-- TOC -->autoauto- [Fedora Atomic](#fedora-atomic)auto    - [Filesystem](#filesystem)auto        - [Contents of the Atomic Host filesystem](#contents-of-the-atomic-host-filesystem)auto    - [Storage setup](#storage-setup)auto        - [Docker Image Storage - LVM Thinpool](#docker-image-storage---lvm-thinpool)auto            - [Troubleshoot](#troubleshoot)auto                - [Resolution](#resolution)auto        - [Monitor the thin pool](#monitor-the-thin-pool)auto        - [Extend the Root Partition](#extend-the-root-partition)auto        - [The devicemapper Backend](#the-devicemapper-backend)auto        - [Volume](#volume)auto    - [Package management](#package-management)auto        - [Add new package](#add-new-package)auto        - [remove local packages](#remove-local-packages)auto            - [Livefs](#livefs)auto        - [Override](#override)auto        - [Error](#error)auto        - [Basic commands](#basic-commands)auto    - [Atomic](#atomic)auto        - [inactive request](#inactive-request)auto    - [Pod management](#pod-management)auto        - [Using podman](#using-podman)auto    - [Ostree](#ostree)auto        - [Ostree status](#ostree-status)auto        - [Compose Ostree](#compose-ostree)auto            - [Verify](#verify)auto        - [Customize Ostree](#customize-ostree)auto        - [Setup Atomic Host server](#setup-atomic-host-server)auto        - [Automize Ostree building](#automize-ostree-building)auto    - [Snapshot](#snapshot)auto        - [Setup build server](#setup-build-server)auto    - [Resources](#resources)autoauto<!-- /TOC -->
 
 _**NOTE**_: manual pages are not available on RHEL Atomic, however they are available on RHEL Server systems.)
 
@@ -531,27 +493,6 @@ rpm-ostree upgrade --check
 #  dnf repoquery -l MyPackage
 ```
 
-## Software management
-
-### Deployr
-
-[deployr](https://github.com/skx/deployr) is a simple utility which is designed to allow you to easily automate simple application-deployment via SSH.
-
-The core idea behind deployr is that installing (simple) software upon remote hosts frequently consists of a small number of steps:
-
-- Uploading a small number of files, for example:
-  - A binary application.
-  - A configuration-file.
-  - A systemd unit-file
-
-- Running a small number of commands, some conditionally, for example:
-  - Enable the systemd unit-file.
-  - Start the service.
-
-#### Installation
-
-
-
 ## Atomic
 
 We can create a docker image containing whatever we want to run (even if it's the docker daemon itself)
@@ -584,7 +525,7 @@ When installing a package already installed, a message will always appear when i
 
 ## Pod management
 
-Pod management is done with the [podman](https://www.projectatomic.io/blog/2018/02/reintroduction-podman/) command.
+Pod management is done with the [podman](https://www.projectatomic.io/blog/2018/02/reintroduction-podman/) command. [Libpod](https://github.com/containers/libpod)provides a library for applications looking to use the Container Pod concept, popularized by Kubernetes. Libpod also contains the Pod Manager tool (Podman). Podman manages pods, containers, container images, and container volumes.
 
 The `podman` command can run and manage containers and container images. It supports most of the same features and command options you find in the docker command, with the main differences being that podman doesn’t require the docker service or any other active container runtime for the command to work.
 
