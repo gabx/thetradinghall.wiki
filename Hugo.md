@@ -31,7 +31,7 @@ There is a rpmpackage for Fedora to  install from CLI.
 
 ## Project organization
 
- Hugo’s CLI scaffolds a [project directory](https://gohugo.io/getting-started/directory-structure/) structure and then takes that single directory and uses it as the input to create a complete website. Running the `hugo new site` generator from the command line will create a directory structure with the following elements:
+ Hugo’s CLI scaffolds a [project directory](https://gohugo.io/getting-started/directory-structure/) structure and then takes that single directory and uses it as the input to create a complete website. Running the `hugo new site  MySite` generator from the command line will create a directory structure with the following elements under `MySite` directory:
 
 ```C
 ├── archetypes
@@ -47,7 +47,7 @@ Copy the theme in `themes/` directory.
 
 ## Configuration
 
-Everything is gathered in `/var/home/development/hugo` and the configuration file is  `/var/home/gabx/.config/hugo/config.toml`. An _alias_ to `hugo` command has been created to take into account the file emplacement.
+The configuration file is  `/hugo/MySite/config.toml`. 
 
 ### Tweak the site
 
@@ -99,13 +99,52 @@ Mandatory.
 
 ## Theme
 
-To create a new theme, run `hugo new theme MyTheme`.We have created a `tth` theme from scratch. To install a themefrom [Hugo gallery](https://themes.gohugo.io/):
+### From templates
+
+To install a theme from [Hugo gallery](https://themes.gohugo.io/):
 
 ```C
 % cd themes
 % git clone URL_TO_THEME
 % rm -r THEME/.git
 ```
+
+### Create
+
+To [create a new theme](https://michaelheap.com/creating-a-new-hugo-theme/), run `hugo new theme MyTheme`.We have created a `thetradinghall` theme from scratch. 
+
+```
+themes/thetradinghall
+├── archetypes
+│   └── default.md
+├── layouts
+│   ├── 404.html
+│   ├── _default
+│   │   ├── baseof.html
+│   │   ├── list.html
+│   │   └── single.html
+│   ├── index.html
+│   └── partials
+│       ├── footer.html
+│       ├── header.html
+│       └── head.html
+├── LICENSE
+├── static
+│   ├── css
+│   └── js
+└── theme.toml
+```
+
+#### First edits
+
+Edit `theme.toml` and `index.html`, place the whole thetradinghall folder in the 
+theme directory of our project.
+
+Run `hugo server -D` and visit [localhost:1313](localhost:1313) to see result. _Bootstraping_ a
+theme create a `layouts/_default/baseof.html`. The file includes `head.html`, `header.html`,
+the main block (`index.html`) and `footer.html`. These _partials_ are stored in `layouts/partials`
+and **Hugo** will insert content of these files.
+
 
 ### Use theme
 
@@ -114,9 +153,46 @@ This can be done:
 * via CLI, `hugo -t MyTheme` or `hugo server -t MyTheme`
 * editing the configuration file: `theme: MyTheme`
 
-#### Based on
 
-TTH theme is based on [hyde](https://github.com/spf13/hyde), Port of [Mdo's](https://github.com/mdo) theme to Hugo. Hyde is a brazen two-column hugo theme based on the [Jekyll](http://jekyllrb.com/) theme of the same name. It pairs a prominent sidebar with uncomplicated content.
+
+## Templates
+
+### Partial templates
+
+They are located in the `themes/MyTheme/layouts/partials` directory. They help to keep the 
+`index.html` organized and simple. They allow reuse and modification of code easily. A dot (.) is required as the second argument to give the partial context. The second argument in a partial call is the variable being passed down. When passing the (.), it tells the template receiving the partial to apply the current context.
+
+#### Cached partials
+
+
+## Content
+
+There are three types of content: 
+
+* home:home content is the content that’s on the homepage
+
+* list:list pages link to single content pages. They are generally found as the index file in a folder of files.
+
+* Single: a single page is a content heavy page like a blog post or an article.
+
+
+### Front matter
+
+Front matter is a list of information that describes attributes about a content page. This could be information like the title of the page, the date that the page was created, the author of the page, or a list of topics the page covers. Front matter allows you to provide this information about each page and use it in layouts and other site elements.Front matter is what we call meta-data.
+
+Front matter can be encoded using three different markup languages, **TOML**, **YAML** and **JSON**. To access page front matter you open and close two sets of curly braces, and access the variable: `{{ .Params.Title }}`. `Params` gives you access to all parameters in the front matter, and you can specify which one you want by using it’s name.
+
+### Archetypes
+
+When you create a new page using the hugo new command, Hugo automatically populates the page with several front matter attributes. An archetype is basically a template for default front matter. You can create archetype files and when you use the hugo new filename command, that default frontmatter will automatically be included.
+
+Archetypes are an advanced way to structure and power your content pages. To create a new archetype first go to the Archetypes folder at the root of your project folder. Then create a new file called `default.toml` (archetypes can be created in YAML and JSON too).
+
+### Taxonomies
+
+Taxonomies are hugo’s way of letting users group content together. Taxonomies allow users to classify their content, and represent relationships in a variety of ways.
+
+Hugo comes with two taxonomies automatically built in, **tags** and **categories**. Hugo also gives you the ability to create your own taxonomies. To create a custom taxonomy we have to go into the `config.toml` file.
 
 ## Post
 
@@ -141,6 +217,8 @@ author: ""
 ```
 
 
+## Rstudio and Blogdown
+
 
 
 
@@ -151,3 +229,5 @@ author: ""
 ## Resources
 - [Hugo website](https://gohugo.io)
 - [A blog with Hugo](https://opensource.com/article/18/3/start-blog-30-minutes-hugo)
+- [Create websites with R Markdown](https://bookdown.org/yihui/blogdown/)
+. [Make Hugo theme from scratch](https://zwbetz.com/make-a-hugo-blog-from-scratch/)

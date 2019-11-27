@@ -296,3 +296,4 @@ KUBE_API_ADDRESS="--insecure-bind-address=0.0.0.0"
 - [Understand subnets and CIDR](https://www.digitalocean.com/community/tutorials/understanding-ip-addresses-subnets-and-cidr-notation-for-networking)
 - [Kubernetes the hard way](https://github.com/kelseyhightower/kubernetes-the-hard-way)
 - [setup HA kubernetes cluster](https://developer.epages.com/blog/tech-stories/how-to-setup-a-ha-kubernetes-cluster-etcd-cluster-with-ssl/)
+- [Kubeadm on Fedora coreos](https://jebpages.com/2019/02/25/installing-kubeadm-on-fedora-coreos/)
