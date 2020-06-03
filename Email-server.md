@@ -55,7 +55,7 @@ SASL is sending usernames and passwords in plain text across the Internet. This 
 
 ## Ports
 
-465 is needed for SMTP with SSL and 587 for SMTP. You may want to enable only the submission service, since [SMTPS]{https://en.wikipedia.org/wiki/SMTPS} is now deprecated.
+465 is needed for SMTP with SSL and 587 for SMTP. You may want to enable only the submission service, since [SMTPS](https://en.wikipedia.org/wiki/SMTPS) is now deprecated.
 
 MSA (Mail submission Agent) will operate on port 587. SMTP uses SSL/TLS authentication type and MSA uses STARTTLS.
 
