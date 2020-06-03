@@ -1348,7 +1348,7 @@ quit
 Connection closed by foreign host
 ```
 _**WARNING: with some mail providers like Gmail, you need to add again in the body the FROM and a Subject. In case they are missing,
-the email will be refused as non [rfc2822]{http://www.ietf.org/rfc/rfc2822.txt} compliant.**_
+the email will be refused as non [rfc2822](http://www.ietf.org/rfc/rfc2822.txt) compliant.**_
 
 _**NOTE**_: If you find that you are receiving 5.1.x errors while trying to send
 SMTP emails it may be that your mail server has either the parameter
