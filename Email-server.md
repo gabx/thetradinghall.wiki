@@ -79,7 +79,7 @@ tcp        0      0 0.0.0.0:25              0.0.0.0:*               LISTEN      
 
 An MX record should point to the mail host. Usually this is done from configuration interface of your [DNS provider](https://dns.he.net).
 
-**_NOTE_**: Some mail servers will not deliver mail to you if your MX record points to a CNAME. For best results, always point an MX record to an A record definition. For more information, see e.g. [Wikipedia:List of DNS record types]{https://en.wikipedia.org/wiki/List_of_DNS_record_types}.
+**_NOTE_**: Some mail servers will not deliver mail to you if your MX record points to a CNAME. For best results, always point an MX record to an A record definition. For more information, see e.g. [Wikipedia:List of DNS record types](https://en.wikipedia.org/wiki/List_of_DNS_record_types).
 
 
 AXFR output:
