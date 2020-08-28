@@ -1,17 +1,68 @@
-# Container management
+<!-- vscode-markdown-toc -->
+* 1. [Systemd](#Systemd)
+	* 1.1. [Drop-in snippets](#Drop-insnippets)
+	* 1.2. [Environment variables](#Environmentvariables)
+	* 1.3. [Useful systemd commands](#Usefulsystemdcommands)
+* 2. [useful Linux commands](#usefulLinuxcommands)
+* 3. [Network management](#Networkmanagement)
+	* 3.1. [Basic linux commands](#Basiclinuxcommands)
+	* 3.2. [Netstat](#Netstat)
+* 4. [Cockpit](#Cockpit)
+	* 4.1. [configuration](#configuration)
+* 5. [Package management](#Packagemanagement)
+	* 5.1. [Upgrade version](#Upgradeversion)
+	* 5.2. [Build .rpm packages](#Build.rpmpackages)
+		* 5.2.1. [Testings](#Testings)
+		* 5.2.2. [Create a local repo for custom rpm packages](#Createalocalrepoforcustomrpmpackages)
+* 6. [SSH](#SSH)
+	* 6.1. [First time login](#Firsttimelogin)
+	* 6.2. [Port forwarding](#Portforwarding)
+	* 6.3. [SCP](#SCP)
+* 7. [User management](#Usermanagement)
+	* 7.1. [add regular user and password](#addregularuserandpassword)
+	* 7.2. [add an user to a group](#addanusertoagroup)
+	* 7.3. [add a system user](#addasystemuser)
+	* 7.4. [Strong password policy](#Strongpasswordpolicy)
+		* 7.4.1. [Prevent reusing old passwords](#Preventreusingoldpasswords)
+		* 7.4.2. [Set Minimum Password Length](#SetMinimumPasswordLength)
+		* 7.4.3. [Set Password Expiration Period](#SetPasswordExpirationPeriod)
+		* 7.4.4. [Administrative access](#Administrativeaccess)
+	* 7.5. [Policy rules](#Policyrules)
+	* 7.6. [list connected users](#listconnectedusers)
+* 8. [Cron jobs](#Cronjobs)
+* 9. [Network](#Network)
+	* 9.1. [NTPD](#NTPD)
+	* 9.2. [Network status](#Networkstatus)
+	* 9.3. [Monitor network performances](#Monitornetworkperformances)
+* 10. [Logs](#Logs)
+	* 10.1. [Log path](#Logpath)
+	* 10.2. [Journalctl](#Journalctl)
+	* 10.3. [useful commands](#usefulcommands)
+* 11. [Ressource management](#Ressourcemanagement)
+	* 11.1. [Shared memory](#Sharedmemory)
+		* 11.1.1. [SHMMAX Parameter](#SHMMAXParameter)
+		* 11.1.2. [SHMMNI Parameter](#SHMMNIParameter)
+		* 11.1.3. [SHMALL Parameter](#SHMALLParameter)
+* 12. [Ressources](#Ressources)
 
-<!-- TOC -->autoauto- [Container management](#container-management)auto    - [Systemd](#systemd)auto        - [Drop-in snippets](#drop-in-snippets)auto        - [Environment variables](#environment-variables)auto        - [Useful systemd commands](#useful-systemd-commands)auto    - [useful Linux commands](#useful-linux-commands)auto    - [Network management](#network-management)auto        - [Basic linux commands](#basic-linux-commands)auto        - [Netstat](#netstat)auto    - [Cockpit](#cockpit)auto        - [configuration](#configuration)auto    - [Package management](#package-management)auto        - [Upgrade version](#upgrade-version)auto        - [Build .rpm packages](#build-rpm-packages)auto            - [Testings](#testings)auto            - [Create a local repo for custom rpm packages](#create-a-local-repo-for-custom-rpm-packages)auto    - [SSH](#ssh)auto        - [First time login](#first-time-login)auto        - [Port forwarding](#port-forwarding)auto        - [SCP](#scp)auto    - [User management](#user-management)auto        - [add regular user and password](#add-regular-user-and-password)auto        - [add an user to a group](#add-an-user-to-a-group)auto        - [add a system user](#add-a-system-user)auto        - [Strong password policy](#strong-password-policy)auto            - [Prevent reusing old passwords](#prevent-reusing-old-passwords)auto            - [Set Minimum Password Length](#set-minimum-password-length)auto            - [Set Password Expiration Period](#set-password-expiration-period)auto            - [Administrative access](#administrative-access)auto        - [Policy rules](#policy-rules)auto        - [list connected users](#list-connected-users)auto    - [Cron jobs](#cron-jobs)auto    - [Network](#network)auto        - [NTPD](#ntpd)auto        - [Network status](#network-status)auto        - [Monitor network performances](#monitor-network-performances)auto    - [Logs](#logs)auto        - [Log path](#log-path)auto        - [Journalctl](#journalctl)auto        - [useful commands](#useful-commands)auto    - [Ressource management](#ressource-management)auto        - [Shared memory](#shared-memory)auto            - [SHMMAX Parameter](#shmmax-parameter)auto            - [SHMMNI Parameter](#shmmni-parameter)auto            - [SHMALL Parameter](#shmall-parameter)auto        - [](#)auto    - [Ressources](#ressources)autoauto<!-- /TOC -->
+<!-- vscode-markdown-toc-config
+	numbering=true
+	autoSave=true
+	/vscode-markdown-toc-config -->
+<!-- /vscode-markdown-toc --># Container management
+
+
 
 **_NOTES_: since Fedora 22, yum is depreciated. Use dnf to manage packages.**
 
 [Fedora search packages](https://apps.fedoraproject.org/packages/)
 [Fedora rpm packages](https://pkgs.org/download/)
 
-## Systemd
+##  1. <a name='Systemd'></a>Systemd
 
 All basic commands, like start, enable and watch a service can be found on [this](https://www.digitalocean.com/community/tutorials/how-to-use-systemctl-to-manage-systemd-services-and-units) digital ocean tutorial.
 
-### Drop-in snippets
+###  1.1. <a name='Drop-insnippets'></a>Drop-in snippets
 To create drop-in snippets for the unit file ```/usr/lib/systemd/system/unit```, create the directory ```/etc/systemd/system/unit.d/``` and place **.conf** files there to override or add new options. systemd will parse these .conf files and apply them on top of the original unit.
 
 The easiest way to do this is to run:
@@ -22,7 +73,7 @@ The easiest way to do this is to run:
 
 This opens the file /etc/systemd/system/unit.d/override.conf in your text editor (creating it if necessary) and automatically reloads the unit when you are done editing.
 
-### Environment variables
+###  1.2. <a name='Environmentvariables'></a>Environment variables
 
 Systemd does not inherit from system environment variables. To list and set systemd specific variables:
 
@@ -42,7 +93,7 @@ To run a program or a command in a modified environment, use the ```$ env``` com
 $ env [OPTION]... [NAME=VALUE]... [COMMAND [ARG]...]
 ```
 
-### Useful systemd commands
+###  1.3. <a name='Usefulsystemdcommands'></a>Useful systemd commands
 
 * list ports
 
@@ -106,7 +157,7 @@ $ systemctl list-units --type=target
 ```
 
 
-## useful Linux commands
+##  2. <a name='usefulLinuxcommands'></a>useful Linux commands
 
 * find a file :
 
@@ -176,9 +227,9 @@ drwxr-xr-x mattermost nginx      webapp
 drwxr-xr-x mattermost nginx      dist
 ```
 
-## Network management
+##  3. <a name='Networkmanagement'></a>Network management
 
-### Basic linux commands
+###  3.1. <a name='Basiclinuxcommands'></a>Basic linux commands
 
 * list ssh connected users:
 
@@ -223,7 +274,7 @@ Nmap done: 1 IP address (1 host up) scanned in 1.69 seconds
 
 
 
-### Netstat
+###  3.2. <a name='Netstat'></a>Netstat
 Netstat is a command line utility that can be used to list out all the network (socket) connections on a system. It lists out all the tcp, udp socket connections and the unix socket connections.
 
 Apart from connected sockets it can also list listening sockets that are waiting for incoming connections. So by verifying an open port 80 you can confirm if a web server is running on the system or not. This makes it a very useful tool for network and system administrators.
@@ -231,12 +282,12 @@ Apart from connected sockets it can also list listening sockets that are waiting
 See [this article](http://www.thegeekstuff.com/2010/03/netstat-command-examples/) for a list of useful commands.
 
 
-## Cockpit
+##  4. <a name='Cockpit'></a>Cockpit
 **Cockpit** is a new web based server manager to [administer](https://jreypo.wordpress.com/2015/01/08/managing-your-fedora-server-with-cockpit/) Linux server.
 
 Point your browser to the following url: http://192.168.1.94:9090 to access the console locally.
 
-### configuration
+###  4.1. <a name='configuration'></a>configuration
 * Cockpit can be configured via ```/etc/cockpit/cockpit.conf```. This file is not created at install.
 
 Add user access only for _cockpit-ws_ group.
@@ -245,7 +296,7 @@ Normally cockpit-ws uses cockpit-session and PAM to authenticate the user and st
 
 * The **cockpit-ws** program is the web service component. The service and its socket are started by systemd.To specify the TLS certificate the web service should use, simply drop a file with the extension .cert in the ```/etc/cockpit/ws-certs.d``` directory.
 
-## Package management
+##  5. <a name='Packagemanagement'></a>Package management
 
 **dnf** is now the default package manager for fedora. Most commands are trivial.
 
@@ -319,7 +370,7 @@ _**NOTE**_: when a configuration file is upgraded, new one is installed as ```my
 * if everything is OK, remove both ```myconf.rpmnew,myconf.bck ```
 
 
-### Upgrade version
+###  5.1. <a name='Upgradeversion'></a>Upgrade version
 
 ```
 # dnf system-upgrade download --refresh --releasever=XX
@@ -329,7 +380,7 @@ _**NOTE**_: when a configuration file is upgraded, new one is installed as ```my
 If some of your packages have unsatisfied dependencies, the upgrade will refuse to continue until you run it again with an extra ```--allowerasing``` option
 
 
-### Build .rpm packages
+###  5.2. <a name='Build.rpmpackages'></a>Build .rpm packages
 
 If no Fedora packages are found, have a look [here](https://pkgs.org/) and see if there is a **.rpm** package. 
 
@@ -388,7 +439,7 @@ $ rpm -E %_sysusersdir
 /usr/lib/sysusers.d
 ```
 
-#### Testings
+####  5.2.1. <a name='Testings'></a>Testings
 
 All the below tests shall be successful and end with a zero status
 
@@ -425,7 +476,7 @@ $ rpm -E %MyMacro
 
 
 
-#### Create a local repo for custom rpm packages
+####  5.2.2. <a name='Createalocalrepoforcustomrpmpackages'></a>Create a local repo for custom rpm packages
 To solve dependency issues, all custom rpm packages have to be listed in a repo. We will use here a local one sync with sqlite.
 
 1- place all rpm in ```/storage/development/rpm```
@@ -448,9 +499,9 @@ $ dnf repolist
 
 _**NOTE**_ : please visit [Copr page](https://pagure.io/copr/copr). Copr is a Community projects build service that builds your open-source project and creates your own RPM repository.
 
-## SSH
+##  6. <a name='SSH'></a>SSH
 
-### First time login
+###  6.1. <a name='Firsttimelogin'></a>First time login
 * be sure your are registered as user on the server
 * ask administrator to allow password auth
 * generate a [SSH rsa key·](https://wiki.archlinux.org/index.php/SSH_keys) if not already done
@@ -467,7 +518,7 @@ Connect to poppy:
 ```
 $ ssh myUserName@enl.global
 ```
-### Port forwarding
+###  6.2. <a name='Portforwarding'></a>Port forwarding
 
 [Local forwarding](https://fedoramagazine.org/using-ssh-port-forwarding-on-fedora/) allows you to tunnel a port available via the remote system through your ssh connection. The port appears as a local port on your system (thus “local forwarding.”).
 
@@ -478,7 +529,7 @@ ssh -L 8000:localhost:8000 remote.example.com
 ```
 Once the ssh session is ready, keep it open, and you can type http://localhost:8000 in your browser to see your web app. The traffic between systems now travels securely over an ssh tunnel!
 
-### SCP
+###  6.3. <a name='SCP'></a>SCP
 
 **scp** stands for secure cp (copy), which means you can copy files across ssh connection. You can use scp to copy files from or to a remote server
 
@@ -492,7 +543,7 @@ $ scp /path/to/source-file user@host:/path/to/destination-folder/
 $ scp /path/to/folder/* user@server:/path/to/folder/
 ```
 
-## User management
+##  7. <a name='Usermanagement'></a>User management
 
 * list users
 
@@ -501,7 +552,7 @@ $ cut -d: -f1 /etc/passwd
 ```
 
 
-### add regular user and password
+###  7.1. <a name='addregularuserandpassword'></a>add regular user and password
 
 ```C
 # useradd -G wheel -s /usr/bin/zsh UserName
@@ -511,13 +562,13 @@ New password:
 Retype new password:
 ```
 
-### add an user to a group
+###  7.2. <a name='addanusertoagroup'></a>add an user to a group
 
 ```
 # gpasswd --add username group
 ```
 
-### add a system user
+###  7.3. <a name='addasystemuser'></a>add a system user
 
 This command will create a system user with no home directory, no group with same name as the user and its numeric identifier chosen in the **SYS_UID_MIN-SYS_UID_MAX** range.
 
@@ -531,11 +582,11 @@ _**NOTES**_:
 * when shell option is added, please verify it is list in ```/etc/shells```
 * Members of group **wheel** can run the **sudo** command and gain privileges.
 
-### Strong password policy
+###  7.4. <a name='Strongpasswordpolicy'></a>Strong password policy
 
 We are using PAM (Pluggable Authentication Modules) 
 
-#### Prevent reusing old passwords
+####  7.4.1. <a name='Preventreusingoldpasswords'></a>Prevent reusing old passwords
 
 ```
 # vim /etc/pam.d/system-auth 
@@ -544,7 +595,7 @@ password   sufficient   pam_unix.so sha512 shadow nullok try_first_pass use_auth
 
 Adding **remember=5** prevent the user to reuse five most recently used passwords
 
-#### Set Minimum Password Length
+####  7.4.2. <a name='SetMinimumPasswordLength'></a>Set Minimum Password Length
 
 ```
 # vim /etc/pam.d/system-auth 
@@ -553,7 +604,7 @@ password   requisite   pam_cracklib.so retry=3 difok=3 minlen=8
 
 Add the above line to set a minimum length of 8 characters
 
-#### Set Password Expiration Period
+####  7.4.3. <a name='SetPasswordExpirationPeriod'></a>Set Password Expiration Period
 
 ```
 # vim /etc/login.defs 
@@ -563,7 +614,7 @@ PASS_MIN_LEN    8
 PASS_WARN_AGE   7
 ```
 
-#### Administrative access
+####  7.4.4. <a name='Administrativeaccess'></a>Administrative access
 
 When a user executes the _su_ command, they are prompted for the root password and, after authentication, are given a root shell prompt. 
 
@@ -571,19 +622,19 @@ Because this program is so powerful, we limit who has access to the command to t
 and ```/etc/pam.d/su``` by uncommenting this line ```#auth           required        pam_wheel.so use_uid```.
 
 
-### Policy rules
+###  7.5. <a name='Policyrules'></a>Policy rules
 
 ```
 /etc/polkit-1/rules.d/50-default.rules
 ```
 
-### list connected users
+###  7.6. <a name='listconnectedusers'></a>list connected users
 
 ```
 # who -a
 ```
 
-## Cron jobs
+##  8. <a name='Cronjobs'></a>Cron jobs
 
 Cronie is now depreciated in the benefit of [systemd timer](https://wiki.archlinux.org/index.php/Systemd/Timers)
 
@@ -593,17 +644,17 @@ Cronie is now depreciated in the benefit of [systemd timer](https://wiki.archlin
 Removed symlink /etc/systemd/system/multi-user.target.wants/crond.service.
 ```
 
-## Network
+##  9. <a name='Network'></a>Network
 
 
-### NTPD
+###  9.1. <a name='NTPD'></a>NTPD
 
 The [Network Time protocol daemon](https://wiki.archlinux.org/index.php/Network_Time_Protocol_daemon), or *ntpd* is the most common method to synchronize the software clock of a GNU/Linux system with internet time servers. Its installation and configuration is rather trivial.
 
 Don't forget to open and monitor the udp prt 123.
 
 
-### Network status
+###  9.2. <a name='Networkstatus'></a>Network status
 
 ```
 $ ip a
@@ -623,22 +674,22 @@ list of services running on your system on tcp and udp ports:
 
 
 
-### Monitor network performances
+###  9.3. <a name='Monitornetworkperformances'></a>Monitor network performances
 
 Fedora includes the [Net-SNMP software suite](https://docs.fedoraproject.org/en-US/Fedora/21/html/System_Administrators_Guide/sect-System_Monitoring_Tools-Net-SNMP.html), which includes a flexible and extensible Simple Network Management Protocol (SNMP) agent
 
 
-## Logs
+##  10. <a name='Logs'></a>Logs
 
-### Log path
+###  10.1. <a name='Logpath'></a>Log path
 
 For practical reasons, logs have been grouped as much as possible in the ```/storage/log``` directory.
 
-### Journalctl
+###  10.2. <a name='Journalctl'></a>Journalctl
 
 Systemd provides a centralized management solution for logging all kernel and userland processes. The system that collects and manages these logs is known as the journal.
 
-### useful commands
+###  10.3. <a name='usefulcommands'></a>useful commands
 * delete old archives and keep only 5 last days
 ```
 # journalctl --vacuum-time=5d
@@ -659,7 +710,7 @@ $ journalctl -u MyUnit
 $ journalctl -b
 ```
 
-## Ressource management
+##  11. <a name='Ressourcemanagement'></a>Ressource management
 
 See how much RAM is available
 ```
@@ -688,7 +739,7 @@ dm-6              0.00         0.00         0.00        456          0
 bcache0           0.31         0.01        18.05       1320    3076480
 ```
 
-### Shared memory
+###  11.1. <a name='Sharedmemory'></a>Shared memory
 
 Shared memory allows processes to access common structures and data by placing them in shared memory segments. It is the fastest form of inter-process communication available since no kernel involvement occurs when data is passed between the processes. In fact, data does not need to be copied between the processes.
 
@@ -698,17 +749,17 @@ A helper script ```/etc/scripts/shmsetup``` will define values for the system wh
 
 In the case of a Linux container, it will inherit from host values. So these are defined in our host machine.
 
-#### SHMMAX Parameter
+####  11.1.1. <a name='SHMMAXParameter'></a>SHMMAX Parameter
 
 
-#### SHMMNI Parameter
+####  11.1.2. <a name='SHMMNIParameter'></a>SHMMNI Parameter
 
-#### SHMALL Parameter
+####  11.1.3. <a name='SHMALLParameter'></a>SHMALL Parameter
 
 
 ####
 
-## Ressources
+##  12. <a name='Ressources'></a>Ressources
 
 * [Dnf commands](http://dnf.readthedocs.org/en/latest/command_ref.html)
 * [Fedora official documentation](https://docs.fedoraproject.org/en-US/index.html)
