@@ -1,5 +1,64 @@
-# Email server
+<!-- vscode-markdown-toc -->
+* 1. [Big picture](#Bigpicture)
+* 2. [Security layers](#Securitylayers)
+* 3. [Ports](#Ports)
+	* 3.1. [verify ports](#verifyports)
+* 4. [DNS record](#DNSrecord)
+* 5. [PTR record](#PTRrecord)
+* 6. [Debug commands](#Debugcommands)
+* 7. [Create SPF DNS records](#CreateSPFDNSrecords)
+* 8. [Postfix](#Postfix)
+	* 8.1. [Configuration](#Configuration)
+		* 8.1.1. [performance tuning](#performancetuning)
+* 9. [Dovecot](#Dovecot)
+	* 9.1. [configuration](#configuration)
+		* 9.1.1. [maibox](#maibox)
+		* 9.1.2. [Dovecot with LMTP](#DovecotwithLMTP)
+		* 9.1.3. [Basic doveonf command](#Basicdoveonfcommand)
+* 10. [Basic Configuration: no devcot, no SASL, no TLS, system user only](#BasicConfiguration:nodevcotnoSASLnoTLSsystemuseronly)
+	* 10.1. [Postfix](#Postfix-1)
+		* 10.1.1. [verify](#verify)
+	* 10.2. [Advanced configuration: SASL](#Advancedconfiguration:SASL)
+	* 10.3. [Advanced configuration: TLS](#Advancedconfiguration:TLS)
+* 11. [DKIM](#DKIM)
+	* 11.1. [configuration](#configuration-1)
+	* 11.2. [Security](#Security)
+	* 11.3. [Verify](#Verify)
+* 12. [Spamassassin](#Spamassassin)
+	* 12.1. [create spamd user/group](#createspamdusergroup)
+	* 12.2. [Configure postfix](#Configurepostfix)
+	* 12.3. [systemd service](#systemdservice)
+* 13. [Virtual mail](#Virtualmail)
+	* 13.1. [Create vmail user](#Createvmailuser)
+		* 13.1.1. [Postgresql](#Postgresql)
+* 14. [Create the psql data base](#Createthepsqldatabase)
+	* 14.1. [Create psql user](#Createpsqluser)
+	* 14.2. [Log as psql user mailman and connect to thetradinghall db](#Logaspsqlusermailmanandconnecttothetradinghalldb)
+	* 14.3. [Add crypto extension](#Addcryptoextension)
+	* 14.4. [Create tables](#Createtables)
+		* 14.4.1. [domainlist](#domainlist)
+		* 14.4.2. [mailusers](#mailusers)
+	* 14.5. [Create Views](#CreateViews)
+	* 14.6. [Insert table values](#Inserttablevalues)
+	* 14.7. [Write queries](#Writequeries)
+		* 14.7.1. [test queries in DB](#testqueriesinDB)
+		* 14.7.2. [write postfix query files](#writepostfixqueryfiles)
+		* 14.7.3. [Test Postfix queries](#TestPostfixqueries)
+		* 14.7.4. [Map queries](#Mapqueries)
+	* 14.8. [Test postfix setup](#Testpostfixsetup)
+	* 14.9. [Modify Dovecot](#ModifyDovecot)
+	* 14.10. [Postfix milter](#Postfixmilter)
+		* 14.10.1. [Configuring](#Configuring)
+* 15. [Amavis](#Amavis)
+	* 15.1. [Configuration](#Configuration-1)
+* 16. [Test your SMTP configuration](#TestyourSMTPconfiguration)
+* 17. [Ressources](#Ressources)
 
+<!-- vscode-markdown-toc-config
+	numbering=true
+	autoSave=true
+	/vscode-markdown-toc-config -->
+<!-- /vscode-markdown-toc -->
 ----
 There are a number of components that make up a complete email system. Below is a brief description of each one:
 
@@ -28,7 +87,8 @@ One important point to make about the SMTP protocol is that it does not require 
 
 A virtual transport is a default setting within Postfix that tells the system that this domain is the final destination.
 
-### Big picture
+##  1. <a name='Bigpicture'></a>Big picture
+
 _**All incoming mails destined to your server shall be received by Postfix (SMTP) and then handed over to Dovecot (LMTP) for storing in the Inbox**_
 
 Incoming mail (From somewhere) -> Postfix (SMTP) -> Dovecot (LMTP) -> MailBox/Inbox
@@ -38,7 +98,7 @@ Outgoing mail (Thunderbird) -> Postfix (SMTP) -> Destination (SMTP) like gmail
 Thunderbird <==> Dovecot (IMAP) <==> Inbox
 
 
-## Security layers
+##  2. <a name='Securitylayers'></a>Security layers
 
 * SASL
 
@@ -53,7 +113,7 @@ If you are only implementing a mail server where all your users are based on the
 SASL is sending usernames and passwords in plain text across the Internet. This poses a security risk as anyone can potentially intercept this information and steal login details so we need to encrypt the connection. **TLS** (Transport Layer Security), offer such a mechanism to encrypt communications between two hosts.
 
 
-## Ports
+##  3. <a name='Ports'></a>Ports
 
 465 is needed for SMTP with SSL and 587 for SMTP. You may want to enable only the submission service, since [SMTPS](https://en.wikipedia.org/wiki/SMTPS) is now deprecated.
 
@@ -61,7 +121,7 @@ MSA (Mail submission Agent) will operate on port 587. SMTP uses SSL/TLS authenti
 
 
 
-### verify ports
+###  3.1. <a name='verifyports'></a>verify ports
 
 ```
 # netstat -ltnp
@@ -75,7 +135,7 @@ tcp        0      0 0.0.0.0:25              0.0.0.0:*               LISTEN      
 * master (postfix) is holding 25 (SMTP) and 587 (MSA)
 
 
-## DNS record
+##  4. <a name='DNSrecord'></a>DNS record
 
 An MX record should point to the mail host. Usually this is done from configuration interface of your [DNS provider](https://dns.he.net).
 
@@ -88,12 +148,12 @@ mail.thetradinghall.com.	86400	IN	A	212.147.52.214
 thetradinghall.com.	        86400	IN	MX  10  mail.thetradinghall.com.
 ```
 
-## PTR record
+##  5. <a name='PTRrecord'></a>PTR record
 
 [PTR record](http://www.shellhacks.com/en/Setting-Up-Reverse-DNS-PTR-Record) are used to map a network interface (IP) to a host name. These are primarily used for _reverse DNS_. The most common reason for establishing a reverse DNS is for outbound e-mail servers
 
 
-## Debug commands
+##  6. <a name='Debugcommands'></a>Debug commands
 
 Using the **dig** (domain information groper) or **host** commands, we can get some useful information about server and DNS. They both perform DNS lookups and display the answers that are returned from the name server(s) that were queried.
 
@@ -162,7 +222,7 @@ $ dig +nocmd -x 212.147.52.214 +noadditional +noquestion +nocomments +nocmd +nos
 ```
 
 
-## Create SPF DNS records
+##  7. <a name='CreateSPFDNSrecords'></a>Create SPF DNS records
 
 The [Sender Policy Framework](http://www.openspf.org/Introduction) (SPF) is an open standard specifying a technical method to prevent sender address forgery.
 
@@ -181,7 +241,7 @@ v=spf1 ip4:192.168.1.1/24 mx a:thetradinghall.com include:_spf.google.com ~all
 use the [Online SPF Record Testing Tools](http://www.kitterman.com/spf/validate.html)
 
 
-## Postfix
+##  8. <a name='Postfix'></a>Postfix
 
 Install postfix package. Start the service with _systemctl_.
 
@@ -191,7 +251,7 @@ _**NOTE**_:
 
 * All needed service sockets are stored in ```/var/spool/postfix``` directory.
 
-### Configuration
+###  8.1. <a name='Configuration'></a>Configuration
 
 The ```/etc/postfix/main.cf``` file is the main one where everything is configured.
 The parameters are in the form ```parameter = value``` and you use it by putting
@@ -211,10 +271,10 @@ $ postconf -df
 $ postconf -n
 ```
 
-#### performance tuning
+####  8.1.1. <a name='performancetuning'></a>performance tuning
 
 
-## Dovecot
+##  9. <a name='Dovecot'></a>Dovecot
 
 Install the dovecot, dovecot-pgsql packages. Start the service with _systemctl_.
 
@@ -231,7 +291,7 @@ Install the dovecot, dovecot-pgsql packages. Start the service with _systemctl_.
 5. We shall use the full email address (john@example.com) as the username and set a encrypted password too.
 
 
-### configuration
+###  9.1. <a name='configuration'></a>configuration
 
 * default and currecnt settings can be listed this way:
 ```
@@ -239,7 +299,7 @@ $ doveconf -d
 # dovecot -n
 ```
 
-#### maibox
+####  9.1.1. <a name='maibox'></a>maibox
 
 * format : Maildir
 
@@ -273,7 +333,7 @@ Fields that the lookup can return:
 
 
 
-#### Dovecot with LMTP
+####  9.1.2. <a name='DovecotwithLMTP'></a>Dovecot with LMTP
 
 * Edit:
 
@@ -316,7 +376,7 @@ driver = sql
 driver = pgsql
 ```
 
-#### Basic doveonf command
+####  9.1.3. <a name='Basicdoveonfcommand'></a>Basic doveonf command
 
 * List actual configuration settings
 
@@ -340,9 +400,9 @@ $ doveadm pw -l
 ```
 
 
-## Basic Configuration: no devcot, no SASL, no TLS, system user only
+##  10. <a name='BasicConfiguration:nodevcotnoSASLnoTLSsystemuseronly'></a>Basic Configuration: no devcot, no SASL, no TLS, system user only
 
-### Postfix
+###  10.1. <a name='Postfix-1'></a>Postfix
 
 * Canonical versus hosted versus other domains
 Most Postfix systems are final destination for only a few domain names. These include the hostnames and the IP addresses of the machine that Postfix runs on.
@@ -390,7 +450,7 @@ The default specifies that no Postfix daemon runs chrooted
 
 
 
-#### verify
+####  10.1.1. <a name='verify'></a>verify
 
 ```
 $ telnet thetradinghall.com 25
@@ -436,7 +496,7 @@ Received: from mail.thetradinghall.com (unknown [212.147.52.214])
 test
 ```
 
-### Advanced configuration: SASL
+###  10.2. <a name='Advancedconfiguration:SASL'></a>Advanced configuration: SASL
 
 Currently the Postfix SMTP server supports the Cyrus SASL and Dovecot SASL implementations. We will use the latest one.
 
@@ -533,7 +593,7 @@ AUTH PLAIN AHRlc3QAdGVzdDEyMzQ=
 235 2.7.0 Authentication successful
 ```
 
-### Advanced configuration: TLS
+###  10.3. <a name='Advancedconfiguration:TLS'></a>Advanced configuration: TLS
 
 1- generate certificate
 
@@ -639,7 +699,7 @@ Server certificate
 -----BEGIN CERTIFICATE-----
 ```
 
-## DKIM
+##  11. <a name='DKIM'></a>DKIM
 
 
 Basically [DKIM](http://www.dkim.org/) means digitally signing all messages on the server to verify the message actually was sent from the domain in question and is not spam or pishing (and has not been modified). It enforces the authenticity of the mails and be treated as legitimate by major mail services like gmail. DKIM attaches a new domain name identifier to a message and uses cryptographic techniques to validate authorization for its presence.
@@ -663,7 +723,7 @@ BEFORE running OpenDKIM:
 - generate keys for the domain
 - edit DNS records to publish public keys (if signing)
 
-### configuration
+###  11.1. <a name='configuration-1'></a>configuration
 
 _**NOTE**_: _opendkim.conf_ has been moved from ```/etc``` to ```/etc/opendkim```. To reflect this change, edit ```/etc/sysconfig/opendkim``` accordingly.
 
@@ -759,7 +819,7 @@ $ dig mail._domainkey.thetradinghall.com TXT
 $ swaks -t check-auth2@verifier.port25.com -f arnaud.gaboury@thetradinghall.com
 ```
 
-### Security
+###  11.2. <a name='Security'></a>Security
 
 1- The OpenDKIM daemon does not need to run as root at all (the configuration suggested earlier will have OpenDKIM drop root privileges by himself but systemd can do this too and much earlier).
 
@@ -792,7 +852,7 @@ non_smtpd_milters = unix:/run/opendkim/opendkim.sock
 ```
 
 
-### Verify
+###  11.3. <a name='Verify'></a>Verify
 
 ```
 	for <arnaud.gaboury@thetradinghall.com>; Tue,  9 Feb 2016 17:22:46 +0100 (CET)
@@ -802,14 +862,14 @@ Authentication-Results: mail.thetradinghall.com;
 ```
 
 
-## Spamassassin
+##  12. <a name='Spamassassin'></a>Spamassassin
 
 Install package spamassassin. SpamAssassin is installed «out of the box» in ```/usr/share/spamassassin``` with a good set of spam identification rules. Start the service and timer with _systemctl_.
 
 Main configuration files is ```/etc/mail/spamassassin/local.cf```.
 
 
-### create spamd user/group
+###  12.1. <a name='createspamdusergroup'></a>create spamd user/group
 
 ```
 # groupadd spamd
@@ -818,7 +878,7 @@ Main configuration files is ```/etc/mail/spamassassin/local.cf```.
 # chown spamd:spamd /storage/log/spamassassin
 ```
 
-### Configure postfix
+###  12.2. <a name='Configurepostfix'></a>Configure postfix
 
 Some spam checks can be configured with Postfix and/or SpamAssassin - but it is recommend to do it NOT on both for performance reasons. Specially all RBL lookups should be deactived in the Postfix configuration file main.cf
 
@@ -833,7 +893,7 @@ submission inet n       -       n       -       -       smtpd -o content_filter=
 spamassassin unix - n n - - pipe flags=R user=spamd argv=/usr/bin/spamc -e /usr/sbin/sendmail -oi -f ${sender} ${recipient}
 ```
 
-### systemd service
+###  12.3. <a name='systemdservice'></a>systemd service
 
 
 ```
@@ -845,12 +905,12 @@ Group=spamd
 ```
 
 
-## Virtual mail
+##  13. <a name='Virtualmail'></a>Virtual mail
 
 Virtual mail are emails that does not map to a user account (/etc/passwd).
 
 
-### Create vmail user
+###  13.1. <a name='Createvmailuser'></a>Create vmail user
 
 This configuration requires a user to own the database and all the virtual domains that will receive mail. We will use a _vmail_ user insted of the _mail_ user.
 
@@ -866,7 +926,7 @@ This configuration requires a user to own the database and all the virtual domai
 # gpasswd --add vmail mail
 ```
 
-#### Postgresql
+####  13.1.1. <a name='Postgresql'></a>Postgresql
 
 
 * Edit:
@@ -904,7 +964,7 @@ _local_ is for unix socket connections
 * Restart postgresql
 
 
-## Create the psql data base
+##  14. <a name='Createthepsqldatabase'></a>Create the psql data base
 
 Install postgresql, postfix-pgsql packages.
 
@@ -919,7 +979,7 @@ _**NOTE**_: There are several reasons why one might want to use schemas:
     Third-party applications can be put into separate schemas so they do not collide with the names of other objects.
 
 
-### Create psql user
+###  14.1. <a name='Createpsqluser'></a>Create psql user
 
 The _mailman_ psql user will own the email tables.
 
@@ -955,7 +1015,7 @@ Password:
 28:GRANT virtual_mail TO mailman GRANTED BY postgres;
 ```
 
-### Log as psql user mailman and connect to thetradinghall db
+###  14.2. <a name='Logaspsqlusermailmanandconnecttothetradinghalldb'></a>Log as psql user mailman and connect to thetradinghall db
 
 ```
 poisonivy@poppy ➤➤ ~ % su - postgres
@@ -969,7 +1029,7 @@ thetradinghall=>
 ```
 
 
-### Add crypto extension
+###  14.3. <a name='Addcryptoextension'></a>Add crypto extension
 
 _**NOTE**_: Linux glibc has to be built with blowfish. Otherwise, dovedamin will NOT decript Blowfish encrypted password. This is not the case of Fedora, so we will not use this extension.
 
@@ -992,9 +1052,9 @@ postgres=# CREATE EXTENSION pgcrypto;
 default_pass_scheme = BLF-CRYPT
 ```
 
-### Create tables
+###  14.4. <a name='Createtables'></a>Create tables
 
-#### domainlist
+####  14.4.1. <a name='domainlist'></a>domainlist
 
 This table contains **list of domains** if we want to use multi domains. We use the _email_ schema.
 
@@ -1006,7 +1066,7 @@ transport TEXT NOT NULL
 CREATE TABLE
 ```
 
-#### mailusers
+####  14.4.2. <a name='mailusers'></a>mailusers
 
 This table contains **list of users** with associated email address and password
 
@@ -1059,7 +1119,7 @@ thetradinghall=> \dp email.mailusers
 thetradinghall=> \dt email.
 ```
 
-### Create Views
+###  14.5. <a name='CreateViews'></a>Create Views
 
 We will create one view to add the mail home directory and emal adress to our table.
 
@@ -1097,7 +1157,7 @@ View definition:
 thetradinghall=> \dv email.
 ```
 
-### Insert table values
+###  14.6. <a name='Inserttablevalues'></a>Insert table values
 
 * First we need to crypt and salt the password. Using dovadmn:
 ```
@@ -1155,9 +1215,9 @@ thetradinghall=> \dt email.
 
 
 
-### Write queries
+###  14.7. <a name='Writequeries'></a>Write queries
 
-#### test queries in DB
+####  14.7.1. <a name='testqueriesinDB'></a>test queries in DB
 
 * It is recommanded to test first in our DB the queries needed by Postfix.
 
@@ -1194,7 +1254,7 @@ thetradinghall=> SELECT transport FROM email.domainlist WHERE domain_name='thetr
 ```
 
 
-#### write postfix query files
+####  14.7.2. <a name='writepostfixqueryfiles'></a>write postfix query files
 
 we have to instruct Postfix to get its information not from files but from the database. This is done by creating mapping files for the different Postfix mechanisms.
 
@@ -1265,7 +1325,7 @@ Postfix will emit a warning if group or other have write access to our pgsql fil
 
 
 
-#### Test Postfix queries
+####  14.7.3. <a name='TestPostfixqueries'></a>Test Postfix queries
 
 ```
 # postmap -q arnaud.gaboury pgsql:/etc/postfix/pgsql/maildir.cf
@@ -1278,7 +1338,7 @@ arnaud.gaboury@thetradinghall.com
 virtual:
 ```
 
-#### Map queries
+####  14.7.4. <a name='Mapqueries'></a>Map queries
 
 Now that we have our files ready for Postfix, we still need to tell it to use these files to communicate with PostgreSQL.
 
@@ -1312,7 +1372,7 @@ _**NOTE**_:
 
 
 
-### Test postfix setup
+###  14.8. <a name='Testpostfixsetup'></a>Test postfix setup
 
 Use Telnet and journalctl to view postfix logs then correct when needed
 
@@ -1360,7 +1420,7 @@ in "John Doe <j...@email.com>". ​
 
 
 
-### Modify Dovecot
+###  14.9. <a name='ModifyDovecot'></a>Modify Dovecot
 
 1- Edit :
 ```
@@ -1475,24 +1535,24 @@ Name:	mail.thetradinghall.com
 Address: 212.147.52.214
 ```
 
-### Postfix milter
+###  14.10. <a name='Postfixmilter'></a>Postfix milter
 
 Postfix implements support for the Sendmail version 8 Milter (mail filter) protocol. This protocol is used by applications that run outside the MTA to inspect SMTP events (CONNECT, DISCONNECT), SMTP commands (HELO, MAIL FROM, etc.) as well as mail content (headers and body). All this happens before mail is queued.
 
 The reason for adding Milter support to Postfix is that there exists a large collection of applications, not only to block unwanted mail, but also to verify authenticity (opendkim, clamav)
 
 
-#### Configuring
+####  14.10.1. <a name='Configuring'></a>Configuring
 
 
-## Amavis
+##  15. <a name='Amavis'></a>Amavis
 
 Amavis or more better AMaViS stands for **A Mail Virus Scanner**, it, well, scans for viruses and checks for spam. Amavis is a very powerful interface between Postfix and third-party programs. Those third-party applications are most commonly ClamAV for virus scanning and Spamassassin for spam filtering.
 
 Install amavisd-new, clamav, clamav-update, clamav-server, package. It will create a _amavis_ user and group.
 
 
-### Configuration
+###  15.1. <a name='Configuration-1'></a>Configuration
 
 * Create clamav system user and group, and add it in _amavis_ group.
 
@@ -1509,7 +1569,7 @@ chown -R clamav:clamav /var/run/clamd.amavisd/
 Now amavis will use ClamAV as its primary virus scanner.
 
 
-## Test your SMTP configuration
+##  16. <a name='TestyourSMTPconfiguration'></a>Test your SMTP configuration
 
 [Swaks](http://www.jetmore.org/john/code/swaks/) is a featureful, flexible, scriptable,
 transaction-oriented SMTP test toolis a featureful, flexible, scriptable, transaction-oriented SMTP test tool
@@ -1517,7 +1577,7 @@ transaction-oriented SMTP test toolis a featureful, flexible, scriptable, transa
 
 
 
-## Ressources
+##  17. <a name='Ressources'></a>Ressources
 
 * [Email server on Fedora](http://www.techotopia.com/index.php/Configuring_a_Fedora_Linux_Email_Server)
 * [Fedora official documentation: mail servers](http://docs.fedoraproject.org/en-US/Fedora/22/html/System_Administrators_Guide/ch-Mail_Servers.html)
